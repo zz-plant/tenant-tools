@@ -1,6 +1,8 @@
 ---
 export type Props = {
   title: string;
+  /** h1 when the panel is the whole page, as on the steward page. */
+  titleAs?: "h1" | "h2";
   helperLines: string[];
   warning: string;
   backLabel: string;
@@ -17,6 +19,7 @@ export type Props = {
 
 const {
   title,
+  titleAs: TitleTag = "h2",
   helperLines,
   warning,
   backLabel,
@@ -32,7 +35,7 @@ const {
 ---
 
 <div class="access-panel">
-  <h2>{title}</h2>
+  <TitleTag>{title}</TitleTag>
   {helperLines.map((line) => (
     <p class="helper">{line}</p>
   ))}

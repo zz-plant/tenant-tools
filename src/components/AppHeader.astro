@@ -1,5 +1,6 @@
 ---
 import { QUICK_EXIT_PATH } from "../lib/quickExit";
+import { currentSiteSection, SITE_SECTIONS } from "../lib/navigation";
 
 export type Props = {
   title?: string;
@@ -8,6 +9,8 @@ export type Props = {
   backLabel?: string;
   statusBadge?: string;
   isSteward?: boolean;
+  /** Links to the public pages (notice builder, rights guide, group kit), with the current one marked. */
+  siteNav?: boolean;
 };
 
 const {
@@ -17,7 +20,10 @@ const {
   backLabel,
   statusBadge,
   isSteward = false,
+  siteNav = false,
 } = Astro.props;
+
+const current = siteNav ? currentSiteSection(Astro.url.pathname) : undefined;
 ---
 
 <header class="app-navbar" role="banner">
@@ -35,6 +41,20 @@ const {
         </div>
       </a>
     </div>
+
+    {siteNav && (
+      <nav class="app-site-nav" aria-label="Tenant Tools pages">
+        {SITE_SECTIONS.map((section) => (
+          <a
+            href={section.href}
+            class="app-site-link"
+            aria-current={section === current ? "page" : undefined}
+          >
+            {section.label}
+          </a>
+        ))}
+      </nav>
+    )}
 
     <div class="app-navbar-meta">
       {backHref && backLabel && (

@@ -39,13 +39,14 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader subtitle="Steward tools" backHref="/" backLabel="Notice builder" isSteward={isSteward} />
+    <AppHeader subtitle="Steward tools" siteNav isSteward={isSteward} />
     <div class="page">
       <main class="layout" id="main">
         {!isSteward ? (
           <section class="panel">
             <AccessKeyPanel
               title="Steward key required"
+              titleAs="h1"
               helperLines={[
                 "These tools change building keys and data.",
                 "Only stewards have this key. It works for 15 minutes on this device.",
