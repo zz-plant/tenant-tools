@@ -9,6 +9,7 @@ import { getBuildingOptions } from "../data/buildings";
 import { getBuildingIdsForKey, parseBuildingKeys } from "../lib/access";
 import { RESIDENT_KEY_COOKIE } from "../lib/api/requestGuard";
 import { loadBuilderNoticeContacts } from "../lib/storage/noticeContacts";
+import { websiteStructuredData } from "../lib/seo";
 
 const env = Astro.locals.env ?? {};
 const buildingKeys = parseBuildingKeys(env.BUILDING_KEYS_JSON);
@@ -36,6 +37,7 @@ const noticeContacts =
       canonicalPath="/"
       imagePath="/og/home.png"
       imageAlt="Tenant Tools preview card with private issue tracking and notice tools"
+      structuredData={websiteStructuredData(Astro.site ?? Astro.url.origin)}
     />
   </head>
   <body>

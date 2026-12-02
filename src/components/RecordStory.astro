@@ -44,7 +44,7 @@ const when = (item: RecordStoryItem) =>
           <p class="story-date">{formatTimelineDate(item.date ?? "")}</p>
           <p class="story-label">
             {item.label}
-            {item.counted && <span class="timeline-note">This date is counted from the rule and was not reported.</span>}
+            {item.counted && <span class="timeline-note">This date is counted from the rule. It is not an event a resident reported.</span>}
           </p>
         </div>
       )}
