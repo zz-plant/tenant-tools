@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.1 - 2026-12-02
+
+### Fixed
+
+- On phones, the top bar with page links is 88px tall, not 98px. On a 320px screen it stays two rows: the line under the name shortens, and Quick exit no longer drops to a third row.
+- "Write a notice" on a phone stops below the top bar. Before, the top of the builder was hidden under the page links.
+- A page link in the top bar shows its bar when you reach it with the Tab key.
+
 ## 1.13.0 - 2026-12-02
 
 ### Added
