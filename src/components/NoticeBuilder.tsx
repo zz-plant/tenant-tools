@@ -1636,7 +1636,7 @@ const NoticeBuilder = ({
           </section>
           <aside className={`panel panel-highlight preview-panel${!canShowAfterBasics || currentStep < 4 ? " preview-panel-mobile-hidden" : ""}`} id="preview">
             <div className="output-header preview-duplicate">
-              <h2>Generated notice</h2>
+              <h2>Your notice</h2>
               {canShowAfterBasics && (
                 <div className="output-actions">
                   <Button className="button" type="button" onClick={handleCopy} disabled={!isNoticeReady}>

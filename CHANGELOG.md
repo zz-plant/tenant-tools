@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.13.3 - 2026-12-02
+
+### Changed
+
+- The home heading is "Report building problems together". "Report" is the word the building dashboard uses for adding a problem and for "Me too". The heading fits in three lines on a phone. The browser tab and the link-preview card use the same words.
+- The rights guide's browser tab says "Chicago tenant rules: short guide", the same as its heading. Before, it said "Know your rights".
+- The steward page's heading is "Steward tools", the same as the link to it. "Building keys" is now the heading of the first part, next to "Export data" and "Emergency wipe".
+- The group 311 day page's heading names 311: "Ask 311 for inspections together".
+- The printable summary's browser tab says "Building issue summary", the same as its heading.
+- The meeting report's first part is "Counts". Before, it was "Overview".
+- In the notice builder, the notice text is under "Your notice". Before, it was "Generated notice".
+
 ## 1.13.2 - 2026-12-02
 
 ### Changed

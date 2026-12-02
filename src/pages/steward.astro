@@ -41,6 +41,13 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
     <a class="skip-link" href="#main">Skip to main content</a>
     <AppHeader subtitle="Steward tools" siteNav isSteward={isSteward} />
     <div class="page">
+      {isSteward && kv && (
+        <header class="hero hero-single">
+          <div class="hero-main">
+            <h1>Steward tools</h1>
+          </div>
+        </header>
+      )}
       <main class="layout" id="main">
         {!isSteward ? (
           <section class="panel">
@@ -68,7 +75,7 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
           <>
             <section class="panel" data-steward-tools>
               <div>
-                <h1>Building keys</h1>
+                <h2>Building keys</h2>
                 <p class="helper">Residents need the building key to see records. Issue a new key if the old one reached management or someone outside the building.</p>
                 <p class="helper">The old key stops working within about a minute. Residents with the old key must use the new one.</p>
               </div>
