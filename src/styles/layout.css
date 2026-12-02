@@ -140,7 +140,9 @@
   white-space: nowrap;
 }
 
-.app-site-link:hover {
+/* Focus also shows the hover bar: the blue focus ring is faint on the black bar. */
+.app-site-link:hover,
+.app-site-link:focus-visible {
   color: #ffffff;
   border-bottom-color: var(--color-bar-ink-muted);
 }
@@ -488,11 +490,22 @@
   }
 }
 
-/* Below this width the page links take their own row under the name and Quick exit. */
+/* Below this width the page links take their own row under the name and Quick exit. The name
+   shortens before Quick exit moves, and the current page's bar sits on the bar's bottom edge. */
 @media (max-width: 900px) {
-  .app-navbar-inner {
+  .app-navbar-inner.app-navbar-inner-site {
     flex-wrap: wrap;
-    row-gap: 2px;
+    row-gap: 0;
+    padding-bottom: 0;
+  }
+
+  .app-navbar-inner-site .app-brand {
+    flex: 1 1 0;
+  }
+
+  /* The bar is two rows tall here, so in-page jumps stop lower. */
+  :where(body:has(.app-site-nav) [id]) {
+    scroll-margin-top: calc(var(--safe-area-top) + 106px);
   }
 
   .app-site-nav {
