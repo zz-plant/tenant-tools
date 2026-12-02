@@ -1,0 +1,44 @@
+---
+import "../styles/global.css";
+import { SITE_SECTIONS } from "../lib/navigation";
+import SeoHead from "../components/SeoHead.astro";
+import AppHeader from "../components/AppHeader.astro";
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <SeoHead
+      title="Page not found | Tenant Tools"
+      description="Nothing is at this address."
+      noindex={true}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <AppHeader subtitle="Page not found" siteNav />
+    <div class="page">
+      <main class="layout" id="main">
+        <section class="panel" aria-labelledby="not-found-title">
+          <div>
+            <h1 id="not-found-title">Page not found</h1>
+            <p class="helper">Nothing is at this address.</p>
+          </div>
+          <ul class="tool-list" aria-label="Tenant Tools pages">
+            {SITE_SECTIONS.map((section) => (
+              <li>
+                <a href={section.href}>
+                  <span class="tool-name">{section.label}</span>
+                  <span class="tool-note">{section.note}</span>
+                  <svg class="tool-arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                    <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

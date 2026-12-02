@@ -115,6 +115,42 @@
   text-underline-offset: 4px;
 }
 
+/* Links to the public pages. Plain lettering, so the Quick exit plate stays the strongest mark in the bar. */
+.app-site-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  margin-right: 14px;
+}
+
+.app-site-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+  color: var(--color-bar-ink-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app-site-link:hover {
+  color: #ffffff;
+  border-bottom-color: var(--color-bar-ink-muted);
+}
+
+/* The page you are on: full-strength letters on a painted bar. */
+.app-site-link[aria-current="page"] {
+  color: #f3f4f1;
+  border-bottom-color: #f3f4f1;
+}
+
 .app-badge {
   display: inline-flex;
   align-items: center;
@@ -188,6 +224,7 @@
 
   .app-quick-exit,
   .app-back-link,
+  .app-site-nav,
   .app-badge {
     display: none !important;
   }
@@ -451,6 +488,23 @@
   }
 }
 
+/* Below this width the page links take their own row under the name and Quick exit. */
+@media (max-width: 900px) {
+  .app-navbar-inner {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .app-site-nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    row-gap: 0;
+    margin-inline: 0;
+  }
+}
+
 @media (max-width: 720px) {
   .app-navbar-inner {
     padding: 8px var(--layout-gutter-tablet);
@@ -524,5 +578,16 @@
   .panel {
     margin-inline: calc(var(--layout-gutter-mobile) * -1);
     padding: 18px var(--layout-gutter-mobile);
+  }
+}
+
+/* The three page links stay on one row on the narrowest phones. */
+@media (max-width: 360px) {
+  .app-site-nav {
+    column-gap: 12px;
+  }
+
+  .app-site-link {
+    font-size: var(--text-sm);
   }
 }

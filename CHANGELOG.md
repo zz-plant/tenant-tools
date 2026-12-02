@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.0 - 2026-12-02
+
+### Added
+
+- A "Page not found" page for addresses that do not exist. It keeps the top bar and Quick exit, and links to the notice builder, the rights guide, and the group kit. The address still returns status 404. Before, these addresses showed a blank page with no links and no Quick exit.
+- The top bar on the home page, the rights guide, the group kit, and the steward page links to all three public pages: Notice builder, Your rights, and Start a group. The page you are on is marked, for screen readers too. On phones the links are on a second row under Quick exit. Before, the rights guide and the kit were reachable only from links on the home page.
+
+### Fixed
+
+- The steward page has a page title (h1) before you enter the steward key.
+
 ## 1.12.2 - 2026-10-28
 
 ### Changed

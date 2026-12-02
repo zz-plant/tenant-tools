@@ -105,6 +105,7 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
         {!hasAccess ? (
           <section class="panel">
             <AccessKeyPanel
+              titleAs="h1"
               title="Key required"
               helperLines={["Residents only.", "Ask a steward for the current key."]}
               warning="Do not share the key publicly."

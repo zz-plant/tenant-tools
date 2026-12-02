@@ -50,3 +50,23 @@ export const buildGroupTools = (buildingId: string, isSteward: boolean): GroupTo
       : []),
   ];
 };
+
+export type SiteSection = {
+  href: string;
+  label: string;
+  /** One line under the link on the not-found page. */
+  note: string;
+};
+
+/** The public pages, in the order the header lists them. */
+export const SITE_SECTIONS: SiteSection[] = [
+  { href: "/", label: "Notice builder", note: "Write a repair notice to your landlord." },
+  { href: "/rights", label: "Your rights", note: "A short printable guide to Chicago tenant rules." },
+  { href: "/kit", label: "Start a group", note: "A flyer and a checklist for a first meeting." },
+];
+
+/** The header link for the page at `pathname`, or undefined when the page is not one of them. */
+export const currentSiteSection = (pathname: string): SiteSection | undefined => {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return SITE_SECTIONS.find((section) => section.href === path);
+};

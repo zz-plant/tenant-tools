@@ -55,6 +55,7 @@ const exactTallies = (tallies: (typeof canvasses)[number]["tallies"]) =>
         {!isSteward ? (
           <section class="panel">
             <AccessKeyPanel
+              titleAs="h1"
               title="Steward key required"
               helperLines={["Canvass counts are saved by stewards, so counts cannot be added twice by mistake."]}
               warning="Do not share the steward key."
