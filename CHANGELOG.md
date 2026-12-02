@@ -10,6 +10,16 @@
 - Record page, "Add a dated fact": the note says "Give dates only, and do not write names." Before, it did not say "dates only".
 - The link-preview card for a building page says "It unlocks on its date."
 
+### Added
+
+- The home page has a small data block for search engines (schema.org `WebSite`). It holds only the site's name and address.
+
+### Fixed
+
+- `robots.txt` exists and gives the sitemap's address. Before, the site had no `robots.txt` of its own.
+- The sitemap no longer lists the steward page. That page tells search engines not to index it.
+- Page addresses have one form, with no slash at the end (`/rights`). Before, the sitemap listed `/rights/`, the page itself named `/rights`, and both opened. Now `/rights/` goes to `/rights`.
+
 ## 1.13.3 - 2026-12-02
 
 ### Changed

@@ -155,7 +155,9 @@ Photo upload is off until both of these are set. Without them, the record page s
 
 ### SEO and sitemap
 
-- `SITE_URL` — full site origin used for canonical URLs, link previews, and sitemap entries (example: `https://app.example.org`). Read at build time. If unset, links point to `https://tenants.kanav.net`.
+- `SITE_URL` — full site origin used for canonical URLs, link previews, sitemap entries, and the sitemap line in `robots.txt` (example: `https://app.example.org`). Read at build time. If unset, links point to `https://tenants.kanav.net`.
+- Page addresses have no trailing slash (`trailingSlash: "never"` in `astro.config.mjs`). Canonical tags and the sitemap use the same form, and `/rights/` redirects to `/rights`.
+- The sitemap leaves out pages that send `noindex` (`src/lib/seo.ts`). It has no `lastmod` dates: no public page has a date for its last change.
 
 Example `BUILDING_KEYS_JSON`:
 
