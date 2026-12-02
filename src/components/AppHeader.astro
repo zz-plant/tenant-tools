@@ -27,7 +27,7 @@ const current = siteNav ? currentSiteSection(Astro.url.pathname) : undefined;
 ---
 
 <header class="app-navbar" role="banner">
-  <div class="app-navbar-inner">
+  <div class:list={["app-navbar-inner", { "app-navbar-inner-site": siteNav }]}>
     <div class="app-brand">
       <a href="/" class="app-brand-link" aria-label="Tenant Tools Home">
         <span class="app-brand-icon" aria-hidden="true">

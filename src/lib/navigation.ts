@@ -60,7 +60,7 @@ export type SiteSection = {
 
 /** The public pages, in the order the header lists them. */
 export const SITE_SECTIONS: SiteSection[] = [
-  { href: "/", label: "Notice builder", note: "Write a repair notice to your landlord." },
+  { href: "/", label: "Notice builder", note: "Write a repair notice to management." },
   { href: "/rights", label: "Your rights", note: "A short printable guide to Chicago tenant rules." },
   { href: "/kit", label: "Start a group", note: "A flyer and a checklist for a first meeting." },
 ];
