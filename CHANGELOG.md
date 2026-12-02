@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.2 - 2026-12-02
+
+### Changed
+
+- Short clipped lines are now plain sentences. This covers the home heading ("Put building problems in writing together"), the home intro, the rights guide intro, the group kit flyer and checklist, the notice builder's section notes, the record page, the locked-page notes, the group tool notes, and three help-list entries. Every line keeps its meaning, and every "not legal advice" note still says so.
+- The link-preview cards for the home page, a building page, and a record use the same plain sentences.
+
 ## 1.13.1 - 2026-12-02
 
 ### Fixed

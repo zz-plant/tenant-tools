@@ -41,7 +41,7 @@ A shared, private ledger for one building, where structure replaces tone. Reside
 
 ## Brand Commitments
 
-- Name: "Tenant Tools" (renamed from "Building Ledger" on 2026-10-21; the old name described only the record). Home headline: "Put it in writing. Act together."
+- Name: "Tenant Tools" (renamed from "Building Ledger" on 2026-10-21; the old name described only the record). Home headline: "Put building problems in writing together" (was "Put it in writing. Act together." until 2026-12-02; clipped fragment pairs are out of the house voice).
 - Voice by context: warm and plain when asking a resident for input; calm and formal, like an official record, for notices, records, exports, and printouts.
 
 ## Evidence on Hand

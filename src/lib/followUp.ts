@@ -436,7 +436,7 @@ export const buildMeetingReport = ({
     notes: [
       "Resident-reported. Not verified.",
       "Counts of residents under 3 show as <3.",
-      "Information only. Not legal advice.",
+      "This report is general information and is not legal advice.",
     ],
   };
 };

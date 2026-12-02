@@ -32,9 +32,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.help.item.1.description": {
-      "text": "Ayuda legal gratis para personas de bajos ingresos en el condado de Cook. En inglés y español.",
+      "text": "Ayuda legal gratis en inglés y español para personas de bajos ingresos en el condado de Cook.",
       "status": "draft",
-      "source_hash": "72bcb0c2",
+      "source_hash": "c26971dd",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.help.item.2.description": {
@@ -56,9 +56,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.intro": {
-      "text": "Solo información. No es asesoría legal. Tenant Tools no comparte sus datos con estos grupos.",
+      "text": "Esta lista es información general y no es asesoría legal. Tenant Tools no comparte sus datos con estos grupos.",
       "status": "draft",
-      "source_hash": "5535e679",
+      "source_hash": "ff8e4788",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.last_checked": {
@@ -74,15 +74,15 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.unions.item.0.description": {
-      "text": "Sindicato voluntario de inquilinos en toda la ciudad. Ayuda a los residentes a formar sindicatos en sus edificios.",
+      "text": "Un sindicato voluntario de inquilinos en toda la ciudad que ayuda a los residentes a formar sindicatos en sus edificios.",
       "status": "draft",
-      "source_hash": "d4cda921",
+      "source_hash": "31758557",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.unions.item.1.description": {
-      "text": "Sindicato voluntario de inquilinos. En inglés y español.",
+      "text": "Un sindicato voluntario de inquilinos que ayuda a inquilinos en inglés y español.",
       "status": "draft",
-      "source_hash": "3a8c125b",
+      "source_hash": "051f38d7",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.unions.note": {
@@ -230,9 +230,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rights.intro": {
-      "text": "Solo información. No es asesoría legal. Las reglas pueden cambiar. Revise las fuentes.",
+      "text": "Esta guía es información general y no es asesoría legal. Las reglas pueden cambiar, así que revise las fuentes que aparecen con cada regla.",
       "status": "draft",
-      "source_hash": "44a46ca1",
+      "source_hash": "1356cae6",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rights.print": {

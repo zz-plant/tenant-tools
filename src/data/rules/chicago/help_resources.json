@@ -14,7 +14,7 @@
         },
         {
           "name": "Legal Aid Chicago",
-          "description": "Free legal help for people with low income in Cook County. English and Spanish.",
+          "description": "Free legal help in English and Spanish for people with low income in Cook County.",
           "phone": "312-341-1070",
           "url": "https://www.legalaidchicago.org/"
         },
@@ -38,12 +38,12 @@
       "items": [
         {
           "name": "Chicago Union of Tenants",
-          "description": "Citywide volunteer tenant union. Helps residents form building unions.",
+          "description": "A citywide volunteer tenant union that helps residents form building unions.",
           "url": "https://chicagounionoftenants.org/"
         },
         {
           "name": "Autonomous Tenants Union",
-          "description": "Volunteer tenant union. English and Spanish.",
+          "description": "A volunteer tenant union that helps tenants in English and Spanish.",
           "phone": "872-216-5288",
           "url": "https://www.autonomoustenantsunion.org/"
         }

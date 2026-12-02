@@ -202,7 +202,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
       <header class="hero hero-single">
         <div class="hero-main">
           {buildingId ? <StreetSign address={buildingId} as="h1" /> : <h1>Building page</h1>}
-          {!hasAccess && <p class="tagline">Residents only. Open the link from your building group, or enter the key.</p>}
+          {!hasAccess && <p class="tagline">This page is for residents only. Open the link from your building group, or enter the key.</p>}
         </div>
       </header>
 
@@ -248,7 +248,6 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
             <AccessKeyPanel
               title="Key required"
               helperLines={[
-                "Residents only.",
                 `Ask a steward for the current key for ${buildingId || "this building"}.`,
                 "Paste the key below and select Continue.",
               ]}

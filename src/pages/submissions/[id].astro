@@ -255,7 +255,7 @@ const groupChatText = submissionRecord
                         <p class="timeline-date">{formatTimelineDate(entry.date)}</p>
                         <p class="timeline-label">
                           {entry.label}
-                          {entry.counted && <span class="timeline-note">Counted from the rule. Not a reported event.</span>}
+                          {entry.counted && <span class="timeline-note">This date is counted from the rule and was not reported.</span>}
                         </p>
                       </li>
                     ))}
@@ -278,7 +278,7 @@ const groupChatText = submissionRecord
                 >
                   <div>
                     <h2 id="facts-title">Add a dated fact</h2>
-                    <p class="helper">What happened after your notice. Dates only. No names. Residents with the building key can see these facts.</p>
+                    <p class="helper">Add what happened after your notice, with dates and no names. Residents with the building key can see these facts.</p>
                   </div>
                   <div class="fact-tag-row quick-facts" role="group" aria-label="Common facts">
                     {quickFactTypes.map((type) => (
@@ -323,7 +323,7 @@ const groupChatText = submissionRecord
                     </div>
                     {fairNoticeRule && (
                       <div class="helper-card" hidden data-fair-notice-check>
-                        <p><strong>Was the notice on time?</strong> Information only. Nothing in this box is saved.</p>
+                        <p><strong>Was the notice on time?</strong> This check is for information only, and nothing in this box is saved.</p>
                         <label>
                           How long have you lived here?
                           <select class="input" data-fair-tier>
@@ -351,7 +351,7 @@ const groupChatText = submissionRecord
                     )}
                     {entryNoticeRule && (
                       <div class="helper-card" hidden data-entry-notice-check>
-                        <p><strong>Did the notice give 2 days?</strong> Information only. Nothing in this box is saved.</p>
+                        <p><strong>Did the notice give 2 days?</strong> This check is for information only, and nothing in this box is saved.</p>
                         <label>
                           Time the notice arrived (optional)
                           <input class="input" type="time" data-entry-notice-time />
