@@ -58,7 +58,7 @@ const report = detail
             <AccessKeyPanel
               titleAs="h1"
               title="Key required"
-              helperLines={["Residents only.", "Ask a steward for the current key."]}
+              helperLines={["Only residents with the building key can open this page.", "Ask a steward for the current key."]}
               warning="Do not share the key publicly."
               errorMessage={hasAccessAttempt ? "Key does not match this building." : ""}
               backLabel="Back to notice builder"
@@ -74,7 +74,7 @@ const report = detail
             <div class="no-print report-actions">
               <button class="button" type="button" data-print>Print or save as PDF</button>
               <a class="button button-secondary" href={dashboardUrl}>Back to building dashboard</a>
-              <p class="helper">For your group only. It has no names or unit numbers. Do not give it to management.</p>
+              <p class="helper">This report is for your group only. It has no names or unit numbers. Do not give it to management.</p>
             </div>
 
             <h2>Overview</h2>

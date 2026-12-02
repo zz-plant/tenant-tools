@@ -109,7 +109,7 @@ export const evidenceSafetyChecklist = [
 export const evidenceSafetySummary =
   "Do not upload photos with faces, names, mail labels, unit numbers, leases, or ID documents. Retake blurry or dark photos.";
 
-export const freeTextSafetyNote = "Short facts only. No names or unit numbers.";
+export const freeTextSafetyNote = "Write short facts only, with no names or unit numbers.";
 
 export const detailWarningThreshold = detailCharacterLimit - 40;
 

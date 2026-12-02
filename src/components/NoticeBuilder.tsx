@@ -879,7 +879,7 @@ const NoticeBuilder = ({
                   <div className="form-section">
                     <div className="form-section-header">
                       <h3>Building basics</h3>
-                      {!basicsFolded && <p className="helper">Required first.</p>}
+                      {!basicsFolded && <p className="helper">Choose your building and the problem first.</p>}
                     </div>
                     {basicsFolded ? (
                       <div className="basics-summary" data-issue={formState.issue}>
@@ -1225,7 +1225,7 @@ const NoticeBuilder = ({
                             ariaLabel="Issue location zone"
                             placeholder="Select zone"
                           />
-                          <p className="helper">General area only. No unit numbers.</p>
+                          <p className="helper">Zones name a general area, never a unit number.</p>
                         </label>
 
                         <fieldset className="stage-selector">
@@ -1282,7 +1282,7 @@ const NoticeBuilder = ({
                   <div className="form-section">
                     <div className="form-section-header">
                       <h3>Language and style</h3>
-                      <p className="helper">Short language setup.</p>
+                      <p className="helper">Choose the notice language and reading level.</p>
                     </div>
                     <label>
                       Language
@@ -1325,7 +1325,7 @@ const NoticeBuilder = ({
                   <div className="form-section">
                     <div className="form-section-header">
                       <h3>Key dates</h3>
-                      <p className="helper">Check dates.</p>
+                      <p className="helper">Check that these dates are correct.</p>
                     </div>
                     <label>
                       Start date
@@ -1413,7 +1413,7 @@ const NoticeBuilder = ({
                     </section>
                   ) : (
                     <>
-                      <p className="helper">Optional facts and evidence. {evidenceSafetySummary}</p>
+                      <p className="helper">Facts and evidence are optional. {evidenceSafetySummary}</p>
                       {issueFields.length === 0 && (
                         <p className="helper">Select an issue to see detail fields.</p>
                       )}
@@ -1422,7 +1422,7 @@ const NoticeBuilder = ({
                           <div className="form-section">
                             <div className="form-section-header">
                               <h3>Issue facts</h3>
-                              <p className="helper">Optional. Keep notes short.</p>
+                              <p className="helper">Issue facts are optional and should be short.</p>
                             </div>
                             {issueFields.filter((fieldKey) => fieldKey !== "attachment").length > 0 ? (
                               issueFields.filter((fieldKey) => fieldKey !== "attachment").map((fieldKey) =>
@@ -1436,7 +1436,7 @@ const NoticeBuilder = ({
                             <div className="form-section-header">
                               <h3>Your lease</h3>
                               <p className="helper">
-                                Optional. To quote your lease, copy the section number and its exact words. Check that both come from the same part of the lease.
+                                Quoting your lease is optional. To quote it, copy the section number and its exact words. Check that both come from the same part of the lease.
                               </p>
                             </div>
                             <label>

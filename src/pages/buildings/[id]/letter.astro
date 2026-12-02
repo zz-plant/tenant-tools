@@ -107,7 +107,7 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
             <AccessKeyPanel
               titleAs="h1"
               title="Key required"
-              helperLines={["Residents only.", "Ask a steward for the current key."]}
+              helperLines={["Only residents with the building key can open this page.", "Ask a steward for the current key."]}
               warning="Do not share the key publicly."
               errorMessage={hasAccessAttempt ? "Key does not match this building." : ""}
               backLabel="Back to notice builder"
@@ -125,8 +125,8 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
             >
               <div>
                 <h1>Write a joint letter</h1>
-                <p class="helper">One letter from many households. It lists open problems. No names.</p>
-                <p class="helper">Information only. Not legal advice.</p>
+                <p class="helper">This is one letter from many households. It lists the open problems and has no names.</p>
+                <p class="helper">This page is general information and is not legal advice.</p>
                 <p class="helper">The letter below is ready to use. You can change the choices first.</p>
                 <p><a class="fact-tag" href="#letter-preview">See the letter</a></p>
               </div>

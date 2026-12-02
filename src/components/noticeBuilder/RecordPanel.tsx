@@ -106,7 +106,7 @@ const RecordPanel = ({
 
         <div>
           <h3>Help and sources</h3>
-          <p className="helper">Information only. Not legal advice.</p>
+          <p className="helper">This help is general information and is not legal advice.</p>
           {issueGuidance && (
             <details className="helper-card">
               <summary>311 call info</summary>

@@ -36,16 +36,16 @@ export type GroupTool = {
 export const buildGroupTools = (buildingId: string, isSteward: boolean): GroupTool[] => {
   const base = buildBuildingDashboardUrl({ buildingId });
   return [
-    { href: `${base}/meeting`, label: "Meeting report", short: "Meeting report", note: "One page for your next tenant meeting." },
-    { href: `${base}/letter`, label: "Joint letter", short: "Joint letter", note: "One repair letter, signed with a household count." },
+    { href: `${base}/meeting`, label: "Meeting report", short: "Meeting report", note: "Print one page for your next tenant meeting." },
+    { href: `${base}/letter`, label: "Joint letter", short: "Joint letter", note: "Write one repair letter that shows how many households signed." },
     { href: `${base}/311`, label: "Group 311 day", short: "311 day", note: "Plan a day when neighbors call 311 together." },
-    { href: `${base}/export`, label: "Printable summary", short: "Printable summary", note: "Every record, for an inspector or legal aid." },
+    { href: `${base}/export`, label: "Printable summary", short: "Printable summary", note: "Print every record for an inspector or legal aid." },
     { href: "/rights", label: "Your rights", short: "Your rights", note: "A short printable guide to Chicago tenant rules." },
     ...(isSteward
       ? [
-          { href: `${base}/canvass`, label: "Canvass tally", short: "Canvass", note: "Count doors knocked. Counts only." },
-          { href: `${base}/contacts`, label: "Who to send notices to", short: "Who to send notices to", note: "Owner, manager, and notice address." },
-          { href: "/steward", label: "Steward tools", short: "Steward tools", note: "Keys, exports, and emergency wipe." },
+          { href: `${base}/canvass`, label: "Canvass tally", short: "Canvass", note: "Count households with each problem as you knock on doors. Only the counts are saved." },
+          { href: `${base}/contacts`, label: "Who to send notices to", short: "Who to send notices to", note: "Save the owner, the manager, and the address for notices." },
+          { href: "/steward", label: "Steward tools", short: "Steward tools", note: "Manage building keys and exports, or wipe a building's data in an emergency." },
         ]
       : []),
   ];

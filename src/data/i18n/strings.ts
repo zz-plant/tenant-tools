@@ -1,7 +1,7 @@
 /** English sources for page text that can be translated. Keys are used by the translation catalogs. */
 export const rightsStrings = {
   "rights.title": "Chicago tenant rules: short guide",
-  "rights.intro": "Information only. Not legal advice. Rules can change. Check the sources.",
+  "rights.intro": "This guide is general information and is not legal advice. Rules can change, so check the sources listed with each rule.",
   "rights.date": "Date: {date}",
   "rights.print": "Print or save as PDF",
   "rights.back": "Back to notice builder",
@@ -9,7 +9,7 @@ export const rightsStrings = {
   "rights.section.reference": "Heat, deposits, and evictions",
   "rights.starting": "Starting {date}:",
   "help.title": "Where to get help",
-  "help.intro": "Information only. Not legal advice. Tenant Tools does not share your data with these groups.",
+  "help.intro": "This list is general information and is not legal advice. Tenant Tools does not share your data with these groups.",
   "help.last_checked": "Last checked: {date}",
 } as const;
 
