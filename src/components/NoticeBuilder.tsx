@@ -879,7 +879,7 @@ const NoticeBuilder = ({
                   <div className="form-section">
                     <div className="form-section-header">
                       <h3>Building basics</h3>
-                      {!basicsFolded && <p className="helper">Choose your building and the problem first.</p>}
+                      {!basicsFolded && <p className="helper">Fill in this section first.</p>}
                     </div>
                     {basicsFolded ? (
                       <div className="basics-summary" data-issue={formState.issue}>

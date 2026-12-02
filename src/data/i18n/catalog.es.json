@@ -56,9 +56,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.intro": {
-      "text": "Esta lista es información general y no es asesoría legal. Tenant Tools no comparte sus datos con estos grupos.",
+      "text": "Esto es solo información y no es asesoría legal. Tenant Tools no comparte sus datos con estos grupos.",
       "status": "draft",
-      "source_hash": "ff8e4788",
+      "source_hash": "cd34c19b",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.last_checked": {
@@ -230,9 +230,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rights.intro": {
-      "text": "Esta guía es información general y no es asesoría legal. Las reglas pueden cambiar, así que revise las fuentes que aparecen con cada regla.",
+      "text": "Esto es solo información y no es asesoría legal. Las reglas pueden cambiar, así que revise las fuentes que aparecen con cada regla.",
       "status": "draft",
-      "source_hash": "1356cae6",
+      "source_hash": "9238f7c9",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rights.print": {

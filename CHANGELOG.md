@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.4 - 2026-12-02
+
+### Changed
+
+- Every "not legal advice" note now uses the same sentence: "This is for information only and is not legal advice." Before, the rights guide, the help list, the group kit, the notice builder, the joint letter, the meeting report, and the entry-notice check on a record each used different words. "General information" did not describe a building's own meeting report or joint letter.
+- Notice builder: the note under "Building basics" says "Fill in this section first." Before, it repeated the line above it.
+- Record page: a date that is counted from a rule says "This date is counted from the rule. It is not an event a resident reported." Before, "was not reported" could read as "no one reported this problem".
+- Record page, "Add a dated fact": the note says "Give dates only, and do not write names." Before, it did not say "dates only".
+- The link-preview card for a building page says "It unlocks on its date."
+
 ## 1.13.3 - 2026-12-02
 
 ### Changed
