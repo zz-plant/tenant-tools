@@ -42,7 +42,8 @@
   outline-offset: 2px;
 }
 
-.button:disabled {
+.button:disabled,
+a.button[aria-disabled="true"] {
   cursor: not-allowed;
   background: var(--color-surface-subtle);
   border-color: var(--color-border);
@@ -63,6 +64,15 @@
 
 .button-secondary:not(:disabled):active {
   background: var(--color-surface-muted);
+}
+
+/* A link styled as a button has no :disabled state. aria-disabled marks it until it can be used. */
+a.button[aria-disabled="true"]:hover,
+a.button[aria-disabled="true"]:active {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  transform: none;
 }
 
 .button-secondary:disabled {
