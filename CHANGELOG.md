@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.14.0 - 2026-12-08
+
+### Added
+
+- Record page, "Tell your neighbors": a "Share on WhatsApp" button. It opens WhatsApp with a message filled in: the problem, the start date, the "Me too" count, and the record link. The resident picks the chat and taps Send. It works after the same three privacy checks as the other share buttons.
+- Record page: after you tap "Me too", a link to "Ask your neighbors in the group chat" appears, and the share message shows the new count.
+- Building page, Group tools: "Share the building list", with "Share on WhatsApp" and "Share another way". The message gives the number of open problems and the link.
+
+### Changed
+
+- "Share in group chat" on a record is now "Share another way". It opens the phone's share sheet, or copies the message.
+- The link-preview title and text for a record and a building page now ask neighbors to open the link and tap Me too. The preview still shows no problem type, count, or details, because anyone with the link can see a preview.
+
+### Security
+
+- A share message never includes the key, names, units, or details residents typed. "Me too" counts under 3 are left out of the message. Shared links are the page address only, with no key, query, or tracking tags.
+
 ## 1.13.4 - 2026-12-02
 
 ### Changed

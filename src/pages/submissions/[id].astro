@@ -24,6 +24,7 @@ import { countReporterMarkers, fetchSubmissionRecord, saveSubmissionRecord } fro
 import { buildBuildingDashboardUrl } from "../../lib/navigation";
 import { buildFollowUpItems, buildRecordLine, daysOpen, nextStepButtonLabel, nextStepForRecord } from "../../lib/followUp";
 import { formatIssueLabel } from "../../lib/noticeUtils";
+import { buildRecordShareText, buildWhatsAppShareUrl, cleanShareLink, withLink } from "../../lib/shareLinks";
 import SeoHead from "../../components/SeoHead.astro";
 import AccessKeyPanel from "../../components/AccessKeyPanel.astro";
 import AppHeader from "../../components/AppHeader.astro";
@@ -124,25 +125,29 @@ const factTypesByGroup = recordEventGroups.map((group) => ({
   types: recordEventTypes.filter((type) => recordEventDefinitions[type].group === group.id),
 }));
 
-// Text for the resident group chat. It never includes the key, the building, or any details.
+// Text for the resident group chat. It never includes the key, the building, a unit, or details residents typed.
+// The script rebuilds it with the new count after "Me too". See lib/shareLinks.ts.
+const shareIssueLabel = formatIssueLabel(issueLabel);
 const groupChatText = submissionRecord
-  ? [
-      `Building issue saved: ${formatIssueLabel(issueLabel)}.`,
-      `Started: ${startDateLabel}.`,
-      "If you have this problem too, open the link and tap \u201cMe too\u201d.",
-      "No names are saved.",
-    ].join("\n")
+  ? buildRecordShareText({
+      issueLabel: shareIssueLabel,
+      startDateLabel,
+      reportCount: submissionRecord.reportCount,
+    })
   : "";
+const siteOrigin = (Astro.site ? new URL(Astro.site) : new URL(Astro.url.origin)).origin;
+const shareLink = submissionRecord ? cleanShareLink(siteOrigin, `/submissions/${encodeURIComponent(submissionRecord.id)}`) : "";
+const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatText, shareLink)) : "";
 ---
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <SeoHead
-      title="Record summary | Tenant Tools"
-      description="Private resident record summary with timeline and factual details."
+      title="Do you have this problem too? | Tenant Tools"
+      description="A neighbor saved a building problem. Open the link, enter the building key, and tap Me too. No names are saved."
       canonicalPath={`/submissions/${encodeURIComponent(id ?? "")}`}
       imagePath="/og/private-record.png"
-      imageAlt="Tenant Tools private issue record summary preview"
+      imageAlt="Tenant Tools private record. Only residents with the building key can open it."
       noindex={true}
     />
   </head>
@@ -227,6 +232,9 @@ const groupChatText = submissionRecord
                 </div>
                 <p class="helper" data-me-too-status role="status" aria-live="polite">
                   Tap “Me too” if you have this problem too. Only the count goes up. No one can see who tapped.
+                </p>
+                <p class="helper no-print" data-me-too-share hidden>
+                  <a href="#share-checklist">Ask your neighbors in the group chat</a>
                 </p>
                 {/* Photos, sharing, and printing are far down on a phone. These go straight to them. */}
                 <nav class="record-jumps no-print" aria-label="More on this record">
@@ -446,7 +454,7 @@ const groupChatText = submissionRecord
               <section class="panel share-checklist no-print" id="share-checklist" aria-labelledby="share-title">
                 <div>
                   <h2 id="share-title">Tell your neighbors</h2>
-                  <p class="helper">Check all items before you share. The message has the problem, the start date, and the link. It does not include the key.</p>
+                  <p class="helper">Check all items before you share. The message has the problem, the start date, the “Me too” count if it is 3 or more, and the link. It does not include the key.</p>
                 </div>
                 <label class="checkbox-label">
                   <input type="checkbox" class="share-check" />
@@ -461,7 +469,27 @@ const groupChatText = submissionRecord
                   I removed phone numbers and email addresses.
                 </label>
                 <div class="share-actions">
-                  <button class="button" type="button" data-share-chat data-share-text={groupChatText} disabled title="Check all three boxes to share">Share in group chat</button>
+                  <a
+                    class="button"
+                    data-share-whatsapp
+                    data-href={whatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="link"
+                    aria-disabled="true"
+                    title="Check all three boxes to share"
+                  >Share on WhatsApp</a>
+                  <button
+                    class="button button-secondary"
+                    type="button"
+                    data-share-chat
+                    data-share-text={groupChatText}
+                    data-share-link={shareLink}
+                    data-issue-label={shareIssueLabel}
+                    data-start-date={startDateLabel}
+                    disabled
+                    title="Check all three boxes to share"
+                  >Share another way</button>
                   <button class="button button-secondary" type="button" data-copy-link disabled title="Check all three boxes to copy the link">Copy this record link</button>
                 </div>
                 <p class="helper" data-share-status role="status" aria-live="polite">Check all three boxes to copy the link.</p>
@@ -530,10 +558,13 @@ const groupChatText = submissionRecord
     </script>
     <script>
       import { formatResidentReportCount } from "../../lib/reportCount";
+      import { buildRecordShareText, buildWhatsAppShareUrl, cleanShareLink, withLink } from "../../lib/shareLinks";
       const checks = Array.from(document.querySelectorAll('.share-check'));
       const status = document.querySelector('[data-share-status]');
       const copyButton = document.querySelector('[data-copy-link]');
       const shareButton = document.querySelector('[data-share-chat]');
+      const whatsAppLink = document.querySelector('[data-share-whatsapp]');
+      const meTooShare = document.querySelector('[data-me-too-share]');
       const meTooButton = document.querySelector('[data-me-too]');
       const meTooStatus = document.querySelector('[data-me-too-status]');
       const refreshShareStatus = () => {
@@ -549,7 +580,17 @@ const groupChatText = submissionRecord
         if (shareButton instanceof HTMLButtonElement) {
           shareButton.disabled = !done;
           shareButton.setAttribute('aria-disabled', String(!done));
-          shareButton.title = done ? 'Share in group chat' : 'Check all three boxes to share';
+          shareButton.title = done ? 'Share in another app' : 'Check all three boxes to share';
+        }
+        if (whatsAppLink instanceof HTMLAnchorElement) {
+          // A link with no href cannot be opened, so the boxes must be checked first.
+          if (done && whatsAppLink.dataset.href) {
+            whatsAppLink.href = whatsAppLink.dataset.href;
+          } else {
+            whatsAppLink.removeAttribute('href');
+          }
+          whatsAppLink.setAttribute('aria-disabled', String(!done));
+          whatsAppLink.title = done ? 'Open WhatsApp with the message filled in' : 'Check all three boxes to share';
         }
         status.textContent = done ? 'All checked. You can share the link.' : 'Check all three boxes to copy the link.';
       };
@@ -586,8 +627,8 @@ const groupChatText = submissionRecord
         if (!(shareButton instanceof HTMLButtonElement) || shareButton.disabled) {
           return;
         }
-        // The address bar never holds the key: middleware moves it to a cookie and removes it.
-        const link = `${window.location.origin}${window.location.pathname}`;
+        // The link is the page address only. The key, query, and hash are never included.
+        const link = shareButton.dataset.shareLink || cleanShareLink(window.location.origin, window.location.pathname);
         const text = shareButton.dataset.shareText || '';
         try {
           if (navigator.share) {
@@ -609,6 +650,23 @@ const groupChatText = submissionRecord
             status.textContent = 'Could not share. Copy the link from the address bar.';
           }
         }
+      };
+
+      // After "Me too", the share message shows the new count (only when it is 3 or more).
+      const refreshShareMessage = (reportCount: number) => {
+        if (!(shareButton instanceof HTMLButtonElement)) {
+          return;
+        }
+        const { issueLabel, startDate, shareLink } = shareButton.dataset;
+        if (!issueLabel || !startDate || !shareLink) {
+          return;
+        }
+        const text = buildRecordShareText({ issueLabel, startDateLabel: startDate, reportCount });
+        shareButton.dataset.shareText = text;
+        if (whatsAppLink instanceof HTMLAnchorElement) {
+          whatsAppLink.dataset.href = buildWhatsAppShareUrl(withLink(text, shareLink));
+        }
+        refreshShareStatus();
       };
 
       const addMeToo = async () => {
@@ -639,6 +697,12 @@ const groupChatText = submissionRecord
           const countLabel = document.querySelector('[data-me-too-count]');
           if (countLabel && typeof payload.reportCount === 'number') {
             countLabel.textContent = formatResidentReportCount(payload.reportCount);
+          }
+          if (typeof payload.reportCount === 'number') {
+            refreshShareMessage(payload.reportCount);
+          }
+          if (meTooShare instanceof HTMLElement) {
+            meTooShare.hidden = false;
           }
           meTooButton.textContent = 'You are counted';
         } catch (error) {

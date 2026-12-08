@@ -25,6 +25,7 @@ import { buildLineMap, isLineMapStopKey, isOpenAtStop, lineMapMinLines, lineMapS
 import { formatIssueLabel } from "../../lib/noticeUtils";
 import { formatDate, formatTimelineDate } from "../../lib/dateUtils";
 import { buildBuildingDashboardUrl, buildGroupTools, buildSubmissionDetailsUrl } from "../../lib/navigation";
+import { buildBuildingShareText, buildWhatsAppShareUrl, cleanShareLink, withLink } from "../../lib/shareLinks";
 import SeoHead from "../../components/SeoHead.astro";
 import AccessKeyPanel from "../../components/AccessKeyPanel.astro";
 import AppHeader from "../../components/AppHeader.astro";
@@ -158,6 +159,13 @@ const issueCounts = issueOptions
   .map((opt) => ({ ...opt, count: submissions.filter((s) => s.issue === opt.id).length }))
   .filter((opt) => opt.count > 0 || issueFilter === opt.id);
 const groupTools = buildGroupTools(buildingId, isSteward);
+// Message for the building group chat: the number of open problems and the page address. No key, no names.
+const siteOrigin = (Astro.site ? new URL(Astro.site) : new URL(Astro.url.origin)).origin;
+const buildingShareLink = cleanShareLink(siteOrigin, buildBuildingDashboardUrl({ buildingId }));
+const buildingShareText = buildBuildingShareText({
+  openCount: submissions.filter((record) => record.status === "open" && !record.mergedInto).length,
+});
+const buildingWhatsAppUrl = buildWhatsAppShareUrl(withLink(buildingShareText, buildingShareLink));
 
 // The line map shows the open problems of the chosen type, oldest first, whatever step is chosen.
 const lineMapRows = issueFiltered
@@ -180,11 +188,11 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
 <html lang="en">
   <head>
     <SeoHead
-      title="Building dashboard | Tenant Tools"
-      description="Private building dashboard for resident issue summaries."
+      title="Building problem list | Tenant Tools"
+      description="Open repair problems in one building. Residents with the building key can open it and tap Me too. No names are saved."
       canonicalPath={`/buildings/${encodeURIComponent(buildingId)}`}
       imagePath="/og/private-dashboard.png"
-      imageAlt="Tenant Tools private resident dashboard preview"
+      imageAlt="Tenant Tools private building list. Only residents with the building key can open it."
       noindex={true}
     />
   </head>
@@ -462,6 +470,21 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                   </li>
                 ))}
               </ul>
+              <div class="helper-card building-share no-print">
+                <p><strong>Share the building list</strong></p>
+                <p class="helper">The message has the number of open problems and the link. It does not include the key.</p>
+                <div class="share-actions">
+                  <a class="button" href={buildingWhatsAppUrl} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+                  <button
+                    class="button button-secondary"
+                    type="button"
+                    data-native-share
+                    data-share-text={buildingShareText}
+                    data-share-link={buildingShareLink}
+                  >Share another way</button>
+                </div>
+                <p class="helper" data-native-share-status role="status" aria-live="polite">Share only in your building group.</p>
+              </div>
               {latestCanvass && (
                 <p class="helper"><strong>Latest canvass:</strong> {describeCanvass(latestCanvass)}</p>
               )}
@@ -499,6 +522,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     <script>
       // Astro bundles this import. The script does nothing when the dashboard is locked.
       import "../../scripts/buildingDashboard.ts";
+      import "../../scripts/nativeShare.ts";
     </script>
   </body>
 </html>
