@@ -5,9 +5,11 @@ import {
   buildMeetingReport,
   buildRecordLine,
   buildWardOfficeLetterUrl,
+  countAsks,
   countedNotices,
   daysOpen,
   followUpActionHref,
+  formatAskCount,
   nextNoticeStage,
   nextStepButtonLabel,
   nextStepForRecord,
@@ -149,7 +151,36 @@ describe("buildMeetingReport", () => {
     assert.equal(report.topProblems[0].id, "a");
     assert.equal(report.topProblems[0].reports, "5");
     assert.equal(report.topProblems[0].lastFact, "Oct 25, 2026: Reply requested by");
+    // Each open problem's saved notice counts as one ask. The resolved one is left out.
+    assert.equal(report.topProblems[0].asks, 1);
+    assert.equal(report.overview.asksOnOpen, 2);
     assert.equal(report.wins[0].label, "Fixed after the joint letter");
+  });
+});
+
+describe("countAsks", () => {
+  it("counts the saved notice and each follow-up, final reminder, and ask again", () => {
+    const events = [
+      event("1", "follow_up_sent", "2026-10-21"),
+      event("2", "asked_again", "2026-10-25", "text message"),
+      event("3", "final_notice_sent", "2026-10-27"),
+      event("4", "management_replied", "2026-10-28"),
+      event("5", "request_311_filed", "2026-10-29"),
+    ];
+    assert.deepEqual(countAsks(record({}), events), { count: 4, lastAskedOn: "2026-10-27" });
+  });
+
+  it("counts a record saved as a follow-up or final reminder as the notices before it", () => {
+    assert.equal(countAsks(record({ stage: "A" }), []).count, 1);
+    assert.equal(countAsks(record({ stage: "B" }), []).count, 2);
+    assert.equal(countAsks(record({ stage: "C" }), []).count, 3);
+    assert.deepEqual(countAsks(record({ reportDate: "2026-10-18" }), []), { count: 1, lastAskedOn: "2026-10-18" });
+  });
+
+  it("says the count in plain words", () => {
+    assert.equal(formatAskCount(1), "Asked 1 time");
+    assert.equal(formatAskCount(4), "Asked 4 times");
+    assert.deepEqual(lintVerySimpleEnglish(formatAskCount(4)).warnings, []);
   });
 });
 

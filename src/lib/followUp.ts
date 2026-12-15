@@ -179,6 +179,38 @@ export const nextStepButtonLabel = (step: RecordNextStep) =>
       ? step.label
       : "Open the record";
 
+/**
+ * Facts that are an ask to management about the repair: a follow-up notice, a final reminder,
+ * or asking again another way (portal, text, in person). Replies and 311 are not asks to management.
+ */
+export const askEventTypes: RecordEventType[] = ["follow_up_sent", "final_notice_sent", "asked_again"];
+
+/** Asks already counted by the saved notice: a record saved as a follow-up (B) means one notice went out before it. */
+const asksInSavedNotice: Record<NoticeStage, number> = { A: 1, B: 2, C: 3 };
+
+export type AskCount = { count: number; lastAskedOn?: string };
+
+/**
+ * How many times residents had to ask management about one problem, and the latest date they asked.
+ * The saved notice counts, plus each follow-up, final reminder, or "asked again" fact.
+ * This counts asks, not people, so it is not bucketed like "me too" counts.
+ */
+export const countAsks = (
+  record: Pick<SubmissionRecord, "stage" | "reportDate">,
+  events: RecordEvent[]
+): AskCount => {
+  const askDates = events.filter((event) => askEventTypes.includes(event.type)).map((event) => event.date);
+  const dates = [record.reportDate, ...askDates].filter((date): date is string => Boolean(date)).sort();
+  const lastAskedOn = dates.at(-1);
+  return {
+    count: (asksInSavedNotice[record.stage] ?? 1) + askDates.length,
+    ...(lastAskedOn ? { lastAskedOn } : {}),
+  };
+};
+
+/** "Asked 1 time" or "Asked 4 times". */
+export const formatAskCount = (count: number) => `Asked ${count} ${count === 1 ? "time" : "times"}`;
+
 /** Whole days from the start date to today. Never negative. */
 export const daysOpen = (startDate: string, today: string) =>
   startDate ? Math.max(0, daysBetween(startDate, today)) : 0;
@@ -343,9 +375,10 @@ const addDaysIso = (isoDate: string, days: number) => {
 export type MeetingReport = {
   building: string;
   today: string;
-  overview: { open: string; newLast30Days: string; winsLast90Days: number };
+  /** `asksOnOpen` is every ask to management about the open problems, added up. */
+  overview: { open: string; newLast30Days: string; winsLast90Days: number; asksOnOpen: number };
   followUp: FollowUpItem[];
-  topProblems: Array<{ id: string; issueLabel: string; startDate: string; daysOpen: number; reports: string; lastFact: string }>;
+  topProblems: Array<{ id: string; issueLabel: string; startDate: string; daysOpen: number; asks: number; reports: string; lastFact: string }>;
   replies: { requested: number; received: number; missing: number };
   upcoming: Array<{ date: string; issueLabel: string; label: string }>;
   wins: Array<{ date: string; issueLabel: string; label: string }>;
@@ -384,6 +417,7 @@ export const buildMeetingReport = ({
         issueLabel: labelOf(record),
         startDate: record.startDate,
         daysOpen: record.startDate ? Math.max(0, daysBetween(record.startDate, today)) : 0,
+        asks: countAsks(record, events).count,
         reports: formatResidentReportCount(record.reportCount),
         lastFact: last ? `${formatTimelineDate(last.date)}: ${formatRecordEventLabel(last)}` : "None",
       };
@@ -426,6 +460,7 @@ export const buildMeetingReport = ({
       open: String(open.length),
       newLast30Days: String(live.filter((record) => (record.startDate || record.createdAt.slice(0, 10)) >= monthAgo).length),
       winsLast90Days: summarizeWins(live, eventsByRecord, quarterAgo).total,
+      asksOnOpen: open.reduce((total, record) => total + countAsks(record, eventsByRecord.get(record.id) ?? []).count, 0),
     },
     followUp: buildFollowUpItems(live, eventsByRecord, today),
     topProblems,

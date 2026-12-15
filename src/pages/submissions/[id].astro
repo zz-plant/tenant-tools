@@ -22,7 +22,15 @@ import { buildRecordStory } from "../../lib/recordStory";
 import { reconcileReportCount } from "../../lib/domain/submissions";
 import { countReporterMarkers, fetchSubmissionRecord, saveSubmissionRecord } from "../../lib/storage/submissions";
 import { buildBuildingDashboardUrl } from "../../lib/navigation";
-import { buildFollowUpItems, buildRecordLine, daysOpen, nextStepButtonLabel, nextStepForRecord } from "../../lib/followUp";
+import {
+  buildFollowUpItems,
+  buildRecordLine,
+  countAsks,
+  daysOpen,
+  formatAskCount,
+  nextStepButtonLabel,
+  nextStepForRecord,
+} from "../../lib/followUp";
 import { formatIssueLabel } from "../../lib/noticeUtils";
 import { buildRecordShareText, buildWhatsAppShareUrl, cleanShareLink, withLink } from "../../lib/shareLinks";
 import SeoHead from "../../components/SeoHead.astro";
@@ -118,8 +126,10 @@ const recordStory =
     : null;
 const dayCount = submissionRecord ? daysOpen(submissionRecord.startDate || submissionRecord.reportDate, today) : 0;
 const isOpen = submissionRecord?.status === "open";
+// How many times residents asked management, and when they last asked. Shown while the problem is open.
+const asks = submissionRecord && isOpen ? countAsks(submissionRecord, recordEvents) : null;
 // One-tap choices for the facts residents add most. The full list stays in the menu.
-const quickFactTypes = ["management_replied", "repair_date_promised", "repair_completed", "request_311_filed"] as const;
+const quickFactTypes = ["asked_again", "management_replied", "repair_date_promised", "repair_completed", "request_311_filed"] as const;
 const factTypesByGroup = recordEventGroups.map((group) => ({
   ...group,
   types: recordEventTypes.filter((type) => recordEventDefinitions[type].group === group.id),
@@ -187,7 +197,14 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                 <h1 class="painted">{issueLabel}</h1>
                 <StreetSign address={submissionRecord.building} size="small" />
                 <p class="record-meta">
-                  Started {startDateLabel}. Me too: <span data-me-too-count>{reportCountLabel}</span>.
+                  Started {startDateLabel}.{" "}
+                  {asks && (
+                    <>
+                      {formatAskCount(asks.count)}
+                      {asks.lastAskedOn ? `, last on ${formatTimelineDate(asks.lastAskedOn)}` : ""}.{" "}
+                    </>
+                  )}
+                  Me too: <span data-me-too-count>{reportCountLabel}</span>.
                   {submissionRecord.status !== "open" && ` ${submissionRecord.status === "resolved" ? "Resolved" : "Archived"}.`}
                 </p>
               </div>

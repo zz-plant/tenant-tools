@@ -10,6 +10,7 @@ import { getSensitiveContentMessages, isValidDateString, sanitizeLimitedText } f
 export const recordEventTypes = [
   "follow_up_sent",
   "final_notice_sent",
+  "asked_again",
   "reply_due",
   "management_replied",
   "management_notice",
@@ -60,6 +61,13 @@ export const recordEventDefinitions: Record<RecordEventType, RecordEventDefiniti
     group: "follow_up",
     dateLabel: "Date sent",
     refLabel: "How you sent it (optional)",
+    refPrefix: "by",
+  },
+  asked_again: {
+    label: "Asked management again, not fixed yet",
+    group: "follow_up",
+    dateLabel: "Date you asked",
+    refLabel: "How you asked (optional)",
     refPrefix: "by",
   },
   reply_due: {
@@ -287,6 +295,7 @@ export const sortRecordEvents = (events: RecordEvent[]) =>
 const followUpSummaryLabels: Partial<Record<RecordEventType, string>> = {
   follow_up_sent: "Follow-ups sent",
   final_notice_sent: "Final reminders sent",
+  asked_again: "Asked again",
   portal_marked_complete: "Marked complete, not fixed",
   repair_visit_missed: "Missed repair visits",
   entry_offered: "Entry offered",

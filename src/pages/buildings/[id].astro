@@ -8,7 +8,9 @@ import { loadBuildingDetail } from "../../lib/buildingDetail";
 import {
   buildFollowUpItems,
   buildRecordLine,
+  countAsks,
   daysOpen,
+  formatAskCount,
   nextStepButtonLabel,
   nextStepForRecord,
   summarizeWins,
@@ -146,6 +148,14 @@ const nextStepFor = (summary: BuildingSubmission): RecordNextStep | null => {
   return nextStepForRecord(record, detail?.eventsByRecord.get(record.id) ?? [], today, followUpItems);
 };
 grouped.open.sort((left, right) => daysOpen(right.startDate, today) - daysOpen(left.startDate, today));
+
+// Open rows also show how many times residents asked management. Asks are not people, so the count is exact.
+const asksFor = (summary: BuildingSubmission) => {
+  const record = recordById.get(summary.id);
+  return record && summary.status === "open" && !summary.mergedInto
+    ? countAsks(record, detail?.eventsByRecord.get(record.id) ?? [])
+    : null;
+};
 
 // The sign shows one step a resident can take now: the oldest open problem with a step that is ready.
 const signRecord = grouped.open
@@ -347,6 +357,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                           <h3 class="problem-title"><a href={recordUrl}>{formatIssueLabel(record.issueLabel)}</a></h3>
                           <p class="problem-meta">
                             Started {record.startDate ? formatTimelineDate(record.startDate) : "date not listed"}.{" "}
+                            {asksFor(record) && <>{formatAskCount(asksFor(record)?.count ?? 0)}.{" "}</>}
                             Me too: <span data-report-count={record.id} title="Small counts are hidden for privacy">{formatResidentReportCount(record.reportCount)}</span>
                           </p>
                           {/* A problem already drawn on the line map above does not repeat its small line here. */}

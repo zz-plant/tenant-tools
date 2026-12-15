@@ -90,7 +90,7 @@ describe("record event helpers", () => {
     assert.equal(validateRecordEventInput({ type: "final_notice_sent", date: "2026-10-01", ref: "a@b.com" }, today).ok, false);
     assert.deepEqual(
       recordEventTypes.filter(takesDeliveryMethod),
-      ["follow_up_sent", "final_notice_sent", "management_notice", "entry_notice_received"]
+      ["follow_up_sent", "final_notice_sent", "asked_again", "management_notice", "entry_notice_received"]
     );
   });
 
