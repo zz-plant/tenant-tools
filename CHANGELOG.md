@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Each open problem now shows how many times residents asked management about it: "Asked 3 times". The saved notice counts, plus each follow-up, final reminder, and the new fact "Asked management again, not fixed yet". It shows on the building list rows, and on the record page with the date of the last ask.
+- Record page, "Add a dated fact": "Asked management again, not fixed yet" is a one-tap choice. Use it when you asked again by portal, text, phone, or in person. "How you asked" is optional.
+- Meeting report: a "Times asked" column in "Open problems, longest first", and a count of all asks about open problems.
+
+### Security
+
+- Ask counts count asks, not people, so they are not hidden under 3. They show only to residents with the building key, and they hold no names, units, or text.
+
 ## 1.14.0 - 2026-12-08
 
 ### Added

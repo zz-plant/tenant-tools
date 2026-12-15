@@ -82,6 +82,7 @@ const report = detail
               <li>Open problems: {report.overview.open}</li>
               <li>New in the last 30 days: {report.overview.newLast30Days}</li>
               <li>Wins in the last 90 days: {report.overview.winsLast90Days}</li>
+              <li>Times residents asked management about the open problems: {report.overview.asksOnOpen}</li>
               <li>
                 Repair plan requests: {report.replies.requested} sent, {report.replies.received} answered, {report.replies.missing} with no reply logged
               </li>
@@ -127,6 +128,7 @@ const report = detail
                       <th scope="col">Problem</th>
                       <th scope="col">Started</th>
                       <th scope="col">Days open</th>
+                      <th scope="col">Times asked</th>
                       <th scope="col">Residents reporting</th>
                       <th scope="col">Latest fact</th>
                     </tr>
@@ -137,6 +139,7 @@ const report = detail
                         <td>{row.issueLabel}</td>
                         <td>{row.startDate ? formatTimelineDate(row.startDate) : "Not listed"}</td>
                         <td>{row.daysOpen}</td>
+                        <td>{row.asks}</td>
                         <td>{row.reports}</td>
                         <td>{row.lastFact}</td>
                       </tr>
