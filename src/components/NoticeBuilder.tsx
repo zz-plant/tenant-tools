@@ -16,7 +16,7 @@ import {
   stages,
   zoneOptions,
 } from "../data/noticeData";
-import { defaultBuildingOptions, type BuildingOption } from "../data/buildings";
+import { getPreferredBuilding, type BuildingOption } from "../data/buildings";
 import { portfolioOptions } from "../data/portfolioOptions";
 import { getNoticeMilestone, heatMinimumLines, heatSeasonLabel, isInHeatSeason } from "../data/rules";
 import { buildExportSummary, type ExportAudience } from "../lib/exportSummary";
@@ -90,6 +90,8 @@ const RadioGroup = {
 
 type NoticeBuilderProps = {
   buildingOptions?: BuildingOption[];
+  /** Buildings from the DEFAULT_BUILDINGS setting. The first one in the menu is picked first. */
+  defaultBuildings?: string[];
   /** Building ids the resident key cookie on this device unlocks. `"*"` means every building. */
   residentBuildings?: string[];
   /** Saved notice contacts, only for buildings this device's key unlocks. */
@@ -97,15 +99,15 @@ type NoticeBuilderProps = {
 };
 
 const NoticeBuilder = ({
-  buildingOptions = defaultBuildingOptions,
+  buildingOptions = [],
+  defaultBuildings = [],
   residentBuildings = [],
   noticeContacts = {},
 }: NoticeBuilderProps) => {
-  const defaultBuilding = useMemo(() => {
-    if (residentBuildings.includes("2400 W Wabansia")) return "2400 W Wabansia";
-    if (buildingOptions.some((b) => b.id === "2400 W Wabansia")) return "2400 W Wabansia";
-    return buildingOptions[0]?.id || "";
-  }, [buildingOptions, residentBuildings]);
+  const defaultBuilding = useMemo(
+    () => getPreferredBuilding(buildingOptions, defaultBuildings),
+    [buildingOptions, defaultBuildings]
+  );
 
   const [formState, setFormState] = useState<FormState>(() =>
     createInitialFormState(new Date(), defaultBuilding)
@@ -916,7 +918,7 @@ const NoticeBuilder = ({
                           setFormState((prev) => ({
                             ...prev,
                             building: value ?? "",
-                            portfolio: value ? "continuum" : prev.portfolio,
+                            portfolio: value ? "main" : prev.portfolio,
                           }))
                         }
                         options={buildingSelectOptions}

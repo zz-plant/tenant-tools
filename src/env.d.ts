@@ -35,6 +35,8 @@ type BuildingLedgerEnv = {
   BUILDING_ACCESS_KEY?: string;
   BUILDING_KEYS_JSON?: string;
   STEWARD_KEY?: string;
+  /** Building ids for the building menu when no building has a key, separated by commas or new lines. The first is picked first. */
+  DEFAULT_BUILDINGS?: string;
   EVIDENCE_BUCKET?: R2Bucket;
   EVIDENCE_SIGNING_KEY?: string;
 };

@@ -12,7 +12,7 @@ const basePayload = {
   issue: "heat",
   stage: "A",
   language: "en",
-  portfolio: "continuum",
+  portfolio: "main",
   startDate: "2024-01-01",
   reportDate: "2024-01-02",
   reportCount: 1,

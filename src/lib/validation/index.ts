@@ -118,7 +118,7 @@ export const isValidDateString = (value: string) => {
   );
 };
 
-/** Building ids are street addresses such as "2400 W Wabansia". No unit numbers, phones, or emails. */
+/** Building ids are street addresses such as "100 N Main St". No unit numbers, phones, or emails. */
 export const validateBuildingId = (value: unknown): { ok: true; building: string } | { ok: false; message: string } => {
   const building = typeof value === "string" ? sanitizeLimitedText(value, 120) : "";
   if (!building) {

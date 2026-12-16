@@ -134,6 +134,10 @@ Do not commit files that contain real keys.
 - `BUILDING_ACCESS_KEY` — fallback key when a building does not exist in `BUILDING_KEYS_JSON`
 - `STEWARD_KEY` — required for status updates and steward actions
 
+### Building menu (optional)
+
+- `DEFAULT_BUILDINGS` — building ids separated by commas or new lines, such as `100 N Main St, 200 S Oak Ave`. The notice builder picks the first one that is in the building menu, and the home page links to it for a device with no key. When no building has a key, these buildings are the whole menu. If unset, the notice builder picks the first building in the menu. The app code holds no building addresses.
+
 ### Private evidence photos (optional)
 
 Photo upload is off until both of these are set. Without them, the record page says upload is not set up.
@@ -163,8 +167,8 @@ Example `BUILDING_KEYS_JSON`:
 
 ```json
 {
-  "2400 W Wabansia": "REPLACE_WITH_PRIVATE_KEY_2400",
-  "2353 W Wabansia": "REPLACE_WITH_PRIVATE_KEY_2353"
+  "100 N Main St": "REPLACE_WITH_PRIVATE_KEY_100",
+  "200 S Oak Ave": "REPLACE_WITH_PRIVATE_KEY_200"
 }
 ```
 

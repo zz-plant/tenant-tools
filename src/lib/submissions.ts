@@ -1,6 +1,6 @@
 import { fieldDefinitions, issueOptions } from "../data/noticeData";
+import { normalizePortfolioId } from "../data/portfolioOptions";
 import {
-  allowedPortfolios,
   allowedZones,
   noticeStages,
   submissionStatuses,
@@ -29,7 +29,6 @@ export const ticketNumberCharacterLimit = 40;
 const supportedLanguageSet = new Set<SupportedLanguage>(supportedLanguages);
 const allowedStageSet = new Set<NoticeStage>(noticeStages);
 const allowedZoneSet = new Set<ZoneId>(allowedZones);
-const allowedPortfolioSet = new Set<PortfolioId>(allowedPortfolios);
 const allowedStatusSet = new Set<SubmissionStatus>(submissionStatuses);
 
 export type { SubmissionStatus } from "../data/submissionOptions";
@@ -119,7 +118,7 @@ export const parseSubmissionRecord = (value: unknown): SubmissionRecord | null =
     status: normalizeSubmissionStatus(raw.status),
     stage: readEnumValue(raw.stage, allowedStageSet) ?? "A",
     language: readEnumValue(raw.language, supportedLanguageSet) ?? "en",
-    portfolio: readEnumValue(raw.portfolio, allowedPortfolioSet) ?? "other",
+    portfolio: normalizePortfolioId(raw.portfolio) ?? "other",
     startDate: readString(raw.startDate),
     reportDate: readString(raw.reportDate),
     reportCount: readCount(raw.reportCount),
@@ -231,7 +230,7 @@ export const validateSubmissionInput = (payload: unknown) => {
     errors.push("Language is invalid.");
   }
 
-  const portfolio = readEnumValue(data.portfolio, allowedPortfolioSet);
+  const portfolio = normalizePortfolioId(data.portfolio);
   if (!portfolio) {
     errors.push("Portfolio is invalid.");
   }
