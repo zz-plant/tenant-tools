@@ -1,23 +1,19 @@
 ---
 import "../../styles/global.css";
-import { isAccessKeyValid } from "../../lib/access";
 import { emptyKeyRegistry, listKnownBuildings, loadKeyRegistry } from "../../lib/access/registry";
-import { STEWARD_KEY_COOKIE } from "../../lib/api/requestGuard";
 import { buildBuildingComparison, loadBuildingComparisonRecords } from "../../lib/buildingComparison";
 import { formatDate, formatTimelineDate } from "../../lib/dateUtils";
 import { buildBuildingDashboardUrl } from "../../lib/navigation";
-import SeoHead from "../../components/SeoHead.astro";
-import AccessKeyPanel from "../../components/AccessKeyPanel.astro";
 import AppHeader from "../../components/AppHeader.astro";
+import { resolvePageAccess } from "../../lib/access/page";
+import GatedPage from "../../layouts/GatedPage.astro";
 
 export const prerender = false;
 
 // Every building's counts on one page, so only stewards can open it. A resident key is not enough.
 const env = Astro.locals.env ?? {};
 const kv = env.SUBMISSIONS_KV;
-const stewardKey = Astro.cookies.get(STEWARD_KEY_COOKIE)?.value ?? null;
-const isSteward = isAccessKeyValid(stewardKey, env.STEWARD_KEY);
-const hasAttempt = Boolean(stewardKey && stewardKey.trim());
+const { isSteward, hasAccessAttempt } = resolvePageAccess({ access: "steward", env, cookies: Astro.cookies });
 const today = formatDate(new Date());
 
 const settingsJson = typeof env.BUILDING_KEYS_JSON === "string" ? env.BUILDING_KEYS_JSON : undefined;
@@ -28,161 +24,146 @@ const comparison =
 const partial = comparison ? comparison.rows.filter((row) => row.counted < row.totalRecords) : [];
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <SeoHead
-      title="Compare buildings | Tenant Tools"
-      description="Private steward view of problem counts across buildings."
-      canonicalPath="/steward/compare"
-      imagePath="/og/private-dashboard.png"
-      imageAlt="Tenant Tools private building comparison"
-      noindex={true}
-    />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader subtitle="Compare buildings" siteNav isSteward={isSteward} backHref="/steward" backLabel="Steward tools" />
-    <div class="page">
-      <main class="layout print-report" id="main">
-        {!isSteward ? (
-          <section class="panel">
-            <AccessKeyPanel
-              title="Steward key required"
-              titleAs="h1"
-              helperLines={[
-                "This page shows counts for every building.",
-                "Only stewards have this key. It works for 15 minutes on this device.",
-              ]}
-              warning="Do not share the steward key."
-              errorMessage={hasAttempt ? "Steward key does not match." : ""}
-              backLabel="Back to notice builder"
-              keyLabel="Steward key"
-              keyPlaceholder="Paste steward key"
-              fieldName="stewardKey"
-            />
-          </section>
-        ) : !kv || !comparison ? (
-          <section class="panel">
-            <h1>Ledger storage is not configured.</h1>
-            <p class="helper">Connect SUBMISSIONS_KV first. See docs/self-hosting.md.</p>
-          </section>
-        ) : (
-          <section class="panel report-sheet" data-building-comparison>
-            <header class="report-header">
-              <h1>Compare buildings</h1>
-              <p><strong>Date:</strong> {formatTimelineDate(comparison.today)}</p>
-              <p><strong>Buildings:</strong> {comparison.rows.length}</p>
-            </header>
-            <div class="no-print report-actions">
-              <button class="button" type="button" data-print>Print or save as PDF</button>
-              <a class="button button-secondary" href="/steward">Back to steward tools</a>
-              <p class="helper">This page is for your group only. It has no names, unit numbers, or record text. Do not give it to management.</p>
-            </div>
+<GatedPage
+  seo={{
+    title: "Compare buildings | Tenant Tools",
+    description: "Private steward view of problem counts across buildings.",
+    canonicalPath: "/steward/compare",
+    imagePath: "/og/private-dashboard.png",
+    imageAlt: "Tenant Tools private building comparison",
+  }}
+  access="steward"
+  locked={!isSteward}
+  hasAccessAttempt={hasAccessAttempt}
+  panel={{
+    helperLines: [
+      "This page shows counts for every building.",
+      "Only stewards have this key. It works for 15 minutes on this device.",
+    ],
+  }}
+  mainClass="layout print-report"
+>
+  <AppHeader slot="header" subtitle="Compare buildings" siteNav isSteward={isSteward} backHref="/steward" backLabel="Steward tools" />
+  {!kv || !comparison ? (
+    <section class="panel">
+      <h1>Ledger storage is not configured.</h1>
+      <p class="helper">Connect SUBMISSIONS_KV first. See docs/self-hosting.md.</p>
+    </section>
+  ) : (
+    <section class="panel report-sheet" data-building-comparison>
+      <header class="report-header">
+        <h1>Compare buildings</h1>
+        <p><strong>Date:</strong> {formatTimelineDate(comparison.today)}</p>
+        <p><strong>Buildings:</strong> {comparison.rows.length}</p>
+      </header>
+      <div class="no-print report-actions">
+        <button class="button" type="button" data-print>Print or save as PDF</button>
+        <a class="button button-secondary" href="/steward">Back to steward tools</a>
+        <p class="helper">This page is for your group only. It has no names, unit numbers, or record text. Do not give it to management.</p>
+      </div>
 
-            {comparison.rows.length === 0 ? (
-              <p>No buildings yet. Add buildings on the steward tools page.</p>
-            ) : (
-              <>
-                <h2>Counts</h2>
-                <ul>
-                  <li>Open problems in all buildings: {comparison.totals.open}</li>
-                  <li>Buildings with an open problem: {comparison.totals.buildingsWithOpen} of {comparison.rows.length}</li>
-                  <li>Times residents asked management about the open problems: {comparison.totals.asksOnOpen}</li>
-                </ul>
+      {comparison.rows.length === 0 ? (
+        <p>No buildings yet. Add buildings on the steward tools page.</p>
+      ) : (
+        <>
+          <h2>Counts</h2>
+          <ul>
+            <li>Open problems in all buildings: {comparison.totals.open}</li>
+            <li>Buildings with an open problem: {comparison.totals.buildingsWithOpen} of {comparison.rows.length}</li>
+            <li>Times residents asked management about the open problems: {comparison.totals.asksOnOpen}</li>
+          </ul>
 
-                <h2>Each building</h2>
-                <div class="table-scroll">
-                  <table class="report-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Building</th>
-                        <th scope="col">Open problems</th>
-                        <th scope="col">New in 30 days</th>
-                        <th scope="col">Oldest open (days)</th>
-                        <th scope="col">Times asked</th>
-                        <th scope="col">Open with a 311 request</th>
-                        <th scope="col">"Me too" on open problems</th>
-                        <th scope="col">Fixed in 90 days</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {comparison.rows.map((row) => (
-                        <tr>
-                          <th scope="row">
-                            <a href={buildBuildingDashboardUrl({ buildingId: row.building })}>{row.building}</a>
-                          </th>
-                          <td>{row.totalRecords === 0 ? "No records yet" : row.open}</td>
-                          <td>{row.newLast30Days}</td>
-                          <td>{row.oldestOpenDays ?? "None open"}</td>
-                          <td>{row.asksOnOpen}</td>
-                          <td>{row.open311}</td>
-                          <td>{row.meTooOnOpen}</td>
-                          <td>{row.fixedLast90Days}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+          <h2>Each building</h2>
+          <div class="table-scroll">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th scope="col">Building</th>
+                  <th scope="col">Open problems</th>
+                  <th scope="col">New in 30 days</th>
+                  <th scope="col">Oldest open (days)</th>
+                  <th scope="col">Times asked</th>
+                  <th scope="col">Open with a 311 request</th>
+                  <th scope="col">"Me too" on open problems</th>
+                  <th scope="col">Fixed in 90 days</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.rows.map((row) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={buildBuildingDashboardUrl({ buildingId: row.building })}>{row.building}</a>
+                    </th>
+                    <td>{row.totalRecords === 0 ? "No records yet" : row.open}</td>
+                    <td>{row.newLast30Days}</td>
+                    <td>{row.oldestOpenDays ?? "None open"}</td>
+                    <td>{row.asksOnOpen}</td>
+                    <td>{row.open311}</td>
+                    <td>{row.meTooOnOpen}</td>
+                    <td>{row.fixedLast90Days}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-                <h2>Same problem in more than one building</h2>
-                {comparison.sharedIssues.length === 0 ? (
-                  <p>No open problem type shows up in two or more buildings yet.</p>
-                ) : (
-                  <ul>
-                    {comparison.sharedIssues.map((issue) => (
-                      <li>
-                        <strong>{issue.issueLabel}:</strong> open in {issue.buildingsWithOpen} buildings
-                        ({issue.openByBuilding.reduce((total, count) => total + count, 0)} open problems).
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {comparison.issues.length > 0 && (
-                  <>
-                    <h2>Open problems by type</h2>
-                    <div class="table-scroll">
-                      <table class="report-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Problem</th>
-                            {comparison.rows.map((row) => <th scope="col">{row.building}</th>)}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {comparison.issues.map((issue) => (
-                            <tr>
-                              <th scope="row">{issue.issueLabel}</th>
-                              {issue.openByBuilding.map((count) => <td>{count}</td>)}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                )}
-
-                {partial.length > 0 && (
-                  <p class="helper">
-                    Some buildings have many records. This page counted part of them:{" "}
-                    {partial.map((row) => `${row.building} (${row.counted} of ${row.totalRecords})`).join(", ")}. Open
-                    problems are counted first.
-                  </p>
-                )}
-              </>
-            )}
-
-            <h2>Notes</h2>
+          <h2>Same problem in more than one building</h2>
+          {comparison.sharedIssues.length === 0 ? (
+            <p>No open problem type shows up in two or more buildings yet.</p>
+          ) : (
             <ul>
-              {comparison.notes.map((note) => <li>{note}</li>)}
+              {comparison.sharedIssues.map((issue) => (
+                <li>
+                  <strong>{issue.issueLabel}:</strong> open in {issue.buildingsWithOpen} buildings
+                  ({issue.openByBuilding.reduce((total, count) => total + count, 0)} open problems).
+                </li>
+              ))}
             </ul>
-          </section>
-        )}
-      </main>
-    </div>
+          )}
+
+          {comparison.issues.length > 0 && (
+            <>
+              <h2>Open problems by type</h2>
+              <div class="table-scroll">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Problem</th>
+                      {comparison.rows.map((row) => <th scope="col">{row.building}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparison.issues.map((issue) => (
+                      <tr>
+                        <th scope="row">{issue.issueLabel}</th>
+                        {issue.openByBuilding.map((count) => <td>{count}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {partial.length > 0 && (
+            <p class="helper">
+              Some buildings have many records. This page counted part of them:{" "}
+              {partial.map((row) => `${row.building} (${row.counted} of ${row.totalRecords})`).join(", ")}. Open
+              problems are counted first.
+            </p>
+          )}
+        </>
+      )}
+
+      <h2>Notes</h2>
+      <ul>
+        {comparison.notes.map((note) => <li>{note}</li>)}
+      </ul>
+    </section>
+  )}
+  <Fragment slot="after-page">
     <script>
       document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
     </script>
-  </body>
-</html>
+  </Fragment>
+</GatedPage>

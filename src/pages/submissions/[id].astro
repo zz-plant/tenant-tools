@@ -3,9 +3,8 @@ import { city } from "../../cities";
 import "../../styles/global.css";
 import { fieldDefinitions, issueOptions, stages, zoneOptions } from "../../data/noticeData";
 import { portfolioOptions } from "../../data/portfolioOptions";
-import { getBuildingIdsForKey, isResidentKeyRecognized } from "../../lib/access";
-import { RESIDENT_KEY_COOKIE, STEWARD_KEY_COOKIE } from "../../lib/api/requestGuard";
-import { isAccessKeyValid } from "../../lib/access";
+import { getBuildingIdsForKey } from "../../lib/access";
+import { RESIDENT_KEY_COOKIE } from "../../lib/api/requestGuard";
 import { getEvidenceConfig } from "../../lib/storage/evidence";
 import { formatResidentReportCount } from "../../lib/buildingDashboard";
 import { formatDate, formatTimelineDate } from "../../lib/dateUtils";
@@ -34,9 +33,9 @@ import {
 } from "../../lib/followUp";
 import { formatIssueLabel } from "../../lib/noticeUtils";
 import { buildRecordShareText, buildWhatsAppShareUrl, cleanShareLink, withLink } from "../../lib/shareLinks";
-import SeoHead from "../../components/SeoHead.astro";
-import AccessKeyPanel from "../../components/AccessKeyPanel.astro";
 import AppHeader from "../../components/AppHeader.astro";
+import { resolvePageAccess } from "../../lib/access/page";
+import GatedPage from "../../layouts/GatedPage.astro";
 import HelpResources from "../../components/HelpResources.astro";
 import RecordStory from "../../components/RecordStory.astro";
 import StopLine from "../../components/StopLine.astro";
@@ -49,8 +48,7 @@ const kv = Astro.locals.env?.SUBMISSIONS_KV;
 const url = new URL(Astro.request.url);
 const accessKey = Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value ?? url.searchParams.get("key");
 const env = Astro.locals.env ?? {};
-const hasAccess = isResidentKeyRecognized(accessKey, env);
-const hasAccessAttempt = Boolean(accessKey && accessKey.trim());
+const { hasAccess, hasAccessAttempt, isSteward } = resolvePageAccess({ access: "resident", env, cookies: Astro.cookies, url });
 const rawSubmissionRecord = id && kv && hasAccess ? await fetchSubmissionRecord(kv, id) : null;
 const allowedBuildingIds = getBuildingIdsForKey(accessKey, env);
 const hasBuildingAccess = rawSubmissionRecord
@@ -66,7 +64,6 @@ if (submissionRecord && kv && !submissionRecord.mergedInto) {
     submissionRecord = reconciled;
   }
 }
-const isSteward = isAccessKeyValid(Astro.cookies.get(STEWARD_KEY_COOKIE)?.value, env.STEWARD_KEY);
 const evidenceEnabled = Boolean(getEvidenceConfig(env));
 const evidenceCount = submissionRecord?.evidenceCount ?? 0;
 const mergedIntoUrl = submissionRecord?.mergedInto
@@ -151,433 +148,426 @@ const siteOrigin = (Astro.site ? new URL(Astro.site) : new URL(Astro.url.origin)
 const shareLink = submissionRecord ? cleanShareLink(siteOrigin, `/submissions/${encodeURIComponent(submissionRecord.id)}`) : "";
 const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatText, shareLink)) : "";
 ---
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <SeoHead
-      title="Do you have this problem too? | Tenant Tools"
-      description="A neighbor saved a building problem. Open the link, enter the building key, and tap Me too. No names are saved."
-      canonicalPath={`/submissions/${encodeURIComponent(id ?? "")}`}
-      imagePath="/og/private-record.png"
-      imageAlt="Tenant Tools private record. Only residents with the building key can open it."
-      noindex={true}
-    />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader
-      title="Tenant Tools"
-      subtitle={submissionRecord?.building ? submissionRecord.building : "Issue record"}
-      backHref={dashboardUrl || "/"}
-      backLabel={dashboardUrl ? "Building" : "Home"}
-      statusBadge={hasAccess ? "Verified access" : "Access key needed"}
-      isSteward={isSteward}
-    />
-    <div class="page">
-      <main class="record" id="main">
-        {!hasAccess ? (
-          <section class="panel">
-            <AccessKeyPanel
-              titleAs="h1"
-              title="Access key required"
-              helperLines={[
-                "This record is private to residents in the building.",
-                "The link can include private details.",
-                "Ask a resident steward for the key.",
-                "If the key is correct and it still does not load, the link may be incorrect or expired.",
-              ]}
-              warning="Do not share the key or link in public."
-              errorMessage={hasAccessAttempt ? "Key does not match this record." : ""}
-              backLabel="Back to notice builder"
-            />
-          </section>
-        ) : submissionRecord ? (
-          <>
-            <header class="record-head" data-issue={submissionRecord.issue}>
-              <span class="record-swatch" aria-hidden="true"></span>
-              <div class="record-title">
-                <h1 class="painted">{issueLabel}</h1>
-                <StreetSign address={submissionRecord.building} size="small" />
-                <p class="record-meta">
-                  Started {startDateLabel}.{" "}
-                  {asks && (
-                    <>
-                      {formatAskCount(asks.count)}
-                      {asks.lastAskedOn ? `, last on ${formatTimelineDate(asks.lastAskedOn)}` : ""}.{" "}
-                    </>
-                  )}
-                  Me too: <span data-me-too-count>{reportCountLabel}</span>.
-                  {submissionRecord.status !== "open" && ` ${submissionRecord.status === "resolved" ? "Resolved" : "Archived"}.`}
-                </p>
-              </div>
-              {isOpen && (
-                <p class="problem-days record-days" aria-label={`${dayCount} days open`}>
-                  <b class="tabular">{dayCount}</b>
-                  <span>{dayCount === 1 ? "day" : "days"} open</span>
-                </p>
-              )}
-            </header>
 
-            {recordLine && (
-              <div class="record-line" data-issue={submissionRecord.issue}>
-                <StopLine stops={recordLine} />
-              </div>
+<GatedPage
+  seo={{
+    title: "Do you have this problem too? | Tenant Tools",
+    description: "A neighbor saved a building problem. Open the link, enter the building key, and tap Me too. No names are saved.",
+    canonicalPath: `/submissions/${encodeURIComponent(id ?? "")}`,
+    imagePath: "/og/private-record.png",
+    imageAlt: "Tenant Tools private record. Only residents with the building key can open it.",
+  }}
+  access="resident"
+  locked={!hasAccess}
+  hasAccessAttempt={hasAccessAttempt}
+  panel={{
+    title: "Access key required",
+    helperLines: [
+      "This record is private to residents in the building.",
+      "The link can include private details.",
+      "Ask a resident steward for the key.",
+      "If the key is correct and it still does not load, the link may be incorrect or expired.",
+    ],
+    warning: "Do not share the key or link in public.",
+  }}
+  mismatchMessage="Key does not match this record."
+  mainClass="record"
+>
+  <AppHeader
+    slot="header"
+    title="Tenant Tools"
+    subtitle={submissionRecord?.building ? submissionRecord.building : "Issue record"}
+    backHref={dashboardUrl || "/"}
+    backLabel={dashboardUrl ? "Building" : "Home"}
+    statusBadge={hasAccess ? "Verified access" : "Access key needed"}
+    isSteward={isSteward}
+  />
+  {submissionRecord ? (
+    <>
+      <header class="record-head" data-issue={submissionRecord.issue}>
+        <span class="record-swatch" aria-hidden="true"></span>
+        <div class="record-title">
+          <h1 class="painted">{issueLabel}</h1>
+          <StreetSign address={submissionRecord.building} size="small" />
+          <p class="record-meta">
+            Started {startDateLabel}.{" "}
+            {asks && (
+              <>
+                {formatAskCount(asks.count)}
+                {asks.lastAskedOn ? `, last on ${formatTimelineDate(asks.lastAskedOn)}` : ""}.{" "}
+              </>
             )}
+            Me too: <span data-me-too-count>{reportCountLabel}</span>.
+            {submissionRecord.status !== "open" && ` ${submissionRecord.status === "resolved" ? "Resolved" : "Archived"}.`}
+          </p>
+        </div>
+        {isOpen && (
+          <p class="problem-days record-days" aria-label={`${dayCount} days open`}>
+            <b class="tabular">{dayCount}</b>
+            <span>{dayCount === 1 ? "day" : "days"} open</span>
+          </p>
+        )}
+      </header>
 
-            {mergedIntoUrl ? (
-              <div class="merged-notice" role="note">
-                <p>This record is a duplicate. A steward merged it into the main record.</p>
-                <a class="button" href={mergedIntoUrl}>Open the main record</a>
-              </div>
-            ) : (
-              <section class="next-up" aria-label="Next step">
-                {nextStep?.state === "ready" ? (
-                  <div class="next-sign">
-                    <h2>{nextStep.label}</h2>
-                    <p>{nextStep.note ?? "The dates from this record are filled in for you."}</p>
-                    <a class="button" href={nextStep.href} data-next-notice={nextStep.opens === "notice" ? "" : undefined}>
-                      {nextStepButtonLabel(nextStep)}
-                    </a>
-                  </div>
-                ) : nextStep ? (
-                  <div class="next-calm">
-                    <h2>{nextStep.label}</h2>
-                    <p>Add a dated fact below when something changes.</p>
-                  </div>
-                ) : null}
-                <div class="next-actions">
-                  <button class="button button-secondary" type="button" data-me-too data-submission-id={id}>Me too</button>
-                  <a class="button button-secondary" href="#facts">Add a dated fact</a>
-                </div>
-                <p class="helper" data-me-too-status role="status" aria-live="polite">
-                  Tap “Me too” if you have this problem too. Only the count goes up. No one can see who tapped.
-                </p>
-                <p class="helper no-print" data-me-too-share hidden>
-                  <a href="#share-checklist">Ask your neighbors in the group chat</a>
-                </p>
-                {/* Photos, sharing, and printing are far down on a phone. These go straight to them. */}
-                <nav class="record-jumps no-print" aria-label="More on this record">
-                  {evidenceEnabled && <a class="fact-tag" href="#evidence">Add a photo</a>}
-                  <a class="fact-tag" href="#share-checklist">Tell your neighbors</a>
-                  <button class="fact-tag" type="button" data-print>Print</button>
-                </nav>
-              </section>
-            )}
+      {recordLine && (
+        <div class="record-line" data-issue={submissionRecord.issue}>
+          <StopLine stops={recordLine} />
+        </div>
+      )}
 
-            <div class="record-grid">
-              <section class="panel" aria-labelledby="timeline-title">
-                <h2 id="timeline-title">{recordStory ? "Steps and facts" : "What happened"}</h2>
-                {recordStory && submissionRecord ? (
-                  <>
-                    <p class="helper">Round dots are steps. Small squares are facts added to this record.</p>
-                    <div data-issue={submissionRecord.issue}>
-                      <RecordStory items={recordStory} />
-                    </div>
-                    <p class="story-add no-print"><a class="fact-tag" href="#facts">Add a dated fact</a></p>
-                  </>
-                ) : timelineEntries.length > 0 ? (
-                  <ul class="timeline">
-                    {timelineEntries.map((entry) => (
-                      <li class={entry.counted ? "is-counted" : undefined}>
-                        <p class="timeline-date">{formatTimelineDate(entry.date)}</p>
-                        <p class="timeline-label">
-                          {entry.label}
-                          {entry.counted && <span class="timeline-note">This date is counted from the rule. It is not an event a resident reported.</span>}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="helper">No timeline dates were saved.</p>
-                )}
-                <p class="helper">Dates are resident-reported and not verified.</p>
-              </section>
-
-              {!mergedIntoUrl && (
-                <section
-                  class="panel no-print"
-                  id="facts"
-                  aria-labelledby="facts-title"
-                  data-record-facts
-                  data-submission-id={id}
-                  data-today={today}
-                  data-fair-notice-tiers={JSON.stringify(fairNoticeRule?.tiers ?? [])}
-                >
-                  <div>
-                    <h2 id="facts-title">Add a dated fact</h2>
-                    <p class="helper">Add what happened after your notice. Give dates only, and do not write names. Residents with the building key can see these facts.</p>
-                  </div>
-                  <div class="fact-tag-row quick-facts" role="group" aria-label="Common facts">
-                    {quickFactTypes.map((type) => (
-                      <button class="fact-tag" type="button" data-fact-chip={type}>
-                        {recordEventDefinitions[type].label}
-                      </button>
-                    ))}
-                  </div>
-                  <form class="facts-form" data-facts-form>
-                    <label>
-                      What happened
-                      <select class="input" name="type" data-fact-type required>
-                        <option value="">Choose one</option>
-                        {factTypesByGroup.map((group) => (
-                          <optgroup label={group.label}>
-                            {group.types.map((type) => (
-                              <option value={type}>{recordEventDefinitions[type].label}</option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      <span data-fact-date-label>Date</span>
-                      <input class="input" type="date" name="date" value={today} data-fact-date required />
-                    </label>
-                    <label hidden data-fact-ref-field>
-                      <span data-fact-ref-label>Number (optional)</span>
-                      <input class="input" type="text" name="ref" maxlength="40" autocomplete="off" data-fact-ref />
-                    </label>
-                    <datalist id="fact-delivery-options">
-                      {deliveryMethodSuggestions.map((method) => (
-                        <option value={method} />
-                      ))}
-                    </datalist>
-                    <div class="helper" hidden data-after-request-note>
-                      <p>Keep these dates. The RLTO and Illinois law protect tenants who ask for repairs in good faith.</p>
-                      <p>
-                        <strong>Other residents with the building key can see this record.</strong>
-                        Add this only if you are comfortable with that. You can also keep the date in your own notes.
-                      </p>
-                    </div>
-                    {lateFeeRule && (
-                      <div class="helper-card" hidden data-late-fee-note>
-                        <p><strong>Late fee limit</strong> ({lateFeeRule.section})</p>
-                        <p>{lateFeeRule.summary}</p>
-                        <p>Keep the notice that shows the fee. This is for information only and is not legal advice.</p>
-                      </div>
-                    )}
-                    {fairNoticeRule && (
-                      <div class="helper-card" hidden data-fair-notice-check>
-                        <p><strong>Was the notice on time?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
-                        <label>
-                          How long have you lived here?
-                          <select class="input" data-fair-tier>
-                            <option value="">Choose one</option>
-                            {fairNoticeRule.tiers.map((tier) => (
-                              <option value={tier.id}>{tier.label}</option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          Date the rent increase or lease end starts
-                          <input class="input" type="date" data-fair-change-date />
-                        </label>
-                        <p class="helper" data-fair-result role="status" aria-live="polite"></p>
-                        <p class="rule-meta">
-                          Rule: {fairNoticeRule.section}.{" "}
-                          {fairNoticeRule.sources.map((source, index) => (
-                            <>
-                              {index > 0 && " · "}
-                              <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-                            </>
-                          ))}
-                        </p>
-                      </div>
-                    )}
-                    {entryNoticeRule && (
-                      <div class="helper-card" hidden data-entry-notice-check>
-                        <p><strong>Did the notice give 2 days?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
-                        <label>
-                          Time the notice arrived (optional)
-                          <input class="input" type="time" data-entry-notice-time />
-                        </label>
-                        <label>
-                          Date they plan to enter
-                          <input class="input" type="date" data-entry-date />
-                        </label>
-                        <label>
-                          Time they plan to enter (optional)
-                          <input class="input" type="time" data-entry-time />
-                        </label>
-                        <p class="helper" data-entry-result role="status" aria-live="polite"></p>
-                        <p class="helper">In an emergency, the landlord can enter without notice. Then they must tell you within 2 days.</p>
-                        <p class="rule-meta">
-                          Rule: {entryNoticeRule.section}.{" "}
-                          {entryNoticeRule.sources.map((source, index) => (
-                            <>
-                              {index > 0 && " · "}
-                              <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-                            </>
-                          ))}
-                        </p>
-                      </div>
-                    )}
-                    <button class="button" type="submit" data-fact-submit>Add to timeline</button>
-                    <p class="helper" data-fact-status role="status" aria-live="polite"></p>
-                  </form>
-                  {isSteward && recordEvents.length > 0 && (
-                    <div class="steward-row">
-                      <p class="helper">Steward: remove a fact that was added by mistake.</p>
-                      <ul class="fact-list">
-                        {recordEvents.map((event) => (
-                          <li>
-                            {formatTimelineDate(event.date)}: {formatRecordEventLabel(event)}{" "}
-                            <button
-                              class="button button-compact button-secondary"
-                              type="button"
-                              data-fact-remove
-                              data-event-id={event.id}
-                            >
-                              Remove
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </section>
-              )}
-
-              <section
-                class="panel"
-                id="evidence"
-                aria-labelledby="evidence-title"
-                data-evidence={evidenceEnabled ? "" : undefined}
-                data-submission-id={id}
-                data-is-steward={isSteward ? "true" : "false"}
-              >
-                <div>
-                  <h2 id="evidence-title">Private photos</h2>
-                  <p class="helper">Only residents with the key can see them. Photos on file: <span data-evidence-count>{evidenceCount}</span></p>
-                </div>
-                {!evidenceEnabled ? (
-                  <p class="helper">Photo upload is not turned on for this building. Keep your photos on your phone, with the date they were taken.</p>
-                ) : (
-                  <>
-                    <div class="evidence-grid no-print" data-evidence-grid></div>
-                    {!mergedIntoUrl && (
-                      <form class="evidence-form no-print" data-evidence-form>
-                        <div class="evidence-warning" role="note">
-                          <p class="evidence-warning-title">Before you upload</p>
-                          <p>Do not upload photos with faces, mail labels, unit numbers, leases, or anything with your name.</p>
-                          <p>Location and camera details are removed from the photo.</p>
-                        </div>
-                        <label class="checkbox-label">
-                          <input type="checkbox" data-evidence-confirm />
-                          I checked the photo. It has no faces, names, mail labels, unit numbers, or leases.
-                        </label>
-                        <label>
-                          Photo (JPEG or PNG, up to 5 MB)
-                          <input class="input" type="file" accept="image/jpeg,image/png" data-evidence-file />
-                        </label>
-                        <button class="button" type="submit" disabled data-evidence-submit>Upload photo</button>
-                        <p class="helper" data-evidence-status role="status" aria-live="polite"></p>
-                      </form>
-                    )}
-                  </>
-                )}
-              </section>
-
-              <section class="panel share-checklist no-print" id="share-checklist" aria-labelledby="share-title">
-                <div>
-                  <h2 id="share-title">Tell your neighbors</h2>
-                  <p class="helper">Check all items before you share. The message has the problem, the start date, the “Me too” count if it is 3 or more, and the link. It does not include the key.</p>
-                </div>
-                <label class="checkbox-label">
-                  <input type="checkbox" class="share-check" />
-                  I removed names.
-                </label>
-                <label class="checkbox-label">
-                  <input type="checkbox" class="share-check" />
-                  I removed unit numbers.
-                </label>
-                <label class="checkbox-label">
-                  <input type="checkbox" class="share-check" />
-                  I removed phone numbers and email addresses.
-                </label>
-                <div class="share-actions">
-                  <a
-                    class="button"
-                    data-share-whatsapp
-                    data-href={whatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="link"
-                    aria-disabled="true"
-                    title="Check all three boxes to share"
-                  >Share on WhatsApp</a>
-                  <button
-                    class="button button-secondary"
-                    type="button"
-                    data-share-chat
-                    data-share-text={groupChatText}
-                    data-share-link={shareLink}
-                    data-issue-label={shareIssueLabel}
-                    data-start-date={startDateLabel}
-                    disabled
-                    title="Check all three boxes to share"
-                  >Share another way</button>
-                  <button class="button button-secondary" type="button" data-copy-link disabled title="Check all three boxes to copy the link">Copy this record link</button>
-                </div>
-                <p class="helper" data-share-status role="status" aria-live="polite">Check all three boxes to copy the link.</p>
-                <p class="helper">Share only with residents who have the key.</p>
-              </section>
-
-              <section class="panel" aria-labelledby="details-title">
-                <h2 id="details-title">Details saved</h2>
-                <dl class="record-facts">
-                  <div><dt>Building</dt><dd>{submissionRecord.building}</dd></div>
-                  <div><dt>Where</dt><dd>{zoneLabel}</dd></div>
-                  <div><dt>Management</dt><dd>{portfolioLabel}</dd></div>
-                  <div><dt>Notice saved</dt><dd>{stageLabel}</dd></div>
-                  <div><dt>Start date</dt><dd>{startDateLabel}</dd></div>
-                  <div><dt>Saved on</dt><dd>{reportDateLabel}</dd></div>
-                  {submissionRecord.ticketDate && <div><dt>311 ticket date</dt><dd>{formatTimelineDate(submissionRecord.ticketDate)}</dd></div>}
-                  {submissionRecord.ticketNumber && (
-                    <div>
-                      <dt>311 ticket number</dt>
-                      <dd>
-                        {submissionRecord.ticketNumber}.{" "}
-                        <a class="no-print" href={city.service311.checkRequestUrl} target="_blank" rel="noreferrer">Check a 311 request</a>
-                      </dd>
-                    </div>
-                  )}
-                  {detailEntries.map(([key, value]) => (
-                    <div>
-                      <dt>{fieldDefinitions[key as keyof typeof fieldDefinitions]?.label || key}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p class="helper">Small report counts are hidden for privacy.</p>
-                <div class="share-actions no-print">
-                  <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
-                  {dashboardUrl && <a class="button button-secondary" href={dashboardUrl}>Back to building</a>}
-                </div>
-              </section>
-
-              <section class="panel no-print">
-                <p><a href="/rights">Your rights in Chicago: a short printable guide</a></p>
-                <HelpResources />
-              </section>
+      {mergedIntoUrl ? (
+        <div class="merged-notice" role="note">
+          <p>This record is a duplicate. A steward merged it into the main record.</p>
+          <a class="button" href={mergedIntoUrl}>Open the main record</a>
+        </div>
+      ) : (
+        <section class="next-up" aria-label="Next step">
+          {nextStep?.state === "ready" ? (
+            <div class="next-sign">
+              <h2>{nextStep.label}</h2>
+              <p>{nextStep.note ?? "The dates from this record are filled in for you."}</p>
+              <a class="button" href={nextStep.href} data-next-notice={nextStep.opens === "notice" ? "" : undefined}>
+                {nextStepButtonLabel(nextStep)}
+              </a>
             </div>
-          </>
-        ) : (
-          <section class="panel">
-            <h2>We could not find this record.</h2>
-            <p class="helper">Check the link, or confirm you used the correct building key.</p>
-            <a class="button" href="/">Back to builder</a>
+          ) : nextStep ? (
+            <div class="next-calm">
+              <h2>{nextStep.label}</h2>
+              <p>Add a dated fact below when something changes.</p>
+            </div>
+          ) : null}
+          <div class="next-actions">
+            <button class="button button-secondary" type="button" data-me-too data-submission-id={id}>Me too</button>
+            <a class="button button-secondary" href="#facts">Add a dated fact</a>
+          </div>
+          <p class="helper" data-me-too-status role="status" aria-live="polite">
+            Tap “Me too” if you have this problem too. Only the count goes up. No one can see who tapped.
+          </p>
+          <p class="helper no-print" data-me-too-share hidden>
+            <a href="#share-checklist">Ask your neighbors in the group chat</a>
+          </p>
+          {/* Photos, sharing, and printing are far down on a phone. These go straight to them. */}
+          <nav class="record-jumps no-print" aria-label="More on this record">
+            {evidenceEnabled && <a class="fact-tag" href="#evidence">Add a photo</a>}
+            <a class="fact-tag" href="#share-checklist">Tell your neighbors</a>
+            <button class="fact-tag" type="button" data-print>Print</button>
+          </nav>
+        </section>
+      )}
+
+      <div class="record-grid">
+        <section class="panel" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">{recordStory ? "Steps and facts" : "What happened"}</h2>
+          {recordStory && submissionRecord ? (
+            <>
+              <p class="helper">Round dots are steps. Small squares are facts added to this record.</p>
+              <div data-issue={submissionRecord.issue}>
+                <RecordStory items={recordStory} />
+              </div>
+              <p class="story-add no-print"><a class="fact-tag" href="#facts">Add a dated fact</a></p>
+            </>
+          ) : timelineEntries.length > 0 ? (
+            <ul class="timeline">
+              {timelineEntries.map((entry) => (
+                <li class={entry.counted ? "is-counted" : undefined}>
+                  <p class="timeline-date">{formatTimelineDate(entry.date)}</p>
+                  <p class="timeline-label">
+                    {entry.label}
+                    {entry.counted && <span class="timeline-note">This date is counted from the rule. It is not an event a resident reported.</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="helper">No timeline dates were saved.</p>
+          )}
+          <p class="helper">Dates are resident-reported and not verified.</p>
+        </section>
+
+        {!mergedIntoUrl && (
+          <section
+            class="panel no-print"
+            id="facts"
+            aria-labelledby="facts-title"
+            data-record-facts
+            data-submission-id={id}
+            data-today={today}
+            data-fair-notice-tiers={JSON.stringify(fairNoticeRule?.tiers ?? [])}
+          >
+            <div>
+              <h2 id="facts-title">Add a dated fact</h2>
+              <p class="helper">Add what happened after your notice. Give dates only, and do not write names. Residents with the building key can see these facts.</p>
+            </div>
+            <div class="fact-tag-row quick-facts" role="group" aria-label="Common facts">
+              {quickFactTypes.map((type) => (
+                <button class="fact-tag" type="button" data-fact-chip={type}>
+                  {recordEventDefinitions[type].label}
+                </button>
+              ))}
+            </div>
+            <form class="facts-form" data-facts-form>
+              <label>
+                What happened
+                <select class="input" name="type" data-fact-type required>
+                  <option value="">Choose one</option>
+                  {factTypesByGroup.map((group) => (
+                    <optgroup label={group.label}>
+                      {group.types.map((type) => (
+                        <option value={type}>{recordEventDefinitions[type].label}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span data-fact-date-label>Date</span>
+                <input class="input" type="date" name="date" value={today} data-fact-date required />
+              </label>
+              <label hidden data-fact-ref-field>
+                <span data-fact-ref-label>Number (optional)</span>
+                <input class="input" type="text" name="ref" maxlength="40" autocomplete="off" data-fact-ref />
+              </label>
+              <datalist id="fact-delivery-options">
+                {deliveryMethodSuggestions.map((method) => (
+                  <option value={method} />
+                ))}
+              </datalist>
+              <div class="helper" hidden data-after-request-note>
+                <p>Keep these dates. The RLTO and Illinois law protect tenants who ask for repairs in good faith.</p>
+                <p>
+                  <strong>Other residents with the building key can see this record.</strong>
+                  Add this only if you are comfortable with that. You can also keep the date in your own notes.
+                </p>
+              </div>
+              {lateFeeRule && (
+                <div class="helper-card" hidden data-late-fee-note>
+                  <p><strong>Late fee limit</strong> ({lateFeeRule.section})</p>
+                  <p>{lateFeeRule.summary}</p>
+                  <p>Keep the notice that shows the fee. This is for information only and is not legal advice.</p>
+                </div>
+              )}
+              {fairNoticeRule && (
+                <div class="helper-card" hidden data-fair-notice-check>
+                  <p><strong>Was the notice on time?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
+                  <label>
+                    How long have you lived here?
+                    <select class="input" data-fair-tier>
+                      <option value="">Choose one</option>
+                      {fairNoticeRule.tiers.map((tier) => (
+                        <option value={tier.id}>{tier.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Date the rent increase or lease end starts
+                    <input class="input" type="date" data-fair-change-date />
+                  </label>
+                  <p class="helper" data-fair-result role="status" aria-live="polite"></p>
+                  <p class="rule-meta">
+                    Rule: {fairNoticeRule.section}.{" "}
+                    {fairNoticeRule.sources.map((source, index) => (
+                      <>
+                        {index > 0 && " · "}
+                        <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
+                      </>
+                    ))}
+                  </p>
+                </div>
+              )}
+              {entryNoticeRule && (
+                <div class="helper-card" hidden data-entry-notice-check>
+                  <p><strong>Did the notice give 2 days?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
+                  <label>
+                    Time the notice arrived (optional)
+                    <input class="input" type="time" data-entry-notice-time />
+                  </label>
+                  <label>
+                    Date they plan to enter
+                    <input class="input" type="date" data-entry-date />
+                  </label>
+                  <label>
+                    Time they plan to enter (optional)
+                    <input class="input" type="time" data-entry-time />
+                  </label>
+                  <p class="helper" data-entry-result role="status" aria-live="polite"></p>
+                  <p class="helper">In an emergency, the landlord can enter without notice. Then they must tell you within 2 days.</p>
+                  <p class="rule-meta">
+                    Rule: {entryNoticeRule.section}.{" "}
+                    {entryNoticeRule.sources.map((source, index) => (
+                      <>
+                        {index > 0 && " · "}
+                        <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
+                      </>
+                    ))}
+                  </p>
+                </div>
+              )}
+              <button class="button" type="submit" data-fact-submit>Add to timeline</button>
+              <p class="helper" data-fact-status role="status" aria-live="polite"></p>
+            </form>
+            {isSteward && recordEvents.length > 0 && (
+              <div class="steward-row">
+                <p class="helper">Steward: remove a fact that was added by mistake.</p>
+                <ul class="fact-list">
+                  {recordEvents.map((event) => (
+                    <li>
+                      {formatTimelineDate(event.date)}: {formatRecordEventLabel(event)}{" "}
+                      <button
+                        class="button button-compact button-secondary"
+                        type="button"
+                        data-fact-remove
+                        data-event-id={event.id}
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
         )}
-      </main>
 
-      <footer class="site-footer">
-        <p>Review this record before you share it.</p>
-        {hasAccess && (
-          <p><a class="footer-action" href="?forget=1">Forget key on this device</a>. Use this on a shared phone.</p>
-        )}
-      </footer>
-    </div>
+        <section
+          class="panel"
+          id="evidence"
+          aria-labelledby="evidence-title"
+          data-evidence={evidenceEnabled ? "" : undefined}
+          data-submission-id={id}
+          data-is-steward={isSteward ? "true" : "false"}
+        >
+          <div>
+            <h2 id="evidence-title">Private photos</h2>
+            <p class="helper">Only residents with the key can see them. Photos on file: <span data-evidence-count>{evidenceCount}</span></p>
+          </div>
+          {!evidenceEnabled ? (
+            <p class="helper">Photo upload is not turned on for this building. Keep your photos on your phone, with the date they were taken.</p>
+          ) : (
+            <>
+              <div class="evidence-grid no-print" data-evidence-grid></div>
+              {!mergedIntoUrl && (
+                <form class="evidence-form no-print" data-evidence-form>
+                  <div class="evidence-warning" role="note">
+                    <p class="evidence-warning-title">Before you upload</p>
+                    <p>Do not upload photos with faces, mail labels, unit numbers, leases, or anything with your name.</p>
+                    <p>Location and camera details are removed from the photo.</p>
+                  </div>
+                  <label class="checkbox-label">
+                    <input type="checkbox" data-evidence-confirm />
+                    I checked the photo. It has no faces, names, mail labels, unit numbers, or leases.
+                  </label>
+                  <label>
+                    Photo (JPEG or PNG, up to 5 MB)
+                    <input class="input" type="file" accept="image/jpeg,image/png" data-evidence-file />
+                  </label>
+                  <button class="button" type="submit" disabled data-evidence-submit>Upload photo</button>
+                  <p class="helper" data-evidence-status role="status" aria-live="polite"></p>
+                </form>
+              )}
+            </>
+          )}
+        </section>
 
+        <section class="panel share-checklist no-print" id="share-checklist" aria-labelledby="share-title">
+          <div>
+            <h2 id="share-title">Tell your neighbors</h2>
+            <p class="helper">Check all items before you share. The message has the problem, the start date, the “Me too” count if it is 3 or more, and the link. It does not include the key.</p>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" class="share-check" />
+            I removed names.
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="share-check" />
+            I removed unit numbers.
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="share-check" />
+            I removed phone numbers and email addresses.
+          </label>
+          <div class="share-actions">
+            <a
+              class="button"
+              data-share-whatsapp
+              data-href={whatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="link"
+              aria-disabled="true"
+              title="Check all three boxes to share"
+            >Share on WhatsApp</a>
+            <button
+              class="button button-secondary"
+              type="button"
+              data-share-chat
+              data-share-text={groupChatText}
+              data-share-link={shareLink}
+              data-issue-label={shareIssueLabel}
+              data-start-date={startDateLabel}
+              disabled
+              title="Check all three boxes to share"
+            >Share another way</button>
+            <button class="button button-secondary" type="button" data-copy-link disabled title="Check all three boxes to copy the link">Copy this record link</button>
+          </div>
+          <p class="helper" data-share-status role="status" aria-live="polite">Check all three boxes to copy the link.</p>
+          <p class="helper">Share only with residents who have the key.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="details-title">
+          <h2 id="details-title">Details saved</h2>
+          <dl class="record-facts">
+            <div><dt>Building</dt><dd>{submissionRecord.building}</dd></div>
+            <div><dt>Where</dt><dd>{zoneLabel}</dd></div>
+            <div><dt>Management</dt><dd>{portfolioLabel}</dd></div>
+            <div><dt>Notice saved</dt><dd>{stageLabel}</dd></div>
+            <div><dt>Start date</dt><dd>{startDateLabel}</dd></div>
+            <div><dt>Saved on</dt><dd>{reportDateLabel}</dd></div>
+            {submissionRecord.ticketDate && <div><dt>311 ticket date</dt><dd>{formatTimelineDate(submissionRecord.ticketDate)}</dd></div>}
+            {submissionRecord.ticketNumber && (
+              <div>
+                <dt>311 ticket number</dt>
+                <dd>
+                  {submissionRecord.ticketNumber}.{" "}
+                  <a class="no-print" href={city.service311.checkRequestUrl} target="_blank" rel="noreferrer">Check a 311 request</a>
+                </dd>
+              </div>
+            )}
+            {detailEntries.map(([key, value]) => (
+              <div>
+                <dt>{fieldDefinitions[key as keyof typeof fieldDefinitions]?.label || key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="helper">Small report counts are hidden for privacy.</p>
+          <div class="share-actions no-print">
+            <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
+            {dashboardUrl && <a class="button button-secondary" href={dashboardUrl}>Back to building</a>}
+          </div>
+        </section>
+
+        <section class="panel no-print">
+          <p><a href="/rights">Your rights in Chicago: a short printable guide</a></p>
+          <HelpResources />
+        </section>
+      </div>
+    </>
+  ) : (
+    <section class="panel">
+      <h2>We could not find this record.</h2>
+      <p class="helper">Check the link, or confirm you used the correct building key.</p>
+      <a class="button" href="/">Back to builder</a>
+    </section>
+  )}
+  <Fragment slot="after-main">
+    <footer class="site-footer">
+      <p>Review this record before you share it.</p>
+      {hasAccess && (
+        <p><a class="footer-action" href="?forget=1">Forget key on this device</a>. Use this on a shared phone.</p>
+      )}
+    </footer>
+  </Fragment>
+  <Fragment slot="after-page">
     <script>
       import "../../scripts/evidence.ts";
       import "../../scripts/recordFacts.ts";
@@ -753,5 +743,5 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
       }
       refreshShareStatus();
     </script>
-  </body>
-</html>
+  </Fragment>
+</GatedPage>

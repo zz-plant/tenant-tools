@@ -1,15 +1,13 @@
 ---
+import { city } from "../../../cities";
 import "../../../styles/global.css";
-import { isBuildingAccessValid } from "../../../lib/access";
-import { RESIDENT_KEY_COOKIE } from "../../../lib/api/requestGuard";
 import { loadBuildingDetail } from "../../../lib/buildingDetail";
 import { formatDate, formatTimelineDate } from "../../../lib/dateUtils";
-import { city } from "../../../cities";
 import { buildGroup311Items, buildGroup311Message } from "../../../lib/group311";
 import { buildBuildingDashboardUrl, buildSubmissionDetailsUrl } from "../../../lib/navigation";
-import SeoHead from "../../../components/SeoHead.astro";
-import AccessKeyPanel from "../../../components/AccessKeyPanel.astro";
 import AppHeader from "../../../components/AppHeader.astro";
+import { resolvePageAccess } from "../../../lib/access/page";
+import GatedPage from "../../../layouts/GatedPage.astro";
 
 export const prerender = false;
 
@@ -17,9 +15,7 @@ const { id } = Astro.params;
 const env = Astro.locals.env ?? {};
 const kv = env.SUBMISSIONS_KV;
 const buildingId = decodeURIComponent(id ?? "");
-const accessKey = Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value ?? null;
-const hasAccess = Boolean(buildingId) && isBuildingAccessValid(buildingId, accessKey, env);
-const hasAccessAttempt = Boolean(accessKey && accessKey.trim());
+const { hasAccess, hasAccessAttempt } = resolvePageAccess({ access: "building", buildingId, env, cookies: Astro.cookies });
 const dashboardUrl = buildBuildingDashboardUrl({ buildingId });
 const today = formatDate(new Date());
 
@@ -28,85 +24,68 @@ const items = detail ? buildGroup311Items(detail.records, detail.eventsByRecord)
 const groupMessage = buildGroup311Message(items, today);
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <SeoHead
-      title="Group 311 day | Tenant Tools"
-      description="Private page to plan a group 311 day: scripts for each problem and requests logged."
-      canonicalPath={`/buildings/${encodeURIComponent(buildingId)}/311`}
-      imagePath="/og/private-dashboard.png"
-      imageAlt="Tenant Tools group 311 day"
-      noindex={true}
-    />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader
-      title="Tenant Tools"
-      subtitle={`Building: ${buildingId || "Not listed"}`}
-      backHref={dashboardUrl}
-      backLabel="Building dashboard"
-      statusBadge={hasAccess ? "Verified access" : "Access key needed"}
-    />
-    <div class="page">
-      <main class="layout" id="main">
-        {!hasAccess ? (
-          <section class="panel">
-            <AccessKeyPanel
-              titleAs="h1"
-              title="Key required"
-              helperLines={["Only residents with the building key can open this page.", "Ask a steward for the current key."]}
-              warning="Do not share the key publicly."
-              errorMessage={hasAccessAttempt ? "Key does not match this building." : ""}
-              backLabel="Back to notice builder"
-            />
-          </section>
-        ) : (
-          <>
-            <section class="panel" data-group311>
-              <div>
-                <h1>Ask 311 for inspections together</h1>
-                <p class="helper">Each resident can make their own 311 request. More requests put more reports on record with the City.</p>
-                <p class="helper">Call 311, or use {city.service311.portalLabel}. Say what you saw and the dates. Do not guess.</p>
-              </div>
-            </section>
-            {/* The message comes first: it is what the organizer copies. The call scripts follow. */}
-            <section class="panel">
-              <h2>Message for the group chat</h2>
-              <p class="helper">It has no address, no key, and no link. Check it before you send it.</p>
+<GatedPage
+  seo={{
+    title: "Group 311 day | Tenant Tools",
+    description: "Private page to plan a group 311 day: scripts for each problem and requests logged.",
+    canonicalPath: `/buildings/${encodeURIComponent(buildingId)}/311`,
+    imagePath: "/og/private-dashboard.png",
+    imageAlt: "Tenant Tools group 311 day",
+  }}
+  access="building"
+  locked={!hasAccess}
+  hasAccessAttempt={hasAccessAttempt}
+>
+  <AppHeader
+    slot="header"
+    title="Tenant Tools"
+    subtitle={`Building: ${buildingId || "Not listed"}`}
+    backHref={dashboardUrl}
+    backLabel="Building dashboard"
+    statusBadge={hasAccess ? "Verified access" : "Access key needed"}
+  />
+  <>
+    <section class="panel" data-group311>
+      <div>
+        <h1>Ask 311 for inspections together</h1>
+        <p class="helper">Each resident can make their own 311 request. More requests put more reports on record with the City.</p>
+        <p class="helper">Call 311, or use {city.service311.portalLabel}. Say what you saw and the dates. Do not guess.</p>
+      </div>
+    </section>
+    {/* The message comes first: it is what the organizer copies. The call scripts follow. */}
+    <section class="panel">
+      <h2>Message for the group chat</h2>
+      <p class="helper">It has no address, no key, and no link. Check it before you send it.</p>
+      <div class="report-actions">
+        <button class="button" type="button" data-copy-text={groupMessage}>Copy message</button>
+      </div>
+      <p class="helper" data-copy-status role="status" aria-live="polite"></p>
+      <pre class="output output-summary letter-output">{groupMessage}</pre>
+    </section>
+    <section class="panel" aria-label="What to say to 311">
+      {items.length === 0 ? (
+        <p class="helper">No open problems here have a 311 request type yet.</p>
+      ) : (
+        <ul class="rule-cards">
+          {items.map((item) => (
+            <li class="rule-card">
+              <h2>{item.issueLabel}</h2>
+              <p class="rule-meta">Started {item.startDate ? formatTimelineDate(item.startDate) : "date not listed"}. 311 requests logged: {item.requestsLogged}.</p>
+              <p><strong>311 request:</strong> {item.category}</p>
+              <p><strong>What to say:</strong> {item.script}</p>
               <div class="report-actions">
-                <button class="button" type="button" data-copy-text={groupMessage}>Copy message</button>
+                <a class="button button-compact" href="tel:311">Call 311</a>
+                <button class="button button-compact button-secondary" type="button" data-copy-text={item.script}>Copy script</button>
+                <a class="button button-compact button-secondary" href={city.service311.portalUrl} target="_blank" rel="noreferrer">Open {city.service311.portalLabel}</a>
+                <a class="button button-compact button-secondary" href={`${buildSubmissionDetailsUrl({ submissionId: item.recordId })}?fact=request_311_filed#facts`}>Add my 311 number</a>
               </div>
-              <p class="helper" data-copy-status role="status" aria-live="polite"></p>
-              <pre class="output output-summary letter-output">{groupMessage}</pre>
-            </section>
-            <section class="panel" aria-label="What to say to 311">
-              {items.length === 0 ? (
-                <p class="helper">No open problems here have a 311 request type yet.</p>
-              ) : (
-                <ul class="rule-cards">
-                  {items.map((item) => (
-                    <li class="rule-card">
-                      <h2>{item.issueLabel}</h2>
-                      <p class="rule-meta">Started {item.startDate ? formatTimelineDate(item.startDate) : "date not listed"}. 311 requests logged: {item.requestsLogged}.</p>
-                      <p><strong>311 request:</strong> {item.category}</p>
-                      <p><strong>What to say:</strong> {item.script}</p>
-                      <div class="report-actions">
-                        <a class="button button-compact" href="tel:311">Call 311</a>
-                        <button class="button button-compact button-secondary" type="button" data-copy-text={item.script}>Copy script</button>
-                        <a class="button button-compact button-secondary" href={city.service311.portalUrl} target="_blank" rel="noreferrer">Open {city.service311.portalLabel}</a>
-                        <a class="button button-compact button-secondary" href={`${buildSubmissionDetailsUrl({ submissionId: item.recordId })}?fact=request_311_filed#facts`}>Add my 311 number</a>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
-        )}
-      </main>
-    </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </>
+  <Fragment slot="after-page">
     <script>
       const status = document.querySelector<HTMLElement>("[data-copy-status]");
       document.querySelectorAll<HTMLButtonElement>("[data-copy-text]").forEach((button) => {
@@ -121,5 +100,5 @@ const groupMessage = buildGroup311Message(items, today);
         });
       });
     </script>
-  </body>
-</html>
+  </Fragment>
+</GatedPage>

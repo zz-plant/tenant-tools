@@ -16,6 +16,8 @@ Source of truth for versions: `package.json`.
 - `src/pages`
   - Route pages (`index.astro`, `buildings/[id].astro`, `submissions/[id].astro`)
   - API handlers under `src/pages/api/*`
+- `src/layouts`
+  - `GatedPage.astro`: the shell of every key-protected page (noindex, key panel while locked)
 - `src/components`
   - React components used by pages
 - `src/lib`
@@ -40,6 +42,8 @@ UI should never be trusted for enforcement. Client checks are UX-only. Final che
 ### 2) Access boundary
 
 Resident pages and write endpoints require a resident building key. Steward operations require `STEWARD_KEY`.
+
+Every key-protected page uses `resolvePageAccess` (`src/lib/access/page.ts`) for its check and `GatedPage` for its shell. A new key-protected page should use both, so it cannot show records before the key check or leave out `noindex`. A test fails if a page under `buildings/`, `steward` or `submissions/[id]` does not.
 
 ### 3) Storage boundary
 

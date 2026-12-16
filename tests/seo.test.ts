@@ -32,9 +32,9 @@ describe("sitemap", () => {
   });
 
   it("leaves out every page that always sends noindex", () => {
-    // The sitemap integration drops 404 itself.
+    // The sitemap integration drops 404 itself. GatedPage always sends noindex.
     const noindexRoutes = pages
-      .filter(({ rel, source }) => rel !== "404.astro" && source.includes("noindex={true}"))
+      .filter(({ rel, source }) => rel !== "404.astro" && (source.includes("noindex={true}") || source.includes("<GatedPage")))
       .map(({ rel }) => routeOf(rel));
     assert.ok(noindexRoutes.includes("/steward"));
     assert.ok(noindexRoutes.includes("/buildings/x"));
@@ -53,7 +53,7 @@ describe("page addresses", () => {
   it("uses one form: no trailing slash in the config or the canonical tags", () => {
     assert.match(readFileSync(join(root, "astro.config.mjs"), "utf8"), /trailingSlash: "never"/);
     const canonicalPaths = pages.flatMap(({ source }) =>
-      [...source.matchAll(/canonicalPath=(?:"([^"]+)"|\{`([^`]+)`\})/g)].map((match) => match[1] ?? match[2])
+      [...source.matchAll(/canonicalPath(?:=|: )(?:"([^"]+)"|\{?`([^`]+)`\}?)/g)].map((match) => match[1] ?? match[2])
     );
     assert.ok(canonicalPaths.length >= 10);
     canonicalPaths.forEach((path) => assert.ok(path === "/" || !path.endsWith("/"), path));

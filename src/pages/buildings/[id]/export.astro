@@ -1,7 +1,5 @@
 ---
 import "../../../styles/global.css";
-import { isBuildingAccessValid } from "../../../lib/access";
-import { RESIDENT_KEY_COOKIE } from "../../../lib/api/requestGuard";
 import { loadBuildingSubmissions } from "../../../lib/buildingDashboard";
 import { buildBuildingReport, type BuildingReportRow } from "../../../lib/buildingReport";
 import { formatDate } from "../../../lib/dateUtils";
@@ -10,9 +8,9 @@ import { fetchSubmissionRecord } from "../../../lib/storage/submissions";
 import { listRecordEvents } from "../../../lib/storage/recordEvents";
 import type { RecordEvent } from "../../../lib/recordEvents";
 import type { SubmissionRecord } from "../../../lib/submissions";
-import SeoHead from "../../../components/SeoHead.astro";
-import AccessKeyPanel from "../../../components/AccessKeyPanel.astro";
 import AppHeader from "../../../components/AppHeader.astro";
+import { resolvePageAccess } from "../../../lib/access/page";
+import GatedPage from "../../../layouts/GatedPage.astro";
 
 export const prerender = false;
 
@@ -20,9 +18,7 @@ const { id } = Astro.params;
 const env = Astro.locals.env ?? {};
 const kv = env.SUBMISSIONS_KV;
 const buildingId = decodeURIComponent(id ?? "");
-const accessKey = Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value ?? null;
-const hasAccess = Boolean(buildingId) && isBuildingAccessValid(buildingId, accessKey, env);
-const hasAccessAttempt = Boolean(accessKey && accessKey.trim());
+const { hasAccess, hasAccessAttempt } = resolvePageAccess({ access: "building", buildingId, env, cookies: Astro.cookies });
 
 // The index has summaries only. The export needs 311 ticket fields, so read each full record.
 const summaries = hasAccess && kv ? await loadBuildingSubmissions({ kv, buildingId }) : [];
@@ -45,122 +41,107 @@ const dashboardUrl = buildBuildingDashboardUrl({ buildingId });
 const ticketLabel = (row: BuildingReportRow) =>
   [row.ticketNumber, row.ticketDate ? `(${row.ticketDate})` : ""].filter(Boolean).join(" ") || "None";
 ---
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <SeoHead
-      title="Building issue summary | Tenant Tools"
-      description="Private printable summary of resident-reported building issues."
-      canonicalPath={`/buildings/${encodeURIComponent(buildingId)}/export`}
-      imagePath="/og/private-dashboard.png"
-      imageAlt="Tenant Tools private summary preview"
-      noindex={true}
-    />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader
-      title="Tenant Tools"
-      subtitle={`Building: ${buildingId || "Not listed"}`}
-      backHref={dashboardUrl}
-      backLabel="Building dashboard"
-      statusBadge={hasAccess ? "Verified access" : "Access key needed"}
-    />
-    <div class="page">
-      <main class="layout print-report" id="main">
-        {!hasAccess ? (
-          <section class="panel">
-            <AccessKeyPanel
-              titleAs="h1"
-              title="Key required"
-              helperLines={["Only residents with the building key can open this page.", "Ask a steward for the current key."]}
-              warning="Do not share the key publicly."
-              errorMessage={hasAccessAttempt ? "Key does not match this building." : ""}
-              backLabel="Back to notice builder"
-            />
-          </section>
-        ) : (
-          <section class="panel report-sheet">
-            <header class="report-header">
-              <h1>Building issue summary</h1>
-              <p><strong>Building:</strong> {report.building}</p>
-              <p><strong>Date:</strong> {report.generatedOn}</p>
-            </header>
 
-            <div class="no-print report-actions">
-              <button class="button" type="button" data-print>Print or save as PDF</button>
-              <a class="button button-secondary" href={dashboardUrl}>Back to building dashboard</a>
-              <p class="helper">Check the summary before you share it. It has no names, units, or evidence files.</p>
-            </div>
+<GatedPage
+  seo={{
+    title: "Building issue summary | Tenant Tools",
+    description: "Private printable summary of resident-reported building issues.",
+    canonicalPath: `/buildings/${encodeURIComponent(buildingId)}/export`,
+    imagePath: "/og/private-dashboard.png",
+    imageAlt: "Tenant Tools private summary preview",
+  }}
+  access="building"
+  locked={!hasAccess}
+  hasAccessAttempt={hasAccessAttempt}
+  mainClass="layout print-report"
+>
+  <AppHeader
+    slot="header"
+    title="Tenant Tools"
+    subtitle={`Building: ${buildingId || "Not listed"}`}
+    backHref={dashboardUrl}
+    backLabel="Building dashboard"
+    statusBadge={hasAccess ? "Verified access" : "Access key needed"}
+  />
+  <section class="panel report-sheet">
+    <header class="report-header">
+      <h1>Building issue summary</h1>
+      <p><strong>Building:</strong> {report.building}</p>
+      <p><strong>Date:</strong> {report.generatedOn}</p>
+    </header>
 
-            <h2>Open issues ({report.open.length})</h2>
-            {report.open.length === 0 ? (
-              <p>No open issues.</p>
-            ) : (
-              <table class="report-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Issue</th>
-                    <th scope="col">Start date</th>
-                    <th scope="col">Days open</th>
-                    <th scope="col">Residents reporting</th>
-                    <th scope="col">311 ticket</th>
-                    <th scope="col">Evidence on file</th>
-                    <th scope="col">Follow-up facts</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.open.map((row) => (
-                    <tr>
-                      <td>{row.issueLabel}</td>
-                      <td>{row.startDate}</td>
-                      <td>{row.daysOpen ?? "Not listed"}</td>
-                      <td>{row.reports}</td>
-                      <td>{ticketLabel(row)}</td>
-                      <td>{row.evidenceOnFile}</td>
-                      <td>{row.followUpFacts || "None"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            <h2>Resolved or archived ({report.closed.length})</h2>
-            {report.closed.length === 0 ? (
-              <p>None.</p>
-            ) : (
-              <table class="report-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Issue</th>
-                    <th scope="col">Start date</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Residents reporting</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.closed.map((row) => (
-                    <tr>
-                      <td>{row.issueLabel}</td>
-                      <td>{row.startDate}</td>
-                      <td>{row.statusLabel}</td>
-                      <td>{row.reports}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-
-            <h2>Notes</h2>
-            <ul>
-              {report.notes.map((note) => <li>{note}</li>)}
-            </ul>
-          </section>
-        )}
-      </main>
+    <div class="no-print report-actions">
+      <button class="button" type="button" data-print>Print or save as PDF</button>
+      <a class="button button-secondary" href={dashboardUrl}>Back to building dashboard</a>
+      <p class="helper">Check the summary before you share it. It has no names, units, or evidence files.</p>
     </div>
+
+    <h2>Open issues ({report.open.length})</h2>
+    {report.open.length === 0 ? (
+      <p>No open issues.</p>
+    ) : (
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">Issue</th>
+            <th scope="col">Start date</th>
+            <th scope="col">Days open</th>
+            <th scope="col">Residents reporting</th>
+            <th scope="col">311 ticket</th>
+            <th scope="col">Evidence on file</th>
+            <th scope="col">Follow-up facts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.open.map((row) => (
+            <tr>
+              <td>{row.issueLabel}</td>
+              <td>{row.startDate}</td>
+              <td>{row.daysOpen ?? "Not listed"}</td>
+              <td>{row.reports}</td>
+              <td>{ticketLabel(row)}</td>
+              <td>{row.evidenceOnFile}</td>
+              <td>{row.followUpFacts || "None"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+
+    <h2>Resolved or archived ({report.closed.length})</h2>
+    {report.closed.length === 0 ? (
+      <p>None.</p>
+    ) : (
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th scope="col">Issue</th>
+            <th scope="col">Start date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Residents reporting</th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.closed.map((row) => (
+            <tr>
+              <td>{row.issueLabel}</td>
+              <td>{row.startDate}</td>
+              <td>{row.statusLabel}</td>
+              <td>{row.reports}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+
+    <h2>Notes</h2>
+    <ul>
+      {report.notes.map((note) => <li>{note}</li>)}
+    </ul>
+  </section>
+  <Fragment slot="after-page">
     <script>
       document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
     </script>
-  </body>
-</html>
+  </Fragment>
+</GatedPage>
