@@ -4,6 +4,9 @@ import type { IssueOption } from "../types";
 export const parkingIssue: IssueOption = {
   id: "parking",
   label: "Paid parking I cannot use",
+  shortLabel: "Parking",
+  fields: ["reason", "attachment"],
+  rentCredit: true,
   notices: {
     A: {
       en: `I live at [ADDRESS].\nI pay for a parking space in the building.\nSince [START DATE], I cannot use it.\nReason: [REASON].\nPlease tell me in writing when I can use it again, or what credit will be given for the days I cannot use it.\n\n`,

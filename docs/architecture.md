@@ -193,3 +193,7 @@ When changing architecture-sensitive areas (`access`, `validation`, `storage`, `
 2. Reuse existing helper modules instead of duplicating checks.
 3. Add or update tests for the touched boundary.
 4. Re-check copy for ESL-first and neutral wording.
+
+### Adding a problem type
+
+Each problem type has one file in `src/data/notice/issues/`. It sets the label, the short label, the form fields, the notices, and whether the type shows the rent warning or the canvass counter. Add the file, then list it in `issueOptions.ts`. Add an icon in `src/components/noticeBuilder/issueIcons.tsx` and a color (`--issue-<id>` in light and dark mode in `src/styles/base.css`, plus the `[data-issue]` line in `components.css`). `tests/issue-registry.test.ts` fails until all of these are there.

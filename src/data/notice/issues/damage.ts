@@ -4,6 +4,8 @@ import type { IssueOption } from "../types";
 export const damageIssue: IssueOption = {
   id: "damage",
   label: "Damage from building work",
+  shortLabel: "Damage",
+  fields: ["damagedItem", "attachment"],
   notices: {
     A: {
       en: `I live at [ADDRESS].\nOn [START DATE], building work caused damage.\nWhat was damaged: [WHAT WAS DAMAGED].\nPhotos: [PHOTO/VIDEO].\nPlease tell me in writing how this will be fixed or paid for.\n\n`,
