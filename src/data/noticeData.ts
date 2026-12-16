@@ -1,6 +1,7 @@
 export { allIssues, issueOptions, issueShortLabels } from "./notice/issueOptions";
 export type { IssueId } from "./notice/issueOptions";
-export { zoneOptions, issue311Guidance } from "./notice/guidance";
+export { zoneOptions } from "./notice/guidance";
+export { issue311Guidance } from "../cities";
 export type { ZoneId } from "./notice/guidance";
 export {
   fieldDefinitions,

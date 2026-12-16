@@ -24,6 +24,8 @@ Source of truth for versions: `package.json`.
   - Rate limiting (`src/lib/rateLimit.ts`)
   - Storage helpers (`src/lib/storage/*`)
   - Export/notice/submission helpers
+- `src/cities`
+  - City pack: the 311 service and request names, where to find the local elected office, and other city links (`src/cities/chicago`). Pages and helpers read the active city from `src/cities/index.ts`.
 - `src/data`
   - Static options, notice templates, and rules metadata
 - `tests`
@@ -197,3 +199,7 @@ When changing architecture-sensitive areas (`access`, `validation`, `storage`, `
 ### Adding a problem type
 
 Each problem type has one file in `src/data/notice/issues/`. It sets the label, the short label, the form fields, the notices, and whether the type shows the rent warning or the canvass counter. Add the file, then list it in `issueOptions.ts`. Add an icon in `src/components/noticeBuilder/issueIcons.tsx` and a color (`--issue-<id>` in light and dark mode in `src/styles/base.css`, plus the `[data-issue]` line in `components.css`). `tests/issue-registry.test.ts` fails until all of these are there.
+
+### Adding a city
+
+Copy `src/cities/chicago` to a new folder and fill in each part of `CityPack` (`src/cities/types.ts`): the 311 phone, portal and request lookup, the 311 request names for each problem type, the elected office lookup, and any rights links. Then pick the new pack in `src/cities/index.ts`. `tests/city-pack.test.ts` checks that every part is filled in and that no city web address is left outside `src/cities` and `src/data/rules`. Still Chicago-only and not in the pack yet: the law data in `src/data/rules/chicago`, the help lines in `help_resources.json`, and the letter wording (ward 1 to 50, Chicago Housing Authority).

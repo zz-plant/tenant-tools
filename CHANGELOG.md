@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Chicago's 311 links, 311 request names, ward lookup link and Spanish RLTO summary link now come from one city pack (`src/cities/chicago`). Before, they were written into seven pages and helpers. The site looks and works the same. A test checks that no City web address is left outside the pack and the law data.
 - Each problem type (heat, leaks, pests and the rest) now sets its short label, form fields, rent warning and canvass counter in its own file. Before, these were in four other lists. The site looks and works the same. A test checks that every problem type has its icon and color.
 
 ### Fixed

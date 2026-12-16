@@ -1,4 +1,5 @@
 ---
+import { city } from "../../cities";
 import "../../styles/global.css";
 import { fieldDefinitions, issueOptions, stages, zoneOptions } from "../../data/noticeData";
 import { portfolioOptions } from "../../data/portfolioOptions";
@@ -536,7 +537,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                       <dt>311 ticket number</dt>
                       <dd>
                         {submissionRecord.ticketNumber}.{" "}
-                        <a class="no-print" href="https://311.chicago.gov/s/" target="_blank" rel="noreferrer">Check a 311 request</a>
+                        <a class="no-print" href={city.service311.checkRequestUrl} target="_blank" rel="noreferrer">Check a 311 request</a>
                       </dd>
                     </div>
                   )}
