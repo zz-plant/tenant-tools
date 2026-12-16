@@ -112,7 +112,7 @@ const RecordPanel = ({
               <summary>311 call info</summary>
               <div className="helper-card-body">
                 <p>
-                  <strong>Category to choose:</strong> {issueGuidance.category}
+                  <strong>311 request to choose:</strong> {issueGuidance.category}
                 </p>
                 <p>
                   <strong>What to say:</strong> {guidanceScript}

@@ -13,9 +13,10 @@ import { websiteStructuredData } from "../lib/seo";
 
 const env = Astro.locals.env ?? {};
 const buildingKeys = parseBuildingKeys(env.BUILDING_KEYS_JSON);
-const buildingOptions = getBuildingOptions(buildingKeys);
 // Only building ids reach the client. The key itself stays in the httpOnly cookie.
 const residentBuildings = getBuildingIdsForKey(Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value, env);
+// Unlisted buildings show only on a device whose key opens them.
+const buildingOptions = getBuildingOptions(buildingKeys, { unlisted: Astro.locals.unlistedBuildings, residentBuildings });
 const hasResidentKey = residentBuildings.length > 0;
 // A device with a key opens its own building. Without one, the ledger link asks for the key.
 const ledgerBuildings = hasResidentKey ? residentBuildings.filter((id) => id !== "*") : [];

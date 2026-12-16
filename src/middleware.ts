@@ -2,7 +2,7 @@ import { defineMiddleware } from "astro:middleware";
 import { env as workerEnv } from "cloudflare:workers";
 import { RESIDENT_KEY_COOKIE, SESSION_ID_COOKIE, STEWARD_KEY_COOKIE } from "./lib/api/requestGuard";
 import { resolveForgetRedirect } from "./lib/quickExit";
-import { buildAccessOverlay, closedAccessEnv, hashBuildingKey, loadKeyRegistry } from "./lib/access/registry";
+import { buildAccessOverlay, closedAccessEnv, hashBuildingKey, listUnlistedBuildings, loadKeyRegistry } from "./lib/access/registry";
 import { canonicalRedirect } from "./lib/canonicalHost";
 import { failureLogLine } from "./lib/requestLog";
 import { withSecurityHeaders } from "./lib/securityHeaders";
@@ -26,6 +26,7 @@ const applyKeyRegistry = async (context: MiddlewareContext, url: URL) => {
   const env = workerEnv;
   // The shared env object is copied for each request, never changed.
   context.locals.env = { ...env };
+  context.locals.unlistedBuildings = [];
   const kv = env.SUBMISSIONS_KV;
   if (!kv || context.isPrerendered) {
     return;
@@ -35,6 +36,7 @@ const applyKeyRegistry = async (context: MiddlewareContext, url: URL) => {
     if (Object.keys(registry.buildings).length === 0) {
       return;
     }
+    context.locals.unlistedBuildings = listUnlistedBuildings(registry);
     const candidates = [
       context.cookies.get(RESIDENT_KEY_COOKIE)?.value,
       url.searchParams.get("key"),

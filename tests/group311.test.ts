@@ -31,7 +31,7 @@ describe("group 311 day", () => {
     assert.equal(fill311Script("At [LOCATION].", record({})), "At [LOCATION].");
   });
 
-  it("lists open problems with a 311 category and counts logged requests", () => {
+  it("lists open problems with a 311 request type and counts logged requests", () => {
     const items = buildGroup311Items(
       [
         record({ id: "a", ticketNumber: "SR1" }),
@@ -49,15 +49,27 @@ describe("group 311 day", () => {
     assert.deepEqual(items.map((item) => item.recordId), ["a", "d"]);
     assert.equal(items[0].requestsLogged, "3");
     assert.equal(items[1].requestsLogged, "0");
-    assert.equal(items[1].category, "No heat");
+    assert.equal(items[1].category, "No heat request (not Building Violation)");
   });
 
   it("makes a group chat message with no address or key", () => {
     const items = buildGroup311Items([record({ id: "a" })], new Map());
     const message = buildGroup311Message(items, "2026-10-07");
     assert.ok(message.startsWith("Group 311 day: Oct 7, 2026."));
-    assert.ok(message.includes("- Water leak / ceiling leak / water damage (311 category: Water leak)"));
+    assert.ok(message.includes("- Water leak / ceiling leak / water damage (311 request: Building Violation)"));
     assert.ok(!message.includes("Wabansia"));
     assert.ok(!/key=/.test(message));
+  });
+});
+
+describe("311 request names", () => {
+  it("use the City's own 311 request names", async () => {
+    const { issue311Guidance } = await import("../src/data/notice/guidance");
+    assert.equal(issue311Guidance.leak.category, "Building Violation");
+    assert.equal(issue311Guidance.common.category, "Building Violation");
+    assert.ok(issue311Guidance.pests.category.startsWith("Building Violation"));
+    assert.ok(issue311Guidance.pests.category.includes("Rodent Baiting/Rat Complaint"));
+    assert.ok(!issue311Guidance.heat.category.startsWith("Building Violation"));
+    assert.ok(issue311Guidance.entry.category.startsWith("No 311 request type"));
   });
 });

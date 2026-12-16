@@ -4,7 +4,11 @@ import { parseBuildingKeys } from "./index";
  * Building keys that stewards issue from the site, so a union can run its own copy without
  * editing deploy settings. Only a SHA-256 hash of each key is stored.
  *
- * KV:  config:building-keys   { v: 1, buildings: { [buildingId]: { hash, issuedAt } } }
+ * KV:  config:building-keys   { v: 1, buildings: { [buildingId]: { hash, issuedAt, listed? } } }
+ *
+ * `listed: false` keeps a building out of the public building menu on the home page. A steward
+ * can add a building before its residents join, so the site does not show that it is organizing.
+ * Residents whose key opens the building still see it. A missing `listed` means listed.
  *
  * A key issued here replaces any key for that building in BUILDING_KEYS_JSON. That is how a
  * steward rotates a key that reached management: issue a new one, and the old one stops working.
@@ -16,7 +20,7 @@ import { parseBuildingKeys } from "./index";
 
 export const KEY_REGISTRY_KV_KEY = "config:building-keys";
 
-export type KeyRegistryEntry = { hash: string; issuedAt: string };
+export type KeyRegistryEntry = { hash: string; issuedAt: string; listed?: false };
 export type KeyRegistry = { v: 1; buildings: Record<string, KeyRegistryEntry> };
 
 export const emptyKeyRegistry = (): KeyRegistry => ({ v: 1, buildings: {} });
@@ -57,7 +61,11 @@ export const parseKeyRegistry = (value: unknown): KeyRegistry => {
     Object.entries(raw as Record<string, unknown>).forEach(([buildingId, entry]) => {
       const candidate = entry as Partial<KeyRegistryEntry> | null;
       if (candidate && typeof candidate.hash === "string" && /^[a-f0-9]{64}$/.test(candidate.hash)) {
-        buildings[buildingId] = { hash: candidate.hash, issuedAt: String(candidate.issuedAt ?? "") };
+        buildings[buildingId] = {
+          hash: candidate.hash,
+          issuedAt: String(candidate.issuedAt ?? ""),
+          ...(candidate.listed === false ? { listed: false as const } : {}),
+        };
       }
     });
   }
@@ -120,3 +128,13 @@ export const listKnownBuildings = (settingsJson: string | undefined, registry: K
   [...new Set([...Object.keys(parseBuildingKeys(settingsJson)), ...Object.keys(registry.buildings)])].sort((a, b) =>
     a.localeCompare(b)
   );
+
+/** Buildings that stewards keep out of the public building menu. */
+export const listUnlistedBuildings = (registry: KeyRegistry) =>
+  Object.entries(registry.buildings)
+    .filter(([, entry]) => entry.listed === false)
+    .map(([buildingId]) => buildingId)
+    .sort((a, b) => a.localeCompare(b));
+
+/** True when the building shows in the public building menu. */
+export const isBuildingListed = (registry: KeyRegistry, buildingId: string) => registry.buildings[buildingId]?.listed !== false;

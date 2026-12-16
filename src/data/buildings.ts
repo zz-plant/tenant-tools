@@ -14,13 +14,26 @@ const compareBuildingOptions = (a: BuildingOption, b: BuildingOption) => {
   return a.id.localeCompare(b.id);
 };
 
-export const getBuildingOptions = (buildingKeys: Record<string, string> = {}) => {
-  const keyedOptions = Object.keys(buildingKeys).map<BuildingOption>((id) => ({
-    id,
-    status: "available",
-  }));
+type BuildingMenuOptions = {
+  /** Buildings a steward keeps out of the public menu. */
+  unlisted?: string[];
+  /** Buildings this device's key opens. They show even when unlisted. "*" opens every building. */
+  residentBuildings?: string[];
+};
 
-  const baseOptions = keyedOptions.length > 0 ? [...keyedOptions] : defaultBuildingOptions;
+export const getBuildingOptions = (buildingKeys: Record<string, string> = {}, menu: BuildingMenuOptions = {}) => {
+  const unlisted = new Set(menu.unlisted ?? []);
+  const opened = new Set(menu.residentBuildings ?? []);
+  const isShown = (id: string) => !unlisted.has(id) || opened.has(id) || opened.has("*");
+  const keyedOptions = Object.keys(buildingKeys)
+    .filter(isShown)
+    .map<BuildingOption>((id) => ({
+      id,
+      status: "available",
+    }));
+
+  // With no keys at all, show the built-in list. When every keyed building is unlisted, the menu stays empty.
+  const baseOptions = Object.keys(buildingKeys).length > 0 ? [...keyedOptions] : defaultBuildingOptions;
 
   const uniqueById = new Map<string, BuildingOption>();
   baseOptions.forEach((option) => {

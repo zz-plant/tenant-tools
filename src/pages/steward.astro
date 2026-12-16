@@ -86,12 +86,13 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
                     <tr>
                       <th scope="col">Building</th>
                       <th scope="col">Key</th>
+                      <th scope="col">Public menu</th>
                       <th scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {buildings.length === 0 ? (
-                      <tr><td colspan="3">No buildings yet. Add one below.</td></tr>
+                      <tr><td colspan="4">No buildings yet. Add one below.</td></tr>
                     ) : (
                       buildings.map((building) => {
                         const issued = registry.buildings[building];
@@ -110,10 +111,23 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
                                 : "From deploy settings"}
                             </td>
                             <td>
+                              {!issued ? "Listed" : issued.listed === false ? "Not listed" : "Listed"}
+                            </td>
+                            <td>
                               <div class="report-actions steward-actions">
                                 <button class="button button-compact" type="button" data-issue-key={building}>
                                   {issued ? "Issue a new key" : "Replace with a new key"}
                                 </button>
+                                {issued && (
+                                  <button
+                                    class="button button-compact button-secondary"
+                                    type="button"
+                                    data-set-listed={building}
+                                    data-listed={issued.listed === false ? "true" : "false"}
+                                  >
+                                    {issued.listed === false ? "Show in public menu" : "Hide from public menu"}
+                                  </button>
+                                )}
                                 {issued && (
                                   <button class="button button-compact button-secondary" type="button" data-remove-key={building}>
                                     Remove issued key
@@ -137,6 +151,22 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
                 <button class="button button-secondary" type="submit">Add building and issue a key</button>
               </form>
 
+              <form class="facts-form" data-add-buildings>
+                <label>
+                  Add several buildings (one street address on each line, no unit numbers, at most 20)
+                  <textarea class="input" name="buildings" rows="6" maxlength="2600" autocomplete="off" required></textarea>
+                </label>
+                <label class="checkbox-row">
+                  <input type="checkbox" name="listed" />
+                  Show these buildings in the public building menu now
+                </label>
+                <p class="helper">
+                  The public building menu is on the home page. Anyone can see it. Leave the box empty for a building where
+                  residents have not joined yet. Residents with the key still see their building. You can show it later.
+                </p>
+                <button class="button button-secondary" type="submit">Add buildings and issue keys</button>
+              </form>
+
               <div class="helper-card" hidden data-new-key>
                 <p><strong>New key for <span data-new-key-building></span></strong></p>
                 <p class="new-key" data-new-key-value></p>
@@ -155,7 +185,35 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
                 </div>
                 <p class="helper">Share it in person or in the private group chat. Never post it in public.</p>
               </div>
+
+              <div class="helper-card" hidden data-new-keys>
+                <p><strong>New keys for <span data-new-keys-count></span> buildings</strong></p>
+                <p class="helper">These keys are shown only once. Copy them now. Give each building only its own key.</p>
+                <div class="table-scroll">
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Building</th>
+                        <th scope="col">Key</th>
+                        <th scope="col">Check code</th>
+                        <th scope="col">Public menu</th>
+                      </tr>
+                    </thead>
+                    <tbody data-new-keys-rows></tbody>
+                  </table>
+                </div>
+                <div class="report-actions">
+                  <button class="button button-compact" type="button" data-copy-new-keys>Copy all keys and resident links</button>
+                </div>
+                <p class="helper">After 5 minutes, reload this page and compare each check code.</p>
+              </div>
               <p class="helper" data-steward-status role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="panel">
+              <h2>Compare buildings</h2>
+              <p class="helper">See open problems, times asked, and 311 requests for every building on one page. It shows counts only, no record text.</p>
+              <p><a class="button button-secondary" href="/steward/compare">Compare buildings</a></p>
             </section>
 
             <section class="panel">

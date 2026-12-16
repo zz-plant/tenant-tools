@@ -55,7 +55,7 @@ export const buildGroup311Message = (items: Group311Item[], day: string) =>
     `Group 311 day: ${formatTimelineDate(day)}.`,
     "Please call 311 or use 311.chicago.gov today. Each resident can make their own request.",
     "Problems in our building:",
-    ...items.map((item) => `- ${item.issueLabel} (311 category: ${item.category})`),
+    ...items.map((item) => `- ${item.issueLabel} (311 request: ${item.category})`),
     "After you call, add your 311 request number in the building ledger.",
     "Do not share names or unit numbers in this chat.",
   ].join("\n");

@@ -9,6 +9,7 @@ export type AuditEventAction =
   | "submission.event.remove"
   | "building.key.issue"
   | "building.key.remove"
+  | "building.key.listed"
   | "building.export"
   | "building.wipe"
   | "building.canvass.save"
