@@ -82,14 +82,14 @@ const groupMessage = buildGroup311Message(items, today);
             </section>
             <section class="panel" aria-label="What to say to 311">
               {items.length === 0 ? (
-                <p class="helper">No open problems here have a 311 category yet.</p>
+                <p class="helper">No open problems here have a 311 request type yet.</p>
               ) : (
                 <ul class="rule-cards">
                   {items.map((item) => (
                     <li class="rule-card">
                       <h2>{item.issueLabel}</h2>
                       <p class="rule-meta">Started {item.startDate ? formatTimelineDate(item.startDate) : "date not listed"}. 311 requests logged: {item.requestsLogged}.</p>
-                      <p><strong>311 category:</strong> {item.category}</p>
+                      <p><strong>311 request:</strong> {item.category}</p>
                       <p><strong>What to say:</strong> {item.script}</p>
                       <div class="report-actions">
                         <a class="button button-compact" href="tel:311">Call 311</a>

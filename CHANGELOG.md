@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- The 311 call info, the Group 311 day page and its group chat message now give the City's own 311 request names. Leaks and common area problems: "Building Violation". Pests: "Building Violation", or "Rodent Baiting/Rat Complaint" for rats outside. Heat: a heat request, not Building Violation. Landlord entry has no 311 request type yet, so the page says so. Before, the names ("Water leak", "Pest issue", "Common area problem") did not match any request on 311. The label now says "311 request" instead of "311 category".
 - The building list shows every open problem. Before, a building with more than 60 saved records showed only the 60 newest, so its oldest open problems could drop off the list. Now only older resolved and archived records are left out, and the note says how many.
 - A problem saved without a start date counts its days from the report date on the building list, the same as on its record page. Before, the list showed "0 days" and put it last. Its row now says "Reported" and the date. The group 311 day and the joint letter also order these problems by their report date.
 - The "Nothing to send today" line and the "Duplicate of" menu show the problem name and date in the same form as the rest of the page.
