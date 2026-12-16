@@ -1,4 +1,4 @@
-import type { IssueId } from "./issueOptions";
+import { allIssues } from "./issueOptions";
 
 export const fieldDefinitions = {
   temp: { label: "Temperature (°F)", type: "number", placeholder: "68" },
@@ -22,24 +22,10 @@ export const fieldDefinitions = {
 
 export type FieldDefinitionKey = keyof typeof fieldDefinitions;
 
-type IssueFieldMap = Record<IssueId, FieldDefinitionKey[]>;
-
-export const issueFieldMap = {
-  heat: ["temp", "time"],
-  leak: ["location", "attachment"],
-  pests: ["pestType", "attachment"],
-  entry: ["eventDate", "eventDates", "attachment"],
-  common: ["commonArea", "attachment"],
-  access: ["accessItem", "attachment"],
-  trash: ["trashChange", "attachment"],
-  parking: ["reason", "attachment"],
-  "city-work": ["cannotUse", "attachment"],
-  damage: ["damagedItem", "attachment"],
-  "no-timeline": [],
-  deposit: ["moveOutDate"],
-  lockout: ["lockoutAction", "eventDate", "eventDateTime", "attachment"],
-  building: ["issueDescription", "attachment"],
-} satisfies IssueFieldMap;
+/** The extra form fields for each problem type, from its file in `issues/`. */
+export const issueFieldMap: Record<string, readonly FieldDefinitionKey[]> = Object.fromEntries(
+  allIssues.map((issue) => [issue.id, issue.fields])
+);
 
 export const stages = {
   A: "First notice",

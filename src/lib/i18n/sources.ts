@@ -1,8 +1,6 @@
 import { evictionStrings, getAllProvisionCards, heatExceptions, referenceStrings } from "../../data/rules";
 import { helpResourceGroups } from "../../data/helpResources";
-import { issueOptions } from "../../data/noticeData";
-import { depositIssue } from "../../data/notice/issues/deposit";
-import { lockoutIssue } from "../../data/notice/issues/lockout";
+import { allIssues } from "../../data/noticeData";
 import { noticeBuilderStrings, rightsStrings } from "../../data/i18n/strings";
 import { noticeTemplateKey } from "./translate";
 
@@ -47,7 +45,7 @@ const helpSources = (): SourceString[] =>
   ]);
 
 const noticeSources = (): SourceString[] =>
-  [...issueOptions, depositIssue, lockoutIssue].flatMap((issue) =>
+  allIssues.flatMap((issue) =>
     (["A", "B", "C"] as const)
       .filter((stage) => issue.notices[stage]?.en)
       .map((stage) => {

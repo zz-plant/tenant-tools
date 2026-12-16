@@ -9,6 +9,9 @@ import type { IssueOption } from "../types";
 export const cityWorkIssue: IssueOption = {
   id: "city-work",
   label: "City work blocks part of the building",
+  shortLabel: "City work",
+  fields: ["cannotUse", "attachment"],
+  rentCredit: true,
   notices: {
     A: {
       en: `I live at [ADDRESS].\nCity work near the building started on [START DATE].\nBecause of this work, I cannot use [WHAT I CANNOT USE].\nPlease tell me in writing how I can use it during the work, or what credit will be given for the days I cannot use it.\n\n`,

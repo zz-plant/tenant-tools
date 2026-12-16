@@ -3,6 +3,10 @@ import type { IssueOption } from "../types";
 export const commonIssue: IssueOption = {
   id: "common",
   label: "Elevator / common areas",
+  shortLabel: "Elevator / common areas",
+  fields: ["commonArea", "attachment"],
+  rentCredit: true,
+  canvass: true,
   notices: {
     A: {
       en: `I live at [ADDRESS].\nCondition: problem with [ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM].\nStart date: [START DATE].\nPlease provide the repair date and time.\n\n`,

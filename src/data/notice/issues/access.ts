@@ -8,6 +8,8 @@ import type { IssueOption } from "../types";
 export const accessIssue: IssueOption = {
   id: "access",
   label: "Doors, fobs, or locks not working",
+  shortLabel: "Doors / fobs",
+  fields: ["accessItem", "attachment"],
   notices: {
     A: {
       en: `I live at [ADDRESS].\nSince [START DATE], this does not work: [DOOR / FOB / LOCK].\nPlease tell me in writing when it will be fixed, and how residents can get in until then.\nPlease do not turn off any working key or fob until each resident has a new one that works.\n\n`,

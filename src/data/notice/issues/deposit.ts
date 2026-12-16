@@ -3,6 +3,8 @@ import type { IssueOption } from "../types";
 export const depositIssue: IssueOption = {
   id: "deposit",
   label: "Security deposit (move-out deadlines)",
+  shortLabel: "Deposit",
+  fields: ["moveOutDate"],
   notices: {
     A: {
       en: `Move-out date: [MOVE-OUT DATE].\nAddress: [ADDRESS].\nCondition: I did not receive a list of charges.\nPlease send the list of charges.\n\n`,

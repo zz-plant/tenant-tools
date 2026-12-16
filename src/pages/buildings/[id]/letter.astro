@@ -1,7 +1,6 @@
 ---
+import { city } from "../../../cities";
 import "../../../styles/global.css";
-import { isBuildingAccessValid } from "../../../lib/access";
-import { RESIDENT_KEY_COOKIE } from "../../../lib/api/requestGuard";
 import { loadBuildingSubmissions } from "../../../lib/buildingDashboard";
 import {
   defaultReplyDays,
@@ -19,9 +18,9 @@ import { listCanvasses } from "../../../lib/storage/canvass";
 import { latestCanvassCount } from "../../../lib/canvass";
 import { listNoticeContactLines } from "../../../lib/noticeContacts";
 import { getNoticeContacts } from "../../../lib/storage/noticeContacts";
-import SeoHead from "../../../components/SeoHead.astro";
-import AccessKeyPanel from "../../../components/AccessKeyPanel.astro";
 import AppHeader from "../../../components/AppHeader.astro";
+import { resolvePageAccess } from "../../../lib/access/page";
+import GatedPage from "../../../layouts/GatedPage.astro";
 
 export const prerender = false;
 
@@ -29,9 +28,7 @@ const { id } = Astro.params;
 const env = Astro.locals.env ?? {};
 const kv = env.SUBMISSIONS_KV;
 const buildingId = decodeURIComponent(id ?? "");
-const accessKey = Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value ?? null;
-const hasAccess = Boolean(buildingId) && isBuildingAccessValid(buildingId, accessKey, env);
-const hasAccessAttempt = Boolean(accessKey && accessKey.trim());
+const { hasAccess, hasAccessAttempt } = resolvePageAccess({ access: "building", buildingId, env, cookies: Astro.cookies });
 const dashboardUrl = buildBuildingDashboardUrl({ buildingId });
 
 // "Ask the ward office for a meeting" from a record's next step opens this page on that letter.
@@ -79,206 +76,189 @@ const portfolio = firstRecord?.portfolio ?? "other";
 const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId) : null;
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <SeoHead
-      title="Joint letter | Tenant Tools"
-      description="Private tool to write a joint repair plan letter from residents."
-      canonicalPath={`/buildings/${encodeURIComponent(buildingId)}/letter`}
-      imagePath="/og/private-dashboard.png"
-      imageAlt="Tenant Tools private joint letter preview"
-      noindex={true}
-    />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader
-      title="Tenant Tools"
-      subtitle={`Building: ${buildingId || "Not listed"}`}
-      backHref={dashboardUrl}
-      backLabel="Building dashboard"
-      statusBadge={hasAccess ? "Verified access" : "Access key needed"}
-    />
-    <div class="page">
-      <main class="layout" id="main">
-        {!hasAccess ? (
-          <section class="panel">
-            <AccessKeyPanel
-              titleAs="h1"
-              title="Key required"
-              helperLines={["Only residents with the building key can open this page.", "Ask a steward for the current key."]}
-              warning="Do not share the key publicly."
-              errorMessage={hasAccessAttempt ? "Key does not match this building." : ""}
-              backLabel="Back to notice builder"
-            />
-          </section>
-        ) : (
-          <>
-            <section
-              class="panel no-print"
-              data-letter-builder
-              data-building={buildingId}
-              data-today={today}
-              data-portfolio={portfolio}
-              data-issues={JSON.stringify(openIssues)}
-            >
+<GatedPage
+  seo={{
+    title: "Joint letter | Tenant Tools",
+    description: "Private tool to write a joint repair plan letter from residents.",
+    canonicalPath: `/buildings/${encodeURIComponent(buildingId)}/letter`,
+    imagePath: "/og/private-dashboard.png",
+    imageAlt: "Tenant Tools private joint letter preview",
+  }}
+  access="building"
+  locked={!hasAccess}
+  hasAccessAttempt={hasAccessAttempt}
+>
+  <AppHeader
+    slot="header"
+    title="Tenant Tools"
+    subtitle={`Building: ${buildingId || "Not listed"}`}
+    backHref={dashboardUrl}
+    backLabel="Building dashboard"
+    statusBadge={hasAccess ? "Verified access" : "Access key needed"}
+  />
+  <>
+    <section
+      class="panel no-print"
+      data-letter-builder
+      data-building={buildingId}
+      data-today={today}
+      data-portfolio={portfolio}
+      data-issues={JSON.stringify(openIssues)}
+    >
+      <div>
+        <h1>Write a joint letter</h1>
+        <p class="helper">This is one letter from many households. It lists the open problems and has no names.</p>
+        <p class="helper">This is for information only and is not legal advice.</p>
+        <p class="helper">The letter below is ready to use. You can change the choices first.</p>
+        <p><a class="fact-tag" href="#letter-preview">See the letter</a></p>
+      </div>
+
+      <form class="facts-form" data-letter-form>
+        <fieldset class="facts-form">
+          <legend>Letter type</legend>
+          <label class="checkbox-label">
+            <input type="radio" name="kind" value="management" data-letter-kind checked={!startsOnAlderperson} />
+            Ask management for a written repair plan
+          </label>
+          <label class="checkbox-label">
+            <input type="radio" name="kind" value="alderperson" data-letter-kind checked={startsOnAlderperson} />
+            Ask the alderperson's office for a meeting
+          </label>
+        </fieldset>
+
+        <fieldset class="facts-form" data-signing-fields>
+          <legend>How to send it</legend>
+          <label class="checkbox-label">
+            <input type="radio" name="signing" value="group" data-letter-signing checked />
+            One letter from the group, with the number of households
+          </label>
+          <label class="checkbox-label">
+            <input type="radio" name="signing" value="household" data-letter-signing />
+            Each household sends its own copy of the same letter
+          </label>
+          <p class="helper">
+            With one copy per household, each household sends its own written notice, and no list of names goes to management.
+          </p>
+        </fieldset>
+
+        <fieldset class="facts-form">
+          <legend>Problems to include</legend>
+          {openIssues.length === 0 ? (
+            <p class="helper">There are no open records for this building. Add records first.</p>
+          ) : (
+            openIssues.map((issue) => (
+              <label class="checkbox-label">
+                <input type="checkbox" data-letter-issue value={issue.id} checked />
+                {issue.label}. Started {issue.startDate ? formatTimelineDate(issue.startDate) : "date not listed"}. Reports: {formatResidentReportCount(issue.reportCount)}.
+              </label>
+            ))
+          )}
+        </fieldset>
+
+        <label>
+          Number of households that signed
+          <input class="input" type="number" min="0" max="999" step="1" inputmode="numeric" data-letter-households />
+        </label>
+        <p class="helper">
+          Collect signatures on paper. Keep the signature sheet with your group. The letter shows only the number.
+          Numbers under {minCountShown} are left out to protect residents.
+        </p>
+
+        <label data-reply-field>
+          Reply needed by
+          <input class="input" type="date" min={today} value={replyByDefault} data-letter-reply-by />
+        </label>
+        <p class="helper" data-reply-field>The RLTO counts 14 days from a written repair request for many repairs.</p>
+
+        <label>
+          Ward number (optional)
+          <input class="input" type="number" min="1" max="50" step="1" inputmode="numeric" data-letter-ward />
+        </label>
+        <p class="helper">
+          <a href={city.officials.lookupUrl} target="_blank" rel="noreferrer">Find your ward and alderperson</a>.
+        </p>
+
+        <fieldset class="facts-form" hidden data-alderperson-fields>
+          <legend>About your request to management</legend>
+          <label>
+            Date you asked management for a repair plan (optional)
+            <input class="input" type="date" max={today} data-letter-management-date />
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" data-letter-no-plan />
+            No plan has come from management yet
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" data-letter-attach-summary />
+            A printed building summary is attached
+          </label>
+          <p class="helper"><a href={`${dashboardUrl}/export`}>Open the printable building summary</a> to print it with the letter.</p>
+        </fieldset>
+
+        <fieldset class="facts-form" data-copy-fields>
+          <legend>Send copies to (optional)</legend>
+          <label class="checkbox-label">
+            <input type="checkbox" data-letter-copy value="alderperson" />
+            {letterCopyRecipients.alderperson}
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" data-letter-copy value="cha" />
+            {letterCopyRecipients.cha} (for CHA-assisted buildings)
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" data-letter-copy value="hud" />
+            {letterCopyRecipients.hud} (for HUD-assisted buildings)
+          </label>
+        </fieldset>
+
+        <label class="checkbox-label">
+          <input type="checkbox" data-letter-simple />
+          Very simple English
+        </label>
+      </form>
+    </section>
+
+    <section class="panel report-sheet" id="letter-preview">
+      <h2 class="no-print">Letter preview</h2>
+      <div class="no-print report-actions">
+        <button class="button" type="button" data-letter-copy-text>Copy letter</button>
+        <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
+        <button class="button button-secondary" type="button" data-letter-save>Save to building ledger</button>
+      </div>
+      <pre class="output output-summary letter-output" data-letter-output></pre>
+      <p class="helper no-print">
+        Saving adds a "Building-wide message" record with the reply date on its timeline. Then you can add the reply when it comes.
+      </p>
+      <p class="helper no-print" data-letter-status role="status" aria-live="polite"></p>
+      <p class="helper no-print">Before you send: remove names and unit numbers. Keep a copy and the date you sent it.</p>
+      {noticeContacts && (
+        <div class="helper-card no-print">
+          <p><strong>Send it to</strong></p>
+          <dl class="record-facts">
+            {listNoticeContactLines(noticeContacts).map((line) => (
               <div>
-                <h1>Write a joint letter</h1>
-                <p class="helper">This is one letter from many households. It lists the open problems and has no names.</p>
-                <p class="helper">This is for information only and is not legal advice.</p>
-                <p class="helper">The letter below is ready to use. You can change the choices first.</p>
-                <p><a class="fact-tag" href="#letter-preview">See the letter</a></p>
+                <dt>{line.label}</dt>
+                <dd>{line.value}</dd>
               </div>
-
-              <form class="facts-form" data-letter-form>
-                <fieldset class="facts-form">
-                  <legend>Letter type</legend>
-                  <label class="checkbox-label">
-                    <input type="radio" name="kind" value="management" data-letter-kind checked={!startsOnAlderperson} />
-                    Ask management for a written repair plan
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="radio" name="kind" value="alderperson" data-letter-kind checked={startsOnAlderperson} />
-                    Ask the alderperson's office for a meeting
-                  </label>
-                </fieldset>
-
-                <fieldset class="facts-form" data-signing-fields>
-                  <legend>How to send it</legend>
-                  <label class="checkbox-label">
-                    <input type="radio" name="signing" value="group" data-letter-signing checked />
-                    One letter from the group, with the number of households
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="radio" name="signing" value="household" data-letter-signing />
-                    Each household sends its own copy of the same letter
-                  </label>
-                  <p class="helper">
-                    With one copy per household, each household sends its own written notice, and no list of names goes to management.
-                  </p>
-                </fieldset>
-
-                <fieldset class="facts-form">
-                  <legend>Problems to include</legend>
-                  {openIssues.length === 0 ? (
-                    <p class="helper">There are no open records for this building. Add records first.</p>
-                  ) : (
-                    openIssues.map((issue) => (
-                      <label class="checkbox-label">
-                        <input type="checkbox" data-letter-issue value={issue.id} checked />
-                        {issue.label}. Started {issue.startDate ? formatTimelineDate(issue.startDate) : "date not listed"}. Reports: {formatResidentReportCount(issue.reportCount)}.
-                      </label>
-                    ))
-                  )}
-                </fieldset>
-
-                <label>
-                  Number of households that signed
-                  <input class="input" type="number" min="0" max="999" step="1" inputmode="numeric" data-letter-households />
-                </label>
-                <p class="helper">
-                  Collect signatures on paper. Keep the signature sheet with your group. The letter shows only the number.
-                  Numbers under {minCountShown} are left out to protect residents.
-                </p>
-
-                <label data-reply-field>
-                  Reply needed by
-                  <input class="input" type="date" min={today} value={replyByDefault} data-letter-reply-by />
-                </label>
-                <p class="helper" data-reply-field>The RLTO counts 14 days from a written repair request for many repairs.</p>
-
-                <label>
-                  Ward number (optional)
-                  <input class="input" type="number" min="1" max="50" step="1" inputmode="numeric" data-letter-ward />
-                </label>
-                <p class="helper">
-                  <a href="https://www.chicago.gov/city/en/about/wards.html" target="_blank" rel="noreferrer">Find your ward and alderperson</a>.
-                </p>
-
-                <fieldset class="facts-form" hidden data-alderperson-fields>
-                  <legend>About your request to management</legend>
-                  <label>
-                    Date you asked management for a repair plan (optional)
-                    <input class="input" type="date" max={today} data-letter-management-date />
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="checkbox" data-letter-no-plan />
-                    No plan has come from management yet
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="checkbox" data-letter-attach-summary />
-                    A printed building summary is attached
-                  </label>
-                  <p class="helper"><a href={`${dashboardUrl}/export`}>Open the printable building summary</a> to print it with the letter.</p>
-                </fieldset>
-
-                <fieldset class="facts-form" data-copy-fields>
-                  <legend>Send copies to (optional)</legend>
-                  <label class="checkbox-label">
-                    <input type="checkbox" data-letter-copy value="alderperson" />
-                    {letterCopyRecipients.alderperson}
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="checkbox" data-letter-copy value="cha" />
-                    {letterCopyRecipients.cha} (for CHA-assisted buildings)
-                  </label>
-                  <label class="checkbox-label">
-                    <input type="checkbox" data-letter-copy value="hud" />
-                    {letterCopyRecipients.hud} (for HUD-assisted buildings)
-                  </label>
-                </fieldset>
-
-                <label class="checkbox-label">
-                  <input type="checkbox" data-letter-simple />
-                  Very simple English
-                </label>
-              </form>
-            </section>
-
-            <section class="panel report-sheet" id="letter-preview">
-              <h2 class="no-print">Letter preview</h2>
-              <div class="no-print report-actions">
-                <button class="button" type="button" data-letter-copy-text>Copy letter</button>
-                <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
-                <button class="button button-secondary" type="button" data-letter-save>Save to building ledger</button>
-              </div>
-              <pre class="output output-summary letter-output" data-letter-output></pre>
-              <p class="helper no-print">
-                Saving adds a "Building-wide message" record with the reply date on its timeline. Then you can add the reply when it comes.
-              </p>
-              <p class="helper no-print" data-letter-status role="status" aria-live="polite"></p>
-              <p class="helper no-print">Before you send: remove names and unit numbers. Keep a copy and the date you sent it.</p>
-              {noticeContacts && (
-                <div class="helper-card no-print">
-                  <p><strong>Send it to</strong></p>
-                  <dl class="record-facts">
-                    {listNoticeContactLines(noticeContacts).map((line) => (
-                      <div>
-                        <dt>{line.label}</dt>
-                        <dd>{line.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <p class="helper">Saved by a steward on {formatTimelineDate(noticeContacts.updatedAt)}. Check it against your lease.</p>
-                </div>
-              )}
-              <div class="helper-card no-print" hidden data-household-tips>
-                <p><strong>Sending your own copy</strong></p>
-                <ul class="submission-detail-list">
-                  <li>Copy the letter. Add your name and unit in your own email, where it says [YOUR NAME] and [YOUR UNIT].</li>
-                  <li>Send it from your own email or by mail. Keep the date you sent it.</li>
-                  <li>Do not add other residents' names or emails. Do not copy the whole group on one email.</li>
-                </ul>
-              </div>
-              <a class="button button-secondary no-print" href={dashboardUrl}>Back to building dashboard</a>
-            </section>
-          </>
-        )}
-      </main>
-    </div>
+            ))}
+          </dl>
+          <p class="helper">Saved by a steward on {formatTimelineDate(noticeContacts.updatedAt)}. Check it against your lease.</p>
+        </div>
+      )}
+      <div class="helper-card no-print" hidden data-household-tips>
+        <p><strong>Sending your own copy</strong></p>
+        <ul class="submission-detail-list">
+          <li>Copy the letter. Add your name and unit in your own email, where it says [YOUR NAME] and [YOUR UNIT].</li>
+          <li>Send it from your own email or by mail. Keep the date you sent it.</li>
+          <li>Do not add other residents' names or emails. Do not copy the whole group on one email.</li>
+        </ul>
+      </div>
+      <a class="button button-secondary no-print" href={dashboardUrl}>Back to building dashboard</a>
+    </section>
+  </>
+  <Fragment slot="after-page">
     <script>
       import "../../../scripts/buildingLetter.ts";
     </script>
-  </body>
-</html>
+  </Fragment>
+</GatedPage>

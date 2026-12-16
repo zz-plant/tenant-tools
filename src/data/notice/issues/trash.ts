@@ -4,6 +4,9 @@ import type { IssueOption } from "../types";
 export const trashIssue: IssueOption = {
   id: "trash",
   label: "Trash or recycling changed or not working",
+  shortLabel: "Trash",
+  fields: ["trashChange", "attachment"],
+  rentCredit: true,
   notices: {
     A: {
       en: `I live at [ADDRESS].\nSince [START DATE], trash service in the building changed.\nWhat changed: [TRASH CHANGE].\nPlease tell me in writing when normal trash service will return.\n\n`,

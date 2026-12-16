@@ -64,7 +64,7 @@ describe("group 311 day", () => {
 
 describe("311 request names", () => {
   it("use the City's own 311 request names", async () => {
-    const { issue311Guidance } = await import("../src/data/notice/guidance");
+    const { issue311Guidance } = await import("../src/cities");
     assert.equal(issue311Guidance.leak.category, "Building Violation");
     assert.equal(issue311Guidance.common.category, "Building Violation");
     assert.ok(issue311Guidance.pests.category.startsWith("Building Violation"));

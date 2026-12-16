@@ -3,6 +3,9 @@ import type { IssueOption } from "../types";
 export const leakIssue: IssueOption = {
   id: "leak",
   label: "Water leak / ceiling leak / water damage",
+  shortLabel: "Water leak",
+  fields: ["location", "attachment"],
+  canvass: true,
   notices: {
     A: {
       en: `I live at [ADDRESS].\nCondition: water leak / water coming in at [LOCATION].\nStart date: [START DATE].\nPlease provide the repair date and time.\nI am attaching photos/videos.\n\n`,

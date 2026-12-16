@@ -11,12 +11,14 @@ import { isValidDateString } from "./validation";
  */
 
 /** Problems an organizer can count at the door. */
-export const canvassIssueIds = ["heat", "leak", "pests", "entry", "common"] as const;
-export type CanvassIssueId = (typeof canvassIssueIds)[number];
+export type CanvassIssueId = string;
+export const canvassIssueIds: readonly CanvassIssueId[] = issueOptions
+  .filter((option) => option.canvass)
+  .map((option) => option.id);
 
 export const canvassIssueLabels: Record<CanvassIssueId, string> = Object.fromEntries(
-  canvassIssueIds.map((id) => [id, formatIssueLabel(issueOptions.find((option) => option.id === id)?.label ?? id)])
-) as Record<CanvassIssueId, string>;
+  issueOptions.filter((option) => option.canvass).map((option) => [option.id, formatIssueLabel(option.label)])
+);
 
 export type Canvass = {
   id: string;

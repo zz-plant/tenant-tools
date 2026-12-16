@@ -5,6 +5,7 @@ import type { SubmissionTimelineEntry } from "../../lib/submissionTimeline";
 import type { RuleCard } from "../../data/rules";
 import { helpResourceGroups, toTelHref } from "../../data/helpResources";
 import type { NextStep } from "./logic";
+import { city } from "../../cities";
 
 type RecordPanelProps = {
   canShowAfterBasics: boolean;
@@ -139,11 +140,11 @@ const RecordPanel = ({
                   </Button>
                   <a
                     className="button button-secondary button-compact"
-                    href="https://311.chicago.gov"
+                    href={city.service311.portalUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Open 311.chicago.gov ↗
+                    Open {city.service311.portalLabel} ↗
                   </a>
                 </div>
               </div>

@@ -18,6 +18,9 @@
 
 ### Changed
 
+- Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
+- Chicago's 311 links, 311 request names, ward lookup link and Spanish RLTO summary link now come from one city pack (`src/cities/chicago`). Before, they were written into seven pages and helpers. The site looks and works the same. A test checks that no City web address is left outside the pack and the law data.
+- Each problem type (heat, leaks, pests and the rest) now sets its short label, form fields, rent warning and canvass counter in its own file. Before, these were in four other lists. The site looks and works the same. A test checks that every problem type has its icon and color.
 - The app code no longer names any building or management company. The building the notice builder picks first, and the building the home page links to for a device with no key, now come from a new deploy setting, `DEFAULT_BUILDINGS`. Without it, the notice builder picks the first building in the menu. The main management company id is now `main`. Records saved with the old id still show "Main management company".
 
 ### Fixed
