@@ -1,0 +1,88 @@
+---
+import "../styles/global.css";
+import SeoHead from "../components/SeoHead.astro";
+import AccessKeyPanel from "../components/AccessKeyPanel.astro";
+import type { Props as SeoProps } from "../components/SeoHead.astro";
+import type { Props as AccessKeyPanelProps } from "../components/AccessKeyPanel.astro";
+
+/*
+ * The shell of every key-protected page. Search engines are always told not to index it.
+ * While `locked` is true, <main> holds only the key panel and the default slot is not rendered.
+ *
+ * Slots: "header" (the AppHeader), "before-main" and "after-main" (inside div.page),
+ * "after-page" (scripts), "locked-after" (more of <main>, shown only when locked),
+ * and the default slot (the page content, shown only when unlocked).
+ */
+export type Props = {
+  seo: Omit<SeoProps, "noindex">;
+  /** "building" and "resident" pages ask for the building key. "steward" pages ask for the steward key. */
+  access: "building" | "resident" | "steward";
+  locked: boolean;
+  /** A key was sent, so the panel says it does not match. */
+  hasAccessAttempt: boolean;
+  /** Changes to the key panel. Each page names what the key opens. */
+  panel?: Partial<AccessKeyPanelProps>;
+  /** The message when a key was sent and does not match. */
+  mismatchMessage?: string;
+  mainClass?: string;
+  /** Attributes for the section around the key panel. */
+  panelSection?: { class?: string; id?: string; "aria-labelledby"?: string };
+};
+
+const { seo, access, locked, hasAccessAttempt, panel = {}, mismatchMessage, mainClass = "layout", panelSection = {} } = Astro.props;
+
+const residentPanel: AccessKeyPanelProps = {
+  title: "Key required",
+  titleAs: "h1",
+  helperLines: ["Only residents with the building key can open this page.", "Ask a steward for the current key."],
+  warning: "Do not share the key publicly.",
+  backLabel: "Back to notice builder",
+};
+
+const stewardPanel: AccessKeyPanelProps = {
+  title: "Steward key required",
+  titleAs: "h1",
+  helperLines: [],
+  warning: "Do not share the steward key.",
+  backLabel: "Back to notice builder",
+  keyLabel: "Steward key",
+  keyPlaceholder: "Paste steward key",
+  fieldName: "stewardKey",
+};
+
+const defaultMismatch = access === "steward" ? "Steward key does not match." : "Key does not match this building.";
+const panelProps: AccessKeyPanelProps = {
+  ...(access === "steward" ? stewardPanel : residentPanel),
+  ...panel,
+  errorMessage: hasAccessAttempt ? (mismatchMessage ?? defaultMismatch) : "",
+};
+const { class: panelClass = "panel", ...panelAttributes } = panelSection;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <SeoHead {...seo} noindex={true} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <slot name="header" />
+    <div class="page">
+      <slot name="before-main" />
+      <main class={mainClass} id="main">
+        {locked ? (
+          <>
+            <section class={panelClass} {...panelAttributes}>
+              <AccessKeyPanel {...panelProps} />
+            </section>
+            <slot name="locked-after" />
+          </>
+        ) : (
+          <slot />
+        )}
+      </main>
+      <slot name="after-main" />
+    </div>
+    <slot name="after-page" />
+  </body>
+</html>

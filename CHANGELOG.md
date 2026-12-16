@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
 - Each problem type (heat, leaks, pests and the rest) now sets its short label, form fields, rent warning and canvass counter in its own file. Before, these were in four other lists. The site looks and works the same. A test checks that every problem type has its icon and color.
 
 ### Fixed
