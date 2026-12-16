@@ -1,4 +1,4 @@
-type AccessEnv = {
+export type AccessEnv = {
   BUILDING_ACCESS_KEY?: string;
   BUILDING_KEYS_JSON?: string;
 };
