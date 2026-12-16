@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { POST as createSubmission } from "../src/pages/api/submissions/index";
 import { POST as addEvent } from "../src/pages/api/submissions/[id]/events";
-import { DELETE as removeKey, POST as issueKey } from "../src/pages/api/steward/keys";
+import { DELETE as removeKey, PATCH as setListed, POST as issueKey } from "../src/pages/api/steward/keys";
 import { GET as exportData } from "../src/pages/api/steward/export";
 import { POST as wipe } from "../src/pages/api/steward/wipe";
 import { hashBuildingKey, KEY_REGISTRY_KV_KEY, keyCheckCode, loadKeyRegistry } from "../src/lib/access/registry";
@@ -110,6 +110,92 @@ describe("steward building keys", () => {
     assert.deepEqual((await loadKeyRegistry(asKv(kv), { fresh: true })).buildings, {});
     const again = await call(removeKey as unknown as Handler, "/api/steward/keys", { method: "DELETE", headers: steward, body: { building: "2400 W Wabansia" } });
     assert.equal(again.status, 404);
+  });
+
+  it("adds many buildings at once, skips ones that have a key, and keeps new ones out of the public menu", async () => {
+    const { kv, call, steward } = setup();
+    const response = await call(issueKey as unknown as Handler, "/api/steward/keys", {
+      method: "POST",
+      headers: steward,
+      body: { buildings: ["100 N Main St", "2400 w wabansia", "200 S Oak Ave", "100 n  main st"], listed: false },
+    });
+    assert.equal(response.status, 201);
+    const result = await readJson(response);
+    assert.deepEqual(
+      result.issued.map((entry: { building: string }) => entry.building),
+      ["100 N Main St", "200 S Oak Ave"]
+    );
+    assert.deepEqual(result.skipped, ["2400 W Wabansia"]);
+    assert.ok(result.issued.every((entry: { listed: boolean }) => entry.listed === false));
+    const registry = await loadKeyRegistry(asKv(kv), { fresh: true });
+    assert.equal(registry.buildings["100 N Main St"].listed, false);
+    assert.equal(registry.buildings["100 N Main St"].hash, await hashBuildingKey(result.issued[0].key));
+    assert.equal(registry.buildings["2400 W Wabansia"], undefined, "a building with a key keeps its key");
+  });
+
+  it("returns 200 with nothing issued when every building already has a key", async () => {
+    const { call, steward } = setup();
+    const response = await call(issueKey as unknown as Handler, "/api/steward/keys", {
+      method: "POST",
+      headers: steward,
+      body: { buildings: ["2400 W Wabansia", "2353 W Wabansia"] },
+    });
+    assert.equal(response.status, 200);
+    const result = await readJson(response);
+    assert.deepEqual(result.issued, []);
+    assert.equal(result.skipped.length, 2);
+  });
+
+  it("refuses more than 20 buildings, or a unit number in any of them", async () => {
+    const { call, steward } = setup();
+    const many = Array.from({ length: 21 }, (_, index) => `${index + 1} N Main St`);
+    const tooMany = await call(issueKey as unknown as Handler, "/api/steward/keys", { method: "POST", headers: steward, body: { buildings: many } });
+    assert.equal(tooMany.status, 400);
+    const unit = await call(issueKey as unknown as Handler, "/api/steward/keys", {
+      method: "POST",
+      headers: steward,
+      body: { buildings: ["100 N Main St", "200 S Oak Ave Apt 3B"] },
+    });
+    assert.equal(unit.status, 400);
+  });
+
+  it("shows or hides a building in the public menu without changing its key", async () => {
+    const { kv, call, steward } = setup();
+    const issued = await readJson(
+      await call(issueKey as unknown as Handler, "/api/steward/keys", { method: "POST", headers: steward, body: { building: "100 N Main St" } })
+    );
+    assert.equal(issued.listed, true);
+    const hidden = await call(setListed as unknown as Handler, "/api/steward/keys", {
+      method: "PATCH",
+      headers: steward,
+      body: { building: "100 N Main St", listed: false },
+    });
+    assert.equal(hidden.status, 200);
+    let registry = await loadKeyRegistry(asKv(kv), { fresh: true });
+    assert.equal(registry.buildings["100 N Main St"].listed, false);
+    assert.equal(registry.buildings["100 N Main St"].hash, await hashBuildingKey(issued.key));
+
+    const rotated = await readJson(
+      await call(issueKey as unknown as Handler, "/api/steward/keys", { method: "POST", headers: steward, body: { building: "100 N Main St" } })
+    );
+    assert.equal(rotated.listed, false, "a new key keeps the menu setting");
+
+    await call(setListed as unknown as Handler, "/api/steward/keys", { method: "PATCH", headers: steward, body: { building: "100 N Main St", listed: true } });
+    registry = await loadKeyRegistry(asKv(kv), { fresh: true });
+    assert.equal(registry.buildings["100 N Main St"].listed, undefined);
+
+    const missing = await call(setListed as unknown as Handler, "/api/steward/keys", {
+      method: "PATCH",
+      headers: steward,
+      body: { building: "999 W Nowhere", listed: false },
+    });
+    assert.equal(missing.status, 404);
+    const resident = await call(setListed as unknown as Handler, "/api/steward/keys", {
+      method: "PATCH",
+      headers: { "x-building-key": "key-2400" },
+      body: { building: "100 N Main St", listed: false },
+    });
+    assert.equal(resident.status, 403);
   });
 
   it("refuses residents and building names with unit numbers", async () => {

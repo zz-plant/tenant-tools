@@ -96,6 +96,20 @@ After this, every merge to `main` deploys. If a check fails, nothing is deployed
 4. Note the check code. After 5 minutes, reload `/steward`. The building should show the same check code. If it is different, issue a new key again.
 5. Share the link with residents in person or in a private group chat.
 
+### Add several buildings at once
+
+Under "Add several buildings", paste up to 20 street addresses, one on each line, with no unit numbers. Each new building gets its own key and resident link. A building that already has a key keeps its key. Select "Copy all keys and resident links" and save them somewhere private. They are shown only once.
+
+New buildings from this box stay out of the public building menu unless you tick "Show these buildings in the public building menu now". Residents with a key still see their building.
+
+### Show or hide a building in the public menu
+
+The "Public menu" column says if a building shows in the building menu on the home page. Select "Hide from public menu" or "Show in public menu" to change it. The key does not change. Buildings from deploy settings always show.
+
+### Compare buildings
+
+Open `/steward/compare` to see counts for every building on one page, and the problem types open in more than one building. It has counts only. It does not say who owns or manages a building. Do not give it to management.
+
 **Only one steward should issue keys at a time.** Agree in your group who does it. All issued keys are saved together. If two stewards issue keys within a few minutes, one change can replace the other. The check code can show you that this happened, but it can miss it: Cloudflare can take more than a minute to show a change everywhere. The one-steward rule is the real protection.
 
 ## If a key reaches management

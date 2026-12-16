@@ -51,6 +51,8 @@ declare namespace App {
      * to BUILDING_KEYS_JSON. Pages and API routes read bindings from here, not from `cloudflare:workers`.
      */
     env?: BuildingLedgerEnv;
+    /** Set by middleware: buildings a steward keeps out of the public building menu. */
+    unlistedBuildings?: string[];
   }
 }
 

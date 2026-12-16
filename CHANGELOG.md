@@ -4,6 +4,10 @@
 
 ### Added
 
+- Steward tools, "Add several buildings": paste up to 20 street addresses, one on each line, and get a key and resident link for each new building at once. A building that already has a key keeps its key. "Copy all keys and resident links" copies them in one step. Keys are shown only once.
+- Steward tools: a "Public menu" column. A steward can hide a building from the building menu on the notice builder home page, or show it again. The key does not change. A hidden building still shows for a device whose key opens it. Buildings added with "Add several buildings" are hidden unless the steward ticks "Show these buildings in the public building menu now".
+- Steward tools, "Compare buildings" (`/steward/compare`): one private page with counts for every building. Open problems, new in 30 days, oldest open, times asked, open with a 311 request, "Me too" on open problems, and fixed in 90 days. It lists problem types open in more than one building. Counts only: no record text, zones, ticket numbers, or photos. It does not say who owns or manages a building. Print or save as PDF.
+
 - Record page, "Add a dated fact": three new facts. "Residents met with management" and "Management gave a credit or refund" are under "Management follow-up". "A late fee or new charge was added" is under "Changes after a repair request", so it is kept out of summaries that go to management or an inspector. Dates only, no text.
 - When a resident picks the late fee fact, the form shows the Chicago late fee limit (RLTO 5-12-140(h)): at most $10 a month for the first $500 of rent, plus 5% of the rent above $500.
 - The rules guide (`/rights`) and the help for "Paid parking I cannot use" and building-wide problems show the same late fee limit, with a worked example. A Spanish draft is in the catalog. It is not shown until a reviewer checks it.
@@ -21,6 +25,8 @@
 ### Security
 
 - Ask counts count asks, not people, so they are not hidden under 3. They show only to residents with the building key, and they hold no names, units, or text.
+- "Compare buildings" opens only with the steward key. A resident key is not enough. "Me too" counts under 3 show as <3. The page is not indexed by search engines.
+- A building can stay out of the public menu, so its address is not shown to everyone who opens the site.
 
 ## 1.14.0 - 2026-12-08
 

@@ -3,6 +3,8 @@
  * The steward key travels in the httpOnly cookie, never in this script.
  */
 
+import { parseBuildingLines } from "../lib/buildingLines";
+
 const tools = document.querySelector<HTMLElement>("[data-steward-tools]");
 const stewardStatus = document.querySelector<HTMLElement>("[data-steward-status]");
 const newKeyBox = document.querySelector<HTMLElement>("[data-new-key]");
@@ -13,7 +15,7 @@ const setStatus = (element: HTMLElement | null, message: string) => {
   }
 };
 
-const postJson = async (url: string, method: "POST" | "DELETE", body: unknown) => {
+const postJson = async (url: string, method: "POST" | "DELETE" | "PATCH", body: unknown) => {
   const response = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -39,6 +41,64 @@ const showNewKey = (building: string, key: string, checkCode: string) => {
   newKeyBox.querySelector("[data-copy-new-key]")?.addEventListener("click", () => navigator.clipboard.writeText(key));
   newKeyBox.querySelector("[data-copy-new-link]")?.addEventListener("click", () => navigator.clipboard.writeText(link));
   newKeyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+const newKeysBox = document.querySelector<HTMLElement>("[data-new-keys]");
+
+type IssuedKey = { building: string; key: string; checkCode: string; listed: boolean };
+
+const residentLink = (building: string, key: string) =>
+  `${window.location.origin}/buildings/${encodeURIComponent(building)}?key=${encodeURIComponent(key)}`;
+
+/** Several new keys in one table. Built with text nodes, so a building name cannot add markup. */
+const showNewKeys = (issued: IssuedKey[]) => {
+  if (!newKeysBox) {
+    return;
+  }
+  const rows = newKeysBox.querySelector<HTMLElement>("[data-new-keys-rows]");
+  newKeysBox.querySelector("[data-new-keys-count]")!.textContent = String(issued.length);
+  rows?.replaceChildren(
+    ...issued.map((entry) => {
+      const row = document.createElement("tr");
+      [entry.building, entry.key, entry.checkCode, entry.listed ? "Listed" : "Not listed"].forEach((value, index) => {
+        const cell = document.createElement(index === 0 ? "th" : "td");
+        if (index === 0) {
+          cell.setAttribute("scope", "row");
+        }
+        cell.textContent = value;
+        row.append(cell);
+      });
+      return row;
+    })
+  );
+  const allText = issued
+    .map((entry) => `${entry.building}\nKey: ${entry.key}\nResident link: ${residentLink(entry.building, entry.key)}`)
+    .join("\n\n");
+  const copyButton = newKeysBox.querySelector<HTMLButtonElement>("[data-copy-new-keys]");
+  if (copyButton) {
+    copyButton.onclick = () => void navigator.clipboard.writeText(allText);
+  }
+  newKeysBox.hidden = false;
+  newKeysBox.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+const issueKeys = async (buildings: string[], listed: boolean) => {
+  setStatus(stewardStatus, `Issuing ${buildings.length} new keys...`);
+  try {
+    const result = await postJson("/api/steward/keys", "POST", { buildings, listed });
+    const issued = (result.issued ?? []) as IssuedKey[];
+    const skipped = (result.skipped ?? []) as string[];
+    const skippedNote =
+      skipped.length > 0 ? ` These already have a key and did not change: ${skipped.join(", ")}.` : "";
+    if (issued.length === 0) {
+      setStatus(stewardStatus, `No new buildings.${skippedNote}`);
+      return;
+    }
+    setStatus(stewardStatus, `New keys issued for ${issued.length} buildings. Copy them now. They are shown only once.${skippedNote}`);
+    showNewKeys(issued);
+  } catch (error) {
+    setStatus(stewardStatus, error instanceof Error ? error.message : "Could not issue keys.");
+  }
 };
 
 const issueKey = async (building: string) => {
@@ -76,6 +136,45 @@ if (tools) {
         setStatus(stewardStatus, error instanceof Error ? error.message : "Could not remove the key.");
       }
     });
+  });
+
+  tools.querySelectorAll<HTMLButtonElement>("[data-set-listed]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const building = button.dataset.setListed || "";
+      const listed = button.dataset.listed === "true";
+      const question = listed
+        ? `Show ${building} in the public building menu? Anyone who opens the home page will see it.`
+        : `Hide ${building} from the public building menu? Residents with the key still see it.`;
+      if (!window.confirm(question)) {
+        return;
+      }
+      try {
+        await postJson("/api/steward/keys", "PATCH", { building, listed });
+        setStatus(stewardStatus, "Saved. Reloading...");
+        window.location.reload();
+      } catch (error) {
+        setStatus(stewardStatus, error instanceof Error ? error.message : "Could not save the change.");
+      }
+    });
+  });
+
+  tools.querySelector<HTMLFormElement>("[data-add-buildings]")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const text = (form.elements.namedItem("buildings") as HTMLTextAreaElement | null)?.value ?? "";
+    const listed = Boolean((form.elements.namedItem("listed") as HTMLInputElement | null)?.checked);
+    const buildings = parseBuildingLines(text);
+    if (buildings.length === 0) {
+      setStatus(stewardStatus, "Add at least one street address.");
+      return;
+    }
+    if (buildings.length > 20) {
+      setStatus(stewardStatus, "Add at most 20 buildings at a time.");
+      return;
+    }
+    if (window.confirm(`Add ${buildings.length} buildings and issue a key for each? A building that already has a key keeps its key.`)) {
+      void issueKeys(buildings, listed);
+    }
   });
 
   tools.querySelector<HTMLFormElement>("[data-add-building]")?.addEventListener("submit", (event) => {
