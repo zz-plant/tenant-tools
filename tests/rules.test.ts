@@ -128,6 +128,15 @@ describe("getRuleCardsForIssue", () => {
     assert.ok(cards.some((card) => card.id.endsWith(".notice_address")));
   });
 
+  it("shows the late fee limit for parking and building-wide problems", () => {
+    for (const issueId of ["parking", "building"]) {
+      const lateFee = getRuleCardsForIssue(issueId, "2026-12-16").find((card) => card.id.endsWith(".late_fee"));
+      assert.ok(lateFee, `${issueId} has no late fee card`);
+      assert.equal(lateFee.section, "RLTO 5-12-140(h)");
+      assert.ok(lateFee.summary.includes("$10") && lateFee.summary.includes("5%"));
+    }
+  });
+
   it("never shows proposed rules to residents", () => {
     const issueIds = [...knownIssueIds];
     for (const issueId of issueIds) {
