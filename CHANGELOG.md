@@ -16,6 +16,10 @@
 - Record page, "Add a dated fact": "Asked management again, not fixed yet" is a one-tap choice. Use it when you asked again by portal, text, phone, or in person. "How you asked" is optional.
 - Meeting report: a "Times asked" column in "Open problems, longest first", and a count of all asks about open problems.
 
+### Changed
+
+- Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
+
 ### Fixed
 
 - The 311 call info, the Group 311 day page and its group chat message now give the City's own 311 request names. Leaks and common area problems: "Building Violation". Pests: "Building Violation", or "Rodent Baiting/Rat Complaint" for rats outside. Heat: a heat request, not Building Violation. Landlord entry has no 311 request type yet, so the page says so. Before, the names ("Water leak", "Pest issue", "Common area problem") did not match any request on 311. The label now says "311 request" instead of "311 category".
