@@ -5,7 +5,7 @@ import SeoHead from "../components/SeoHead.astro";
 import AppHeader from "../components/AppHeader.astro";
 import BlockSkyline from "../components/BlockSkyline.astro";
 import StreetSign from "../components/StreetSign.astro";
-import { getBuildingOptions } from "../data/buildings";
+import { getBuildingOptions, getPreferredBuilding, parseDefaultBuildings } from "../data/buildings";
 import { getBuildingIdsForKey, parseBuildingKeys } from "../lib/access";
 import { RESIDENT_KEY_COOKIE } from "../lib/api/requestGuard";
 import { loadBuilderNoticeContacts } from "../lib/storage/noticeContacts";
@@ -16,11 +16,17 @@ const buildingKeys = parseBuildingKeys(env.BUILDING_KEYS_JSON);
 // Only building ids reach the client. The key itself stays in the httpOnly cookie.
 const residentBuildings = getBuildingIdsForKey(Astro.cookies.get(RESIDENT_KEY_COOKIE)?.value, env);
 // Unlisted buildings show only on a device whose key opens them.
-const buildingOptions = getBuildingOptions(buildingKeys, { unlisted: Astro.locals.unlistedBuildings, residentBuildings });
+const defaultBuildings = parseDefaultBuildings(env.DEFAULT_BUILDINGS);
+const buildingOptions = getBuildingOptions(buildingKeys, {
+  unlisted: Astro.locals.unlistedBuildings,
+  residentBuildings,
+  defaultBuildings,
+});
 const hasResidentKey = residentBuildings.length > 0;
 // A device with a key opens its own building. Without one, the ledger link asks for the key.
 const ledgerBuildings = hasResidentKey ? residentBuildings.filter((id) => id !== "*") : [];
-const ledgerLinks = (ledgerBuildings.length > 0 ? ledgerBuildings : ["2400 W Wabansia"]).slice(0, 3);
+const fallbackLedgerBuilding = getPreferredBuilding(buildingOptions, defaultBuildings);
+const ledgerLinks = (ledgerBuildings.length > 0 ? ledgerBuildings : fallbackLedgerBuilding ? [fallbackLedgerBuilding] : []).slice(0, 3);
 
 // "Send it to" in the builder: only for buildings this device's key unlocks.
 const noticeContacts =
@@ -78,6 +84,7 @@ const noticeContacts =
       <NoticeBuilder
         client:load
         buildingOptions={buildingOptions}
+        defaultBuildings={defaultBuildings}
         residentBuildings={residentBuildings}
         noticeContacts={noticeContacts}
       />

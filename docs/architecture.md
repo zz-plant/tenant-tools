@@ -182,6 +182,7 @@ Catalogs in `src/data/i18n/catalog.<lang>.json` store each string with `status` 
 - `BUILDING_KEYS_JSON`
 - `BUILDING_ACCESS_KEY`
 - `STEWARD_KEY`
+- `DEFAULT_BUILDINGS` (optional)
 - `EVIDENCE_BUCKET` (R2 binding, optional)
 - `EVIDENCE_SIGNING_KEY` (secret, optional)
 

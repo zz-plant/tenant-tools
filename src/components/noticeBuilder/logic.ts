@@ -17,7 +17,7 @@ export const initialFormState = {
   stage: "A",
   exportStatus: "open",
   language: "en",
-  portfolio: "continuum",
+  portfolio: "main",
   simpleEnglish: true,
   autoDates: true,
   startDate: "",

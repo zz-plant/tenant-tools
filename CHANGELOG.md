@@ -16,6 +16,10 @@
 - Record page, "Add a dated fact": "Asked management again, not fixed yet" is a one-tap choice. Use it when you asked again by portal, text, phone, or in person. "How you asked" is optional.
 - Meeting report: a "Times asked" column in "Open problems, longest first", and a count of all asks about open problems.
 
+### Changed
+
+- The app code no longer names any building or management company. The building the notice builder picks first, and the building the home page links to for a device with no key, now come from a new deploy setting, `DEFAULT_BUILDINGS`. Without it, the notice builder picks the first building in the menu. The main management company id is now `main`. Records saved with the old id still show "Main management company".
+
 ### Fixed
 
 - The 311 call info, the Group 311 day page and its group chat message now give the City's own 311 request names. Leaks and common area problems: "Building Violation". Pests: "Building Violation", or "Rodent Baiting/Rat Complaint" for rats outside. Heat: a heat request, not Building Violation. Landlord entry has no 311 request type yet, so the page says so. Before, the names ("Water leak", "Pest issue", "Common area problem") did not match any request on 311. The label now says "311 request" instead of "311 category".

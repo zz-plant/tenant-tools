@@ -13,7 +13,7 @@ const basePayload = {
   issue: "common",
   stage: "A",
   language: "en",
-  portfolio: "continuum",
+  portfolio: "main",
   startDate: "2026-09-01",
   reportDate: "2026-09-02",
   reportCount: 1,

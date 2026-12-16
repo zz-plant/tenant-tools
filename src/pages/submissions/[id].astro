@@ -1,7 +1,7 @@
 ---
 import "../../styles/global.css";
 import { fieldDefinitions, issueOptions, stages, zoneOptions } from "../../data/noticeData";
-import { portfolioOptions } from "../../data/portfolioOptions";
+import { normalizePortfolioId, portfolioOptions } from "../../data/portfolioOptions";
 import { getBuildingIdsForKey, isResidentKeyRecognized } from "../../lib/access";
 import { RESIDENT_KEY_COOKIE, STEWARD_KEY_COOKIE } from "../../lib/api/requestGuard";
 import { isAccessKeyValid } from "../../lib/access";
@@ -84,7 +84,7 @@ const stageLabel = submissionRecord ? stages[submissionRecord.stage] : "";
 const detailEntries = submissionRecord ? Object.entries(submissionRecord.issueDetails || {}) : [];
 const zoneLabel = zoneOptions.find((option) => option.id === submissionRecord?.zone)?.label || "Not listed";
 const portfolioLabel =
-  portfolioOptions.find((option) => option.id === submissionRecord?.portfolio)?.label || "Not listed";
+  portfolioOptions.find((option) => option.id === normalizePortfolioId(submissionRecord?.portfolio))?.label || "Not listed";
 const startDateLabel = submissionRecord?.startDate ? formatTimelineDate(submissionRecord.startDate) : "Not listed";
 const reportDateLabel = submissionRecord?.reportDate ? formatTimelineDate(submissionRecord.reportDate) : "Not listed";
 const reportCountLabel =
