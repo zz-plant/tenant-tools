@@ -128,3 +128,15 @@ export const loadBuildingSubmissions = async ({
   }
   return loadByScanAndBackfill(kv, buildingId, buildingHash, maxEntries, batchSize);
 };
+
+/**
+ * The records the building list shows. Every open record is kept, however old. Only resolved and
+ * archived records are trimmed, newest first, so a busy building never hides its oldest open problem.
+ * `records` must already be in the order the list wants, newest first.
+ */
+export const pickVisibleRecords = <T extends { status: SubmissionStatus }>(records: T[], maxVisible: number) => {
+  const open = records.filter((record) => record.status === "open");
+  const closed = records.filter((record) => record.status !== "open");
+  const visible = [...open, ...closed.slice(0, Math.max(0, maxVisible - open.length))];
+  return { visible, hiddenCount: records.length - visible.length };
+};

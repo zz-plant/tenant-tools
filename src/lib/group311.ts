@@ -36,7 +36,7 @@ export const buildGroup311Items = (
 ): Group311Item[] =>
   records
     .filter((record) => record.status === "open" && !record.mergedInto && record.issue in issue311Guidance)
-    .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""))
+    .sort((a, b) => (a.startDate || a.reportDate || "").localeCompare(b.startDate || b.reportDate || ""))
     .map((record) => {
       const guidance = issue311Guidance[record.issue as keyof typeof issue311Guidance];
       return {

@@ -33,6 +33,7 @@ if (root && form) {
   const refLabel = form.querySelector<HTMLElement>("[data-fact-ref-label]");
   const refInput = form.querySelector<HTMLInputElement>("[data-fact-ref]");
   const afterRequestNote = form.querySelector<HTMLElement>("[data-after-request-note]");
+  const lateFeeNote = form.querySelector<HTMLElement>("[data-late-fee-note]");
   const fairCheck = form.querySelector<HTMLElement>("[data-fair-notice-check]");
   const fairTier = form.querySelector<HTMLSelectElement>("[data-fair-tier]");
   const fairChangeDate = form.querySelector<HTMLInputElement>("[data-fair-change-date]");
@@ -166,6 +167,9 @@ if (root && form) {
     }
     if (afterRequestNote) {
       afterRequestNote.hidden = definition?.group !== "after_request";
+    }
+    if (lateFeeNote) {
+      lateFeeNote.hidden = type !== "fee_charged";
     }
     if (fairCheck) {
       fairCheck.hidden = !fairNoticeTypes.has(type);

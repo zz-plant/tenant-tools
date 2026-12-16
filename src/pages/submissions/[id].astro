@@ -8,7 +8,7 @@ import { isAccessKeyValid } from "../../lib/access";
 import { getEvidenceConfig } from "../../lib/storage/evidence";
 import { formatResidentReportCount } from "../../lib/buildingDashboard";
 import { formatDate, formatTimelineDate } from "../../lib/dateUtils";
-import { getEntryNoticeRule, getFairNoticeRule } from "../../data/rules";
+import { getEntryNoticeRule, getFairNoticeRule, getProvisionInEffect } from "../../data/rules";
 import {
   deliveryMethodSuggestions,
   formatRecordEventLabel,
@@ -104,6 +104,7 @@ const timelineEntries = submissionRecord
   : [];
 const fairNoticeRule = getFairNoticeRule(today);
 const entryNoticeRule = getEntryNoticeRule(today);
+const lateFeeRule = getProvisionInEffect("late_fee", today);
 // The same next step as this record's row on the building page: a follow-up item first, then the next notice.
 // A notice step opens the builder filled in from this record. Saving there adds a dated fact here.
 const nextStep =
@@ -346,6 +347,13 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                         Add this only if you are comfortable with that. You can also keep the date in your own notes.
                       </p>
                     </div>
+                    {lateFeeRule && (
+                      <div class="helper-card" hidden data-late-fee-note>
+                        <p><strong>Late fee limit</strong> ({lateFeeRule.section})</p>
+                        <p>{lateFeeRule.summary}</p>
+                        <p>Keep the notice that shows the fee. This is for information only and is not legal advice.</p>
+                      </div>
+                    )}
                     {fairNoticeRule && (
                       <div class="helper-card" hidden data-fair-notice-check>
                         <p><strong>Was the notice on time?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>

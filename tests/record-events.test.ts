@@ -109,6 +109,7 @@ describe("record event helpers", () => {
       "rent_increase_notice",
       "nonrenewal_notice",
       "service_reduced",
+      "fee_charged",
       "eviction_notice",
     ]);
   });
@@ -122,6 +123,14 @@ describe("record event helpers", () => {
     ];
     assert.equal(summarizeFollowUpFacts(events), "Marked complete, not fixed: 2; Entry offered: 1");
     assert.equal(summarizeFollowUpFacts([]), "");
+    assert.equal(
+      summarizeFollowUpFacts([
+        { id: "5", type: "meeting_held", date: "2026-12-08" },
+        { id: "6", type: "credit_given", date: "2026-12-10" },
+        { id: "7", type: "fee_charged", date: "2026-12-05" },
+      ]),
+      "Meetings with management: 1; Credits or refunds: 1"
+    );
   });
 
   it("sorts by date", () => {

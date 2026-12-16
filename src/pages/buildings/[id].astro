@@ -3,7 +3,7 @@ import "../../styles/global.css";
 import { issueOptions, issueShortLabels } from "../../data/noticeData";
 import { isAccessKeyValid, isBuildingAccessValid } from "../../lib/access";
 import { RESIDENT_KEY_COOKIE, STEWARD_KEY_COOKIE } from "../../lib/api/requestGuard";
-import { formatResidentReportCount, type BuildingSubmission } from "../../lib/buildingDashboard";
+import { formatResidentReportCount, pickVisibleRecords, type BuildingSubmission } from "../../lib/buildingDashboard";
 import { loadBuildingDetail } from "../../lib/buildingDetail";
 import {
   buildFollowUpItems,
@@ -51,6 +51,9 @@ const buildingId = decodeURIComponent(id ?? "");
 const hasAccess = isBuildingAccessValid(buildingId, accessKey, Astro.locals.env ?? {});
 const hasAccessAttempt = Boolean(accessKey && accessKey.trim());
 const isSteward = isAccessKeyValid(stewardKey, requiredStewardKey);
+
+// A record saved without a start date counts from its report date, the same as the record page.
+const startOf = (record: BuildingSubmission) => record.startDate || record.reportDate;
 
 const issueIds = new Set(issueOptions.map((issue) => issue.id));
 const statusIds: SubmissionStatus[] = ["open", "resolved", "archived"];
@@ -114,8 +117,10 @@ const filtered = issueFiltered
   })
   .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
 
+// Every open problem is listed, however old. The cap only trims resolved and archived records,
+// so a busy building never hides its oldest open problem.
 const maxVisible = 60;
-const visibleSubmissions = filtered.slice(0, maxVisible);
+const { visible: visibleSubmissions, hiddenCount: hiddenClosedCount } = pickVisibleRecords(filtered, maxVisible);
 
 const grouped: Record<SubmissionStatus, BuildingSubmission[]> = {
   open: [],
@@ -147,7 +152,7 @@ const nextStepFor = (summary: BuildingSubmission): RecordNextStep | null => {
   }
   return nextStepForRecord(record, detail?.eventsByRecord.get(record.id) ?? [], today, followUpItems);
 };
-grouped.open.sort((left, right) => daysOpen(right.startDate, today) - daysOpen(left.startDate, today));
+grouped.open.sort((left, right) => daysOpen(startOf(right), today) - daysOpen(startOf(left), today));
 
 // Open rows also show how many times residents asked management. Asks are not people, so the count is exact.
 const asksFor = (summary: BuildingSubmission) => {
@@ -182,12 +187,12 @@ const lineMapRows = issueFiltered
   .filter((record) => record.status === "open" && !record.mergedInto)
   .map((record) => ({ record, line: lineFor(record) }))
   .filter((entry): entry is { record: BuildingSubmission; line: NonNullable<ReturnType<typeof lineFor>> } => Boolean(entry.line))
-  .sort((left, right) => daysOpen(right.record.startDate, today) - daysOpen(left.record.startDate, today))
+  .sort((left, right) => daysOpen(startOf(right.record), today) - daysOpen(startOf(left.record), today))
   .map(({ record, line }) => ({
     id: record.id,
     issue: record.issue,
     label: issueShortLabels[record.issue] ?? formatIssueLabel(record.issueLabel),
-    daysOpen: daysOpen(record.startDate, today),
+    daysOpen: daysOpen(startOf(record), today),
     line,
   }));
 const lineMap = lineMapRows.length >= lineMapMinLines || stopFilter ? buildLineMap(lineMapRows) : null;
@@ -230,7 +235,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
             <div class="next-sign">
               <h2 id="next-up-title">{signRecord.step.label}</h2>
               <p>
-                {formatIssueLabel(signRecord.record.issueLabel)}. Day {daysOpen(signRecord.record.startDate, today)}.{" "}
+                {formatIssueLabel(signRecord.record.issueLabel)}. Day {daysOpen(startOf(signRecord.record), today)}.{" "}
                 {signRecord.step.note ?? "The dates from the record are filled in for you."}
               </p>
               <a class="button" href={signRecord.step.href}>{nextStepButtonLabel(signRecord.step)}</a>
@@ -240,7 +245,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
               <h2 id="next-up-title">Nothing to send today</h2>
               <p>
                 {nextLocked?.step
-                  ? `${nextLocked.record.issueLabel}: ${nextLocked.step.label}.`
+                  ? `${formatIssueLabel(nextLocked.record.issueLabel)}: ${nextLocked.step.label}.`
                   : grouped.open.length > 0
                     ? "Add a dated fact on a record when something changes."
                     : "No open problems are saved for this building."}
@@ -356,7 +361,11 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                         <div class="problem-main">
                           <h3 class="problem-title"><a href={recordUrl}>{formatIssueLabel(record.issueLabel)}</a></h3>
                           <p class="problem-meta">
-                            Started {record.startDate ? formatTimelineDate(record.startDate) : "date not listed"}.{" "}
+                            {record.startDate
+                              ? `Started ${formatTimelineDate(record.startDate)}`
+                              : record.reportDate
+                                ? `Reported ${formatTimelineDate(record.reportDate)}`
+                                : "Start date not listed"}.{" "}
                             {asksFor(record) && <>{formatAskCount(asksFor(record)?.count ?? 0)}.{" "}</>}
                             Me too: <span data-report-count={record.id} title="Small counts are hidden for privacy">{formatResidentReportCount(record.reportCount)}</span>
                           </p>
@@ -366,9 +375,9 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                           {record.mergedInto && <p class="problem-next">Merged into another record.</p>}
                         </div>
                         {status === "open" && (
-                          <p class="problem-days" aria-label={`${daysOpen(record.startDate, today)} days open`}>
-                            <b class="tabular">{daysOpen(record.startDate, today)}</b>
-                            <span>{daysOpen(record.startDate, today) === 1 ? "day" : "days"}</span>
+                          <p class="problem-days" aria-label={`${daysOpen(startOf(record), today)} days open`}>
+                            <b class="tabular">{daysOpen(startOf(record), today)}</b>
+                            <span>{daysOpen(startOf(record), today) === 1 ? "day" : "days"}</span>
                           </p>
                         )}
                         <div class="problem-actions">
@@ -420,7 +429,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                                   <option value="">Choose the main record</option>
                                   {mergeTargetsFor(record).map((target) => (
                                     <option value={target.id}>
-                                      Started {target.startDate || "date not listed"} ({statusLabels[target.status]})
+                                      {target.startDate ? `Started ${formatTimelineDate(target.startDate)}` : "Start date not listed"} ({statusLabels[target.status]})
                                     </option>
                                   ))}
                                 </select>
@@ -443,8 +452,10 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                 </section>
               ))}
 
-              {filtered.length > visibleSubmissions.length && (
-                <p class="helper">Showing the newest {visibleSubmissions.length} of {filtered.length} records. The printable summary has all of them.</p>
+              {hiddenClosedCount > 0 && (
+                <p class="helper">
+                  All open problems are listed. {hiddenClosedCount} older resolved or archived {hiddenClosedCount === 1 ? "record is" : "records are"} not shown. The printable summary has all of them.
+                </p>
               )}
               <p class="helper">
                 Wins logged: {wins.total}. Small counts show as &lt;3 to protect residents. Counts are resident-reported and not verified.

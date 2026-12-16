@@ -42,7 +42,7 @@ const replyByDefault = formatDate(new Date(Date.now() + defaultReplyDays * 24 * 
 const summaries = hasAccess && kv ? await loadBuildingSubmissions({ kv, buildingId }) : [];
 const openSummaries = summaries
   .filter((record) => record.status === "open" && !record.mergedInto)
-  .sort((left, right) => (left.startDate || "").localeCompare(right.startDate || ""));
+  .sort((left, right) => (left.startDate || left.reportDate || "").localeCompare(right.startDate || right.reportDate || ""));
 
 // Building-wide records need their short description: it names the problem, or marks a saved letter.
 const buildingWideDescriptions = new Map<string, string>();

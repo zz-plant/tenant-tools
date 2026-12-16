@@ -17,6 +17,8 @@ export const recordEventTypes = [
   "repair_date_promised",
   "repair_visit_missed",
   "portal_marked_complete",
+  "meeting_held",
+  "credit_given",
   "entry_offered",
   "entry_notice_received",
   "inspection_done",
@@ -28,6 +30,7 @@ export const recordEventTypes = [
   "rent_increase_notice",
   "nonrenewal_notice",
   "service_reduced",
+  "fee_charged",
   "eviction_notice",
 ] as const;
 
@@ -102,6 +105,16 @@ export const recordEventDefinitions: Record<RecordEventType, RecordEventDefiniti
     refLabel: "Work order number (optional)",
     refPrefix: "work order",
   },
+  meeting_held: {
+    label: "Residents met with management",
+    group: "follow_up",
+    dateLabel: "Date of the meeting",
+  },
+  credit_given: {
+    label: "Management gave a credit or refund",
+    group: "follow_up",
+    dateLabel: "Date of the credit or refund",
+  },
   entry_offered: {
     label: "Resident offered entry for repair or treatment",
     group: "access",
@@ -154,6 +167,11 @@ export const recordEventDefinitions: Record<RecordEventType, RecordEventDefiniti
     label: "A building service was reduced or removed",
     group: "after_request",
     dateLabel: "Date it started",
+  },
+  fee_charged: {
+    label: "A late fee or new charge was added",
+    group: "after_request",
+    dateLabel: "Date the charge was added",
   },
   eviction_notice: {
     label: "Eviction or lease termination notice received",
@@ -302,6 +320,8 @@ const followUpSummaryLabels: Partial<Record<RecordEventType, string>> = {
   entry_notice_received: "Entry notices received",
   management_replied: "Management replies",
   management_notice: "Notices from management",
+  meeting_held: "Meetings with management",
+  credit_given: "Credits or refunds",
   inspection_done: "City inspections",
   request_311_filed: "311 requests",
   ward_office_asked: "Ward office asked",

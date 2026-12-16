@@ -4,6 +4,7 @@ import {
   formatPublicReadonlyCount,
   formatResidentReportCount,
   loadBuildingSubmissions,
+  pickVisibleRecords,
 } from "../src/lib/buildingDashboard";
 import { saveSubmissionRecord } from "../src/lib/storage/submissions";
 import type { SubmissionRecord } from "../src/lib/submissions";
@@ -88,5 +89,28 @@ describe("loadBuildingSubmissions", () => {
     const results = await loadBuildingSubmissions({ kv: asKv(kv), buildingId: "2400 W Wabansia" });
     assert.deepEqual(results.map((item) => item.id), ["new"]);
     assert.equal(kv.recordReadCount(), 0);
+  });
+});
+
+describe("building list cap", () => {
+  it("keeps every open record and trims only resolved and archived ones", () => {
+    const records = [
+      ...Array.from({ length: 4 }, (_, index) => ({ id: `r${index}`, status: "resolved" as const })),
+      { id: "a1", status: "archived" as const },
+      ...Array.from({ length: 3 }, (_, index) => ({ id: `o${index}`, status: "open" as const })),
+    ];
+    const { visible, hiddenCount } = pickVisibleRecords(records, 5);
+    assert.deepEqual(
+      visible.map((record) => record.id),
+      ["o0", "o1", "o2", "r0", "r1"]
+    );
+    assert.equal(hiddenCount, 3);
+  });
+
+  it("shows open records past the cap", () => {
+    const records = Array.from({ length: 7 }, (_, index) => ({ id: `o${index}`, status: "open" as const }));
+    const { visible, hiddenCount } = pickVisibleRecords([...records, { id: "r", status: "resolved" as const }], 5);
+    assert.equal(visible.length, 7);
+    assert.equal(hiddenCount, 1);
   });
 });

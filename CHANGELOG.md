@@ -4,9 +4,19 @@
 
 ### Added
 
+- Record page, "Add a dated fact": three new facts. "Residents met with management" and "Management gave a credit or refund" are under "Management follow-up". "A late fee or new charge was added" is under "Changes after a repair request", so it is kept out of summaries that go to management or an inspector. Dates only, no text.
+- When a resident picks the late fee fact, the form shows the Chicago late fee limit (RLTO 5-12-140(h)): at most $10 a month for the first $500 of rent, plus 5% of the rent above $500.
+- The rules guide (`/rights`) and the help for "Paid parking I cannot use" and building-wide problems show the same late fee limit, with a worked example. A Spanish draft is in the catalog. It is not shown until a reviewer checks it.
+
 - Each open problem now shows how many times residents asked management about it: "Asked 3 times". The saved notice counts, plus each follow-up, final reminder, and the new fact "Asked management again, not fixed yet". It shows on the building list rows, and on the record page with the date of the last ask.
 - Record page, "Add a dated fact": "Asked management again, not fixed yet" is a one-tap choice. Use it when you asked again by portal, text, phone, or in person. "How you asked" is optional.
 - Meeting report: a "Times asked" column in "Open problems, longest first", and a count of all asks about open problems.
+
+### Fixed
+
+- The building list shows every open problem. Before, a building with more than 60 saved records showed only the 60 newest, so its oldest open problems could drop off the list. Now only older resolved and archived records are left out, and the note says how many.
+- A problem saved without a start date counts its days from the report date on the building list, the same as on its record page. Before, the list showed "0 days" and put it last. Its row now says "Reported" and the date. The group 311 day and the joint letter also order these problems by their report date.
+- The "Nothing to send today" line and the "Duplicate of" menu show the problem name and date in the same form as the rest of the page.
 
 ### Security
 

@@ -398,6 +398,31 @@
       ]
     },
     {
+      "id": "late_fee",
+      "title": "Late fee limit",
+      "issues": [
+        "building",
+        "parking"
+      ],
+      "versions": [
+        {
+          "status": "law",
+          "start_date": null,
+          "end_date": null,
+          "section": "RLTO 5-12-140(h)",
+          "summary": "A late fee for rent can be at most $10 a month for the first $500 of rent, plus 5% of the rent above $500.",
+          "details": [
+            "Example: rent is $1,200 a month. The late fee can be at most $10 plus $35, so $45.",
+            "Keep every notice that shows a fee, with its date."
+          ],
+          "source_ids": [
+            "rlto_summary_en",
+            "rlto_code"
+          ]
+        }
+      ]
+    },
+    {
       "id": "lockout",
       "title": "Lockouts are not allowed",
       "issues": [

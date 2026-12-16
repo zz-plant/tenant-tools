@@ -379,6 +379,30 @@
       "source_hash": "e342d291",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
+    "rule.late_fee.detail.0": {
+      "text": "Ejemplo: la renta es $1,200 al mes. El cargo por pago atrasado puede ser como máximo $10 más $35, es decir, $45.",
+      "status": "draft",
+      "source_hash": "db6084ce",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
+    "rule.late_fee.detail.1": {
+      "text": "Guarde cada aviso que muestre un cargo, con su fecha.",
+      "status": "draft",
+      "source_hash": "cf0680c3",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
+    "rule.late_fee.summary": {
+      "text": "El cargo por pagar la renta tarde puede ser como máximo $10 al mes por los primeros $500 de renta, más el 5% de la renta que pase de $500.",
+      "status": "draft",
+      "source_hash": "cc3088af",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
+    "rule.late_fee.title": {
+      "text": "Límite del cargo por pago atrasado",
+      "status": "draft",
+      "source_hash": "b2b7f36e",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
     "rule.lockout.detail.0": {
       "text": "El Departamento de Policía de Chicago hace cumplir esta regla.",
       "status": "draft",
