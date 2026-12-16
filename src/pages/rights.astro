@@ -1,4 +1,5 @@
 ---
+import { city } from "../cities";
 import "../styles/global.css";
 import { formatDateForLocale, getAllProvisionCards, getReferenceRuleCards, type RuleCard } from "../data/rules";
 import { rightsLanguages, rightsStrings } from "../data/i18n/strings";
@@ -84,7 +85,7 @@ const showUnreviewedNotice = lang !== "en" && !preview && stats.shown === 0;
               {lang === "es" && (
                 <p lang="en">
                   The City of Chicago has an official Spanish summary:{" "}
-                  <a href="https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_ES-US.pdf" target="_blank" rel="noreferrer" hreflang="es">RLTO Summary, Spanish (PDF)</a>.
+                  <a href={city.rights.summaryEsUrl} target="_blank" rel="noreferrer" hreflang="es">RLTO Summary, Spanish (PDF)</a>.
                 </p>
               )}
             </div>

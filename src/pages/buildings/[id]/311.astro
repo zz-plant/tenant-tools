@@ -1,4 +1,5 @@
 ---
+import { city } from "../../../cities";
 import "../../../styles/global.css";
 import { loadBuildingDetail } from "../../../lib/buildingDetail";
 import { formatDate, formatTimelineDate } from "../../../lib/dateUtils";
@@ -48,7 +49,7 @@ const groupMessage = buildGroup311Message(items, today);
       <div>
         <h1>Ask 311 for inspections together</h1>
         <p class="helper">Each resident can make their own 311 request. More requests put more reports on record with the City.</p>
-        <p class="helper">Call 311, or use 311.chicago.gov. Say what you saw and the dates. Do not guess.</p>
+        <p class="helper">Call 311, or use {city.service311.portalLabel}. Say what you saw and the dates. Do not guess.</p>
       </div>
     </section>
     {/* The message comes first: it is what the organizer copies. The call scripts follow. */}
@@ -75,7 +76,7 @@ const groupMessage = buildGroup311Message(items, today);
               <div class="report-actions">
                 <a class="button button-compact" href="tel:311">Call 311</a>
                 <button class="button button-compact button-secondary" type="button" data-copy-text={item.script}>Copy script</button>
-                <a class="button button-compact button-secondary" href="https://311.chicago.gov" target="_blank" rel="noreferrer">Open 311.chicago.gov</a>
+                <a class="button button-compact button-secondary" href={city.service311.portalUrl} target="_blank" rel="noreferrer">Open {city.service311.portalLabel}</a>
                 <a class="button button-compact button-secondary" href={`${buildSubmissionDetailsUrl({ submissionId: item.recordId })}?fact=request_311_filed#facts`}>Add my 311 number</a>
               </div>
             </li>

@@ -1,4 +1,5 @@
 ---
+import { city } from "../../../cities";
 import "../../../styles/global.css";
 import { loadBuildingSubmissions } from "../../../lib/buildingDashboard";
 import {
@@ -174,7 +175,7 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
           <input class="input" type="number" min="1" max="50" step="1" inputmode="numeric" data-letter-ward />
         </label>
         <p class="helper">
-          <a href="https://www.chicago.gov/city/en/about/wards.html" target="_blank" rel="noreferrer">Find your ward and alderperson</a>.
+          <a href={city.officials.lookupUrl} target="_blank" rel="noreferrer">Find your ward and alderperson</a>.
         </p>
 
         <fieldset class="facts-form" hidden data-alderperson-fields>

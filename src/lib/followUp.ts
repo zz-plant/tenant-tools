@@ -1,5 +1,5 @@
 import { getNoticeMilestone } from "../data/rules";
-import { issue311Guidance } from "../data/notice/guidance";
+import { city, issue311Guidance } from "../cities";
 import { formatTimelineDate } from "./dateUtils";
 import { formatIssueLabel, noticeUnlockDays } from "./noticeUtils";
 import { formatRecordEventLabel, winEventTypes, type RecordEvent, type RecordEventType } from "./recordEvents";
@@ -299,7 +299,7 @@ export const buildFollowUpItems = (
         daysBetween(record.startDate, today) >= inspectionQualifyingDays &&
         !has311
       ) {
-        push("qualifies_311", record.startDate, "This issue qualifies for a 311 inspection. Call 311 or use 311.chicago.gov, then add the 311 number here.", {
+        push("qualifies_311", record.startDate, `This issue qualifies for a 311 inspection. Call 311 or use ${city.service311.portalLabel}, then add the 311 number here.`, {
           kind: "fact",
           fact: "request_311_filed",
           label: "Add my 311 number",
