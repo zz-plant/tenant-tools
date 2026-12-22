@@ -13,12 +13,15 @@ This project uses a small command set. Run these checks before you open a PR.
 
 ## CI expectations
 
-CI should run at least:
+Cloudflare Workers Builds runs these on every branch, and again on `main` before a deploy:
 
-1. `bun run test`
-2. `bun run build`
+1. `bun run typecheck`
+2. `bun run test`
+3. `bun run build`
 
-A PR is not ready to merge if either command fails.
+GitHub blocks the merge if any of them fails. See "Merging" in the README.
+
+`tests/held-paths.test.ts` fails when a new file handles keys, deletes data, or writes a message for someone to send, and `.github/CODEOWNERS` does not hold it for the owner. Add the file to `CODEOWNERS` to fix it.
 
 ## Required coverage focus
 
