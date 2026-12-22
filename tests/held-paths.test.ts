@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { matchesHold, readHolds } from "../scripts/hold-check.mts";
 
 /*
  * Pull requests merge by themselves once the tests pass, except where .github/CODEOWNERS holds
@@ -23,26 +24,9 @@ const filesUnder = (dir: string): string[] =>
 const files = filesUnder(root);
 const sourceFiles = files.filter((path) => path.startsWith("src/") && /\.(astro|ts|tsx)$/.test(path));
 
-const holds = readFileSync(".github/CODEOWNERS", "utf8")
-  .split("\n")
-  .map((line) => line.replace(/#.*$/, "").trim())
-  .filter(Boolean)
-  .map((line) => {
-    const [pattern, ...owners] = line.split(/\s+/);
-    return { pattern, owners };
-  });
+const holds = readHolds(readFileSync(".github/CODEOWNERS", "utf8"));
 
-/** The part of CODEOWNERS syntax this repo uses: rooted paths, `*` in one segment, and folders ending in "/". */
-const matches = (pattern: string, path: string) => {
-  const body = pattern
-    .slice(1)
-    .split("*")
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join("[^/]*");
-  return new RegExp(pattern.endsWith("/") ? `^${body}` : `^${body}$`).test(path);
-};
-
-const isHeld = (path: string) => holds.some(({ pattern }) => matches(pattern, path));
+const isHeld = (path: string) => holds.some(({ pattern }) => matchesHold(pattern, path));
 
 const unheldFilesWith = (sign: RegExp, allowed: string[] = []) =>
   sourceFiles.filter((path) => sign.test(readFileSync(path, "utf8")) && !isHeld(path) && !allowed.includes(path));
@@ -55,7 +39,7 @@ describe("paths held for the owner", () => {
       // GitHub does not support these in CODEOWNERS.
       assert.doesNotMatch(pattern, /[![\]]/, pattern);
       assert.ok(owners.length > 0 && owners.every((owner) => /^@[\w-]+$/.test(owner)), `${pattern} needs an owner`);
-      assert.ok(files.some((path) => matches(pattern, path)), `${pattern} matches no file`);
+      assert.ok(files.some((path) => matchesHold(pattern, path)), `${pattern} matches no file`);
     }
   });
 
@@ -84,6 +68,7 @@ describe("paths held for the owner", () => {
       "src/pages/buildings/[id]/letter.astro",
       ".github/CODEOWNERS",
       ".github/rulesets/1-tests-must-pass.json",
+      "scripts/hold-check.mts",
       "package.json",
       "wrangler.jsonc",
       "AGENTS.md",
@@ -114,13 +99,16 @@ describe("GitHub rulesets", () => {
     assert.deepEqual(checks?.required_status_checks, [{ context: `Workers Builds: ${name}`, integration_id: 85455 }]);
   });
 
-  it("asks for the owner on held paths only, and lets one person merge them", () => {
+  it("needs the hold check, and lets one person merge a held pull request", () => {
     const ruleset = read("2-held-paths-need-the-owner.json");
+    assert.equal(ruleset.enforcement, "active");
+    const checks = ruleset.rules.find((rule) => rule.type === "required_status_checks")?.parameters;
+    assert.deepEqual(checks?.required_status_checks, [{ context: "Workers Builds: tenant-tools-hold", integration_id: 85455 }]);
+    // The hold cannot rest on reviews. GitHub does not ask an owner to review their own pull request.
     const review = ruleset.rules.find((rule) => rule.type === "pull_request")?.parameters;
-    // 0 approvals for other files. GitHub does not let an author approve their own pull request,
-    // so the owner merges a held one with "bypass rules". The tests ruleset still applies then.
     assert.equal(review?.required_approving_review_count, 0);
-    assert.equal(review?.require_code_owner_review, true);
+    assert.equal(review?.require_code_owner_review, false);
+    // The owner merges a held one with "bypass rules". The tests ruleset still applies then.
     assert.deepEqual(ruleset.bypass_actors.map((actor) => actor.bypass_mode), ["pull_request"]);
   });
 

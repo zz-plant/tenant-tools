@@ -99,12 +99,27 @@ gh pr merge --auto --squash
 
 GitHub then merges it when the Cloudflare check passes. A failed check blocks the merge for everyone.
 
-**Held changes.** A pull request that touches legal wording, notices, letters, share messages, building keys, or the code that saves and deletes records waits for the owner, even when the tests pass. The list is in [`.github/CODEOWNERS`](.github/CODEOWNERS). GitHub does not let people approve their own pull requests, so the owner merges a held one with **Merge without waiting for requirements to be met (bypass rules)**. That skips the hold only. The tests must still pass.
+**Held changes.** A pull request that touches legal wording, notices, letters, share messages, building keys, or the code that saves and deletes records waits for the owner, even when the tests pass. The list is in [`.github/CODEOWNERS`](.github/CODEOWNERS).
+
+A second Cloudflare project, `tenant-tools-hold`, checks this. Its check, "Workers Builds: tenant-tools-hold", fails when a branch adds, edits, renames, or deletes a held path, and when it cannot tell what changed. The build log names the files. It is not a test failure, so do not try to fix it. The owner reads the pull request, then merges it with **Merge without waiting for requirements to be met (bypass rules)**. That skips the hold only. The tests must still pass.
+
+GitHub's own "review from code owners" cannot do this for one person. It does not ask an owner to review a pull request opened from the owner's account.
 
 **One-time setup.** In GitHub, under **Settings**:
 
 1. **General → Pull Requests**: tick **Allow auto-merge**.
 2. **Rules → Rulesets → New ruleset → Import a ruleset**: import both files from [`.github/rulesets`](.github/rulesets).
+
+In Cloudflare, the project `tenant-tools-hold` is a Worker with no bindings, no variables, and no address. It is connected to this repository only for its check. In its **Settings → Builds**:
+
+- Production branch `main`, with builds for other branches on. The build command stays empty.
+- Deploy command and the command for other branches, both the same. They run the copy of the check that is on `main`:
+
+  ```bash
+  git fetch --quiet origin refs/heads/main && git show FETCH_HEAD:scripts/hold-check.mts > /tmp/hold-check.mts && node /tmp/hold-check.mts
+  ```
+
+- Build variable `SKIP_DEPENDENCY_INSTALL` = `1`, so nothing from a branch is installed or run.
 
 If Cloudflare builds are down and a fix cannot wait, the owner can set the "Tests must pass" ruleset to **Disabled**, merge, and turn it on again.
 
