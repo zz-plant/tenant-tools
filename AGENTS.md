@@ -306,7 +306,7 @@ Include:
 - Turn on auto-merge after you open a PR (`gh pr merge --auto --squash`). GitHub merges it when Cloudflare's tests pass.
 - `.github/CODEOWNERS` lists the changes that wait for the owner: legal wording, notices and messages, building keys, saving and deleting records, and the merge rules.
 - A held PR shows a failed "Workers Builds: tenant-tools-hold" check. That is the hold, not a bug. Do not split, move, or rename files to get past it.
-- Agents must not merge a held PR, use "bypass rules", or change a ruleset, unless the owner asks for that PR by name.
+- Agents must not merge a held PR, use "Bypass requirements", or change a ruleset, unless the owner asks for that PR by name.
 - If a new file belongs in one of those groups, add it to `.github/CODEOWNERS` in the same PR.
 
 ### Commit messages

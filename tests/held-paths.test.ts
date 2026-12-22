@@ -108,7 +108,7 @@ describe("GitHub rulesets", () => {
     const review = ruleset.rules.find((rule) => rule.type === "pull_request")?.parameters;
     assert.equal(review?.required_approving_review_count, 0);
     assert.equal(review?.require_code_owner_review, false);
-    // The owner merges a held one with "bypass rules". The tests ruleset still applies then.
+    // The owner merges a held one with "Bypass requirements". The tests ruleset still applies then.
     assert.deepEqual(ruleset.bypass_actors.map((actor) => actor.bypass_mode), ["pull_request"]);
   });
 

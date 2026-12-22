@@ -90,7 +90,7 @@ export const holdCheck = (git: Git, log: (line: string) => void, expectedCommit?
     }
     log(`This waits for the owner. It changes ${held.length === 1 ? "a held path" : `${held.length} held paths`}:`);
     held.forEach((path) => log(`  ${JSON.stringify(path)}`));
-    log("After reading it, the owner merges it on GitHub with \"bypass rules\". The list is .github/CODEOWNERS.");
+    log("After reading it, the owner merges it on GitHub with \"Bypass requirements\". The list is .github/CODEOWNERS.");
   } catch (error) {
     log(`Could not check this branch, so it waits for the owner. ${error instanceof Error ? error.message : error}`);
   }

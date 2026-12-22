@@ -101,7 +101,7 @@ GitHub then merges it when the Cloudflare check passes. A failed check blocks th
 
 **Held changes.** A pull request that touches legal wording, notices, letters, share messages, building keys, or the code that saves and deletes records waits for the owner, even when the tests pass. The list is in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
-A second Cloudflare project, `tenant-tools-hold`, checks this. Its check, "Workers Builds: tenant-tools-hold", fails when a branch adds, edits, renames, or deletes a held path, and when it cannot tell what changed. The build log names the files. It is not a test failure, so do not try to fix it. The owner reads the pull request, then merges it with **Merge without waiting for requirements to be met (bypass rules)**. That skips the hold only. The tests must still pass.
+A second Cloudflare project, `tenant-tools-hold`, checks this. Its check, "Workers Builds: tenant-tools-hold", fails when a branch adds, edits, renames, or deletes a held path, and when it cannot tell what changed. The build log names the files. It is not a test failure, so do not try to fix it. The owner reads the pull request, then opens the menu beside **Merge pull request** and picks **Bypass requirements**. That skips the hold only. The tests must still pass.
 
 GitHub's own "review from code owners" cannot do this for one person. It does not ask an owner to review a pull request opened from the owner's account.
 
