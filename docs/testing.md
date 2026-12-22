@@ -23,6 +23,8 @@ GitHub blocks the merge if any of them fails. See "Merging" in the README.
 
 `tests/held-paths.test.ts` fails when a new file handles keys, deletes data, or writes a message for someone to send, and `.github/CODEOWNERS` does not hold it for the owner. Add the file to `CODEOWNERS` to fix it.
 
+`tests/hold-check.test.ts` runs the hold check (`scripts/hold-check.mts`) on small Git repositories: held and ordinary changes, renames, deletes, a branch that edits the list, and a branch it cannot compare.
+
 ## Required coverage focus
 
 When changes touch sensitive areas, include targeted tests:
