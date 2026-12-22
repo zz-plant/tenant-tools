@@ -41,7 +41,17 @@ type BuildingLedgerEnv = {
   DEFAULT_BUILDINGS?: string;
   EVIDENCE_BUCKET?: R2Bucket;
   EVIDENCE_SIGNING_KEY?: string;
+  /** Sends the maintainer's upkeep email (src/lib/upkeep). Nothing is ever sent to residents. */
+  ALERT_EMAIL?: { send: (message: { to: string; from: string; subject: string; text: string }) => Promise<unknown> };
+  /** The maintainer's address and the sending address. Set in Cloudflare, never in the code. */
+  ALERT_EMAIL_TO?: string;
+  ALERT_EMAIL_FROM?: string;
 };
+
+interface ImportMetaEnv {
+  /** The commit this build came from. Empty for a build outside Cloudflare. */
+  readonly RELEASE_COMMIT?: string;
+}
 
 /** Only the middleware imports this. It copies the env onto `locals.env` for each request. */
 declare module "cloudflare:workers" {

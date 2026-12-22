@@ -39,5 +39,7 @@ export type CityPack = {
   rights: {
     /** A Spanish summary of the local tenant law, if the city publishes one. */
     summaryEsUrl?: string;
+    /** Sites that publish the rules themselves. The upkeep run compares their text (src/lib/upkeep). */
+    officialHosts: readonly string[];
   };
 };

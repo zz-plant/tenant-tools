@@ -42,6 +42,7 @@ Never turn on public access for the R2 bucket.
 - `src/lib/canonicalHost.ts`: empty the `legacyHosts` list. It only redirects this project's old address.
 - No domain? Remove `routes` and set `"workers_dev": true`. Cloudflare then gives you a `*.workers.dev` address.
 - `kv_namespaces[0].id`: the id from step 2.
+- `triggers` and `send_email`: a daily check of links and rule pages, with an email to you (README, "Upkeep email"). Point `MAIN_FEED_URL` in `src/lib/upkeep/mainBranch.ts` at your own repository. The free plan allows 5 cron triggers for each account. To leave the check out, remove both settings.
 - `ratelimits`: each `namespace_id` must be unique in your Cloudflare account. If another Worker in your account already uses 47104 to 47160, change these numbers.
 
 Leave these settings as they are:

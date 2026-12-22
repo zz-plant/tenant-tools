@@ -184,6 +184,17 @@ Photo upload is off until both of these are set. Without them, the record page s
 
 `bun run dev` and `bun run preview` run the app in Cloudflare's workerd runtime, with KV and R2 simulated. Bindings come from `wrangler.jsonc`. Settings and secrets come from `.dev.vars`.
 
+### Upkeep email (optional)
+
+Once a day the Worker checks a few of the site's help links and rule pages (`src/lib/upkeep`). Each page is checked once a week. The maintainer gets an email only when a link breaks, an official rule page changes, or the newest change on `main` is not live. It never edits a rule, a link, or a review date, and it reads no resident data. Residents never get email.
+
+Set these in the Cloudflare dashboard, under the Worker's **Settings → Variables and Secrets**. Never put an address in the code. Without them, pages are checked and findings wait.
+
+- `ALERT_EMAIL_TO` — the maintainer's address. It must be a verified destination address in Cloudflare Email Service. Sending to it is free.
+- `ALERT_EMAIL_FROM` — the sending address, on a domain added under **Email Service → Email Sending**. Use a subdomain, such as `check@alerts.example.org`. Adding a main domain can add a DMARC record that blocks other mail sent from it.
+
+The first email says that the check is on. In the first week, another may list rule pages that cannot be compared because they show their text with scripts.
+
 ### SEO and sitemap
 
 - `SITE_URL` — full site origin used for canonical URLs, link previews, sitemap entries, and the sitemap line in `robots.txt` (example: `https://app.example.org`). Read at build time. If unset, links point to `https://tenants.kanav.net`.

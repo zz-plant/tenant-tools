@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tenant-notice-builder",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-10-11",
   "compatibility_flags": [
     "nodejs_compat"
@@ -40,6 +40,17 @@
       "invocation_logs": false
     }
   },
+  // Once a day: check a few help links and rule pages (src/lib/upkeep). Each page is checked weekly.
+  "triggers": {
+    "crons": ["23 15 * * *"]
+  },
+  // Email to the maintainer only. The addresses are ALERT_EMAIL_TO and ALERT_EMAIL_FROM, set in
+  // the Cloudflare dashboard. Without them, nothing is sent.
+  "send_email": [
+    {
+      "name": "ALERT_EMAIL"
+    }
+  ],
   // Private evidence photos.
   // Never enable public access on this bucket. Photos are served only through signed, key-gated links.
   "r2_buckets": [

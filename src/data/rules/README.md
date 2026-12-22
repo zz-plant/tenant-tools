@@ -61,6 +61,8 @@ When editing any rule file:
 4. Record meaningful changes in `CHANGELOG.md`.
 5. Do not add personalized legal advice text.
 
+The daily upkeep run (`src/lib/upkeep`) compares the official source pages with the last copy it saw and emails the maintainer when one changes. That email is a prompt to do the steps above. It is not a review, and it does not change `last_reviewed`.
+
 ## Data quality requirements
 
 - Prefer plain, literal language.
