@@ -28,6 +28,7 @@
 
 ### Fixed
 
+- Notice builder, step 4: long lines in the notice text now wrap. Before, they pushed the page past the edge of a phone screen.
 - The group kit said to check "Needs follow-up" on the dashboard. That list is in the meeting report, so the kit now points there.
 - The 311 call info, the Group 311 day page and its group chat message now give the City's own 311 request names. Leaks and common area problems: "Building Violation". Pests: "Building Violation", or "Rodent Baiting/Rat Complaint" for rats outside. Heat: a heat request, not Building Violation. Landlord entry has no 311 request type yet, so the page says so. Before, the names ("Water leak", "Pest issue", "Common area problem") did not match any request on 311. The label now says "311 request" instead of "311 category".
 - The building list shows every open problem. Before, a building with more than 60 saved records showed only the 60 newest, so its oldest open problems could drop off the list. Now only older resolved and archived records are left out, and the note says how many.
