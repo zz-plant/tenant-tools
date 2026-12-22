@@ -15,8 +15,8 @@ export const securityHeaders: Readonly<Record<string, string>> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 };
 
-export const withSecurityHeaders = (response: Response) => {
-  const missing = Object.entries(securityHeaders).filter(([name]) => !response.headers.has(name));
+export const withSecurityHeaders = (response: Response, extra: Readonly<Record<string, string>> = {}) => {
+  const missing = Object.entries({ ...securityHeaders, ...extra }).filter(([name]) => !response.headers.has(name));
   if (missing.length === 0) {
     return response;
   }

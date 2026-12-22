@@ -31,6 +31,8 @@ type R2Bucket = {
 
 /** Cloudflare bindings and settings this app reads. */
 type BuildingLedgerEnv = {
+  /** Set by Cloudflare: the id of the running version. */
+  CF_VERSION_METADATA?: { id: string };
   SUBMISSIONS_KV?: KVNamespace;
   BUILDING_ACCESS_KEY?: string;
   BUILDING_KEYS_JSON?: string;

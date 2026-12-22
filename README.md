@@ -110,7 +110,13 @@ If Cloudflare builds are down and a fix cannot wait, the owner can set the "Test
 
 ### Deploy
 
-Production (`tenants.kanav.net`) deploys from Cloudflare Workers Builds. Each push to `main` runs typecheck, tests, and the build, then `wrangler deploy`. A failed check stops the deploy. Build logs are in the Cloudflare dashboard under the Worker's **Deployments** tab, and the result shows as a check on the commit in GitHub.
+Production (`tenants.kanav.net`) deploys from Cloudflare Workers Builds. Each push to `main` runs typecheck, tests, and the build, then `bun run release`. A failed check stops the deploy. Build logs are in the Cloudflare dashboard under the Worker's **Deployments** tab, and the result shows as a check on the commit in GitHub.
+
+`bun run release` (`scripts/release.ts`) deploys, then opens the home page, `/rights`, `/kit`, `/steward`, a locked building page, and `robots.txt`, with their styles and scripts. If a page that worked before the deploy is now broken, it puts the last version back and fails the build, so the commit on GitHub shows a red check. The change stays on `main` and needs a fix. A restore brings back code only. It does not change records or photos.
+
+The Worker's deploy command in Cloudflare (**Settings → Builds**) must be `bun run release`. With `wrangler deploy` there, releases are not checked.
+
+To practice a restore, merge a small change with this line in the commit message: `release-drill: yes`. The release is put back even though it works.
 
 To deploy by hand, for example when Workers Builds is down:
 
