@@ -87,6 +87,27 @@ bun run build
 bun run preview
 ```
 
+### Merging
+
+Cloudflare Workers Builds tests every branch pushed to this repository: typecheck, tests, and build. The result shows on the pull request as "Workers Builds: tenant-notice-builder". GitHub Actions is not used.
+
+After you open a pull request, turn on auto-merge:
+
+```bash
+gh pr merge --auto --squash
+```
+
+GitHub then merges it when the Cloudflare check passes. A failed check blocks the merge for everyone.
+
+**Held changes.** A pull request that touches legal wording, notices, letters, share messages, building keys, or the code that saves and deletes records waits for the owner, even when the tests pass. The list is in [`.github/CODEOWNERS`](.github/CODEOWNERS). GitHub does not let people approve their own pull requests, so the owner merges a held one with **Merge without waiting for requirements to be met (bypass rules)**. That skips the hold only. The tests must still pass.
+
+**One-time setup.** In GitHub, under **Settings**:
+
+1. **General → Pull Requests**: tick **Allow auto-merge**.
+2. **Rules → Rulesets → New ruleset → Import a ruleset**: import both files from [`.github/rulesets`](.github/rulesets).
+
+If Cloudflare builds are down and a fix cannot wait, the owner can set the "Tests must pass" ruleset to **Disabled**, merge, and turn it on again.
+
 ### Deploy
 
 Production (`tenants.kanav.net`) deploys from Cloudflare Workers Builds. Each push to `main` runs typecheck, tests, and the build, then `wrangler deploy`. A failed check stops the deploy. Build logs are in the Cloudflare dashboard under the Worker's **Deployments** tab, and the result shows as a check on the commit in GitHub.
@@ -188,9 +209,10 @@ Never commit real keys to git.
 1. Read [`AGENTS.md`](AGENTS.md) before changing product behavior or copy.
 2. Keep changes small and scoped.
 3. Add tests when touching access, validation, evidence, export, or notice logic.
-4. Run `bun run typecheck` and `bun run test` before opening a PR. CI runs both, plus the build.
+4. Run `bun run typecheck` and `bun run test` before opening a PR. Cloudflare runs both on each push, plus the build.
 5. For UI changes, include screenshots.
 6. Update `CHANGELOG.md` for user-visible behavior changes.
+7. Turn on auto-merge for the pull request (see "Merging").
 
 ### Commit format
 

@@ -84,7 +84,7 @@ Cloudflare builds and deploys `main` itself. You do not make or store an API tok
 3. Build command: `bun install --frozen-lockfile && bun run typecheck && bun run test && bun run build`
 4. Deploy command: `bunx wrangler deploy`
 5. Under **Build variables**, add `SITE_URL` (your full address), `BUN_VERSION` = `1.2.14`, and `SKIP_DEPENDENCY_INSTALL` = `1`. The build command installs with Bun itself.
-6. Leave builds for other branches off. A branch build would use the same KV namespace and photo bucket as your live site.
+6. Builds for other branches: leave them off unless you want Cloudflare to test pull requests. If you turn them on, keep `"preview_urls": false` in `wrangler.jsonc`. A branch version uses the same KV namespace and photo bucket as your live site, so it must not have a public address.
 
 After this, every merge to `main` deploys. If a check fails, nothing is deployed. Build logs are under the Worker's **Deployments** tab.
 

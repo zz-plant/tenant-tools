@@ -1,0 +1,68 @@
+# Changes that wait for a person.
+#
+# Pull requests merge by themselves when Cloudflare's tests pass (see README.md, "Merging").
+# A pull request that touches a path below does not. The owner reads it, then merges it by hand.
+#
+# GitHub reads this file from main, so a pull request cannot remove its own hold.
+# tests/held-paths.test.ts fails when a new file handles keys, deletes data, or writes a message
+# and is not covered here.
+
+# Legal wording, notices, translations, and City links
+/src/data/                              @zz-plant
+/src/cities/                            @zz-plant
+/src/lib/i18n/                          @zz-plant
+/src/lib/fairNotice.ts                  @zz-plant
+/src/lib/entryNotice.ts                 @zz-plant
+/src/lib/followUp.ts                    @zz-plant
+/src/pages/rights.astro                 @zz-plant
+/src/pages/kit.astro                    @zz-plant
+
+# Anything sent to neighbors, the landlord, or the City
+/src/lib/noticeUtils.ts                 @zz-plant
+/src/lib/noticeContacts.ts              @zz-plant
+/src/lib/buildingLetter.ts              @zz-plant
+/src/lib/buildingReport.ts              @zz-plant
+/src/lib/exportSummary.ts               @zz-plant
+/src/lib/group311.ts                    @zz-plant
+/src/lib/shareLinks.ts                  @zz-plant
+/src/lib/reportCount.ts                 @zz-plant
+/src/components/NoticeBuilder.tsx       @zz-plant
+/src/components/noticeBuilder/logic.ts  @zz-plant
+/src/components/noticeBuilder/RecordPanel.tsx @zz-plant
+/src/scripts/nativeShare.ts             @zz-plant
+/src/scripts/buildingLetter.ts          @zz-plant
+/src/pages/submissions/                 @zz-plant
+/src/pages/buildings/*/311.astro        @zz-plant
+/src/pages/buildings/*/contacts.astro   @zz-plant
+/src/pages/buildings/*/export.astro     @zz-plant
+/src/pages/buildings/*/letter.astro     @zz-plant
+/src/pages/buildings/*/meeting.astro    @zz-plant
+
+# Building keys, the steward key, and who can open what
+/src/lib/access/                        @zz-plant
+/src/lib/api/                           @zz-plant
+/src/lib/evidence/                      @zz-plant
+/src/lib/quickExit.ts                   @zz-plant
+/src/lib/requestLog.ts                  @zz-plant
+/src/lib/securityHeaders.ts             @zz-plant
+/src/middleware.ts                      @zz-plant
+/src/layouts/GatedPage.astro            @zz-plant
+/src/components/AccessKeyPanel.astro    @zz-plant
+/src/pages/steward.astro                @zz-plant
+/src/pages/steward/                     @zz-plant
+/src/scripts/steward.ts                 @zz-plant
+
+# Saving and deleting records
+/src/pages/api/                         @zz-plant
+/src/lib/storage/                       @zz-plant
+/src/lib/buildingData.ts                @zz-plant
+
+# The rules, tests, and settings that decide what merges and what goes live
+/.github/                               @zz-plant
+/AGENTS.md                              @zz-plant
+/astro.config.mjs                       @zz-plant
+/bun.lock                               @zz-plant
+/package.json                           @zz-plant
+/scripts/                               @zz-plant
+/tests/held-paths.test.ts               @zz-plant
+/wrangler.jsonc                         @zz-plant
