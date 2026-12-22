@@ -113,13 +113,15 @@ GitHub's own "review from code owners" cannot do this for one person. It does no
 In Cloudflare, the project `tenant-tools-hold` is a Worker with no bindings, no variables, and no address. It is connected to this repository only for its check. In its **Settings → Builds**:
 
 - Production branch `main`, with builds for other branches on. The build command stays empty.
-- Deploy command and the command for other branches, both the same. They run the copy of the check that is on `main`:
+- **Deploy command** and **Version command**, both the same. They run the copy of the check that is on `main`:
 
   ```bash
   git fetch --quiet origin refs/heads/main && git show FETCH_HEAD:scripts/hold-check.mts > /tmp/hold-check.mts && node /tmp/hold-check.mts
   ```
 
 - Build variable `SKIP_DEPENDENCY_INSTALL` = `1`, so nothing from a branch is installed or run.
+
+Cloudflare may suggest changing `name` in `wrangler.jsonc` to `tenant-tools-hold`. Do not. That file belongs to the site.
 
 If Cloudflare builds are down and a fix cannot wait, the owner can set the "Tests must pass" ruleset to **Disabled**, merge, and turn it on again.
 
