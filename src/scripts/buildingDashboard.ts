@@ -116,7 +116,7 @@ document.querySelectorAll("[data-status-save]").forEach((button) => {
     if (!nextStatus) return;
     if (nextStatus === currentStatus) {
       if (note) {
-        note.textContent = "Status is already current.";
+        note.textContent = "The record already has this status.";
         note.style.color = "";
       }
       return;

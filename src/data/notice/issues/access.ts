@@ -15,10 +15,10 @@ export const accessIssue: IssueOption = {
       en: `I live at [ADDRESS].\nSince [START DATE], this does not work: [DOOR / FOB / LOCK].\nPlease tell me in writing when it will be fixed, and how residents can get in until then.\nPlease do not turn off any working key or fob until each resident has a new one that works.\n\n`,
     },
     B: {
-      en: `First message date: [DATE OF FIRST MESSAGE].\nCondition today: [DOOR / FOB / LOCK] still does not work.\nPlease give the repair date and a way to get in until then.\n\n`,
+      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date and a way to get in until then.\n\n`,
     },
     C: {
-      en: `Start date: [START DATE].\nFirst message date: [DATE OF FIRST MESSAGE].\nCondition today: [DOOR / FOB / LOCK] still does not work.\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
+      en: `The problem started on [START DATE].\nMy first message about this problem was on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
     },
   },
   simple: {

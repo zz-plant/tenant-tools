@@ -12,10 +12,10 @@ export const trashIssue: IssueOption = {
       en: `I live at [ADDRESS].\nSince [START DATE], trash service in the building changed.\nWhat changed: [TRASH CHANGE].\nPlease tell me in writing when normal trash service will return.\n\n`,
     },
     B: {
-      en: `First message date: [DATE OF FIRST MESSAGE].\nCondition today: trash service is still not back to normal.\nWhat changed: [TRASH CHANGE].\nPlease give the date it will be fixed.\n\n`,
+      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nTrash service is still not back to normal.\nWhat changed: [TRASH CHANGE].\nPlease give the date it will be fixed.\n\n`,
     },
     C: {
-      en: `Start date: [START DATE].\nFirst message date: [DATE OF FIRST MESSAGE].\nCondition today: trash service is still not back to normal.\nPlease give the date it will be fixed.\nIf there is no date, the next normal step is to contact 311 or the ward office.\n\n`,
+      en: `Trash service changed on [START DATE].\nMy first message about this problem was on [DATE OF FIRST MESSAGE].\nTrash service is still not back to normal.\nPlease give the date it will be fixed.\nIf there is no date, the next normal step is to contact 311 or the ward office.\n\n`,
     },
   },
   simple: {

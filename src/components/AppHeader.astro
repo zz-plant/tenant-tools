@@ -15,7 +15,7 @@ export type Props = {
 
 const {
   title = "Tenant Tools",
-  subtitle = "Resident issue tracker & notice builder",
+  subtitle = "Notices and records for tenants",
   backHref,
   backLabel,
   statusBadge,
@@ -79,7 +79,7 @@ const current = siteNav ? currentSiteSection(Astro.url.pathname) : undefined;
         </a>
       )}
 
-      <span class="app-badge app-badge-privacy" title="Safety first: no login required, no real names collected">
+      <span class="app-badge app-badge-privacy" title="There is no login, and this site does not ask for your name.">
         Private mode
       </span>
 

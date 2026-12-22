@@ -18,6 +18,9 @@
 
 ### Changed
 
+- Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.
+- Notices are written in full sentences. Before, the Standard English notices used form labels, such as "Condition today: heat still not working." Now they say "The heat is still not working." The dates, requests, and next steps are the same. The lockout notice and all rules text did not change.
+- The key badge says "Key accepted" or "Key needed". Before, it said "Verified access" or "Access key needed".
 - Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
 - Chicago's 311 links, 311 request names, ward lookup link and Spanish RLTO summary link now come from one city pack (`src/cities/chicago`). Before, they were written into seven pages and helpers. The site looks and works the same. A test checks that no City web address is left outside the pack and the law data.
 - Each problem type (heat, leaks, pests and the rest) now sets its short label, form fields, rent warning and canvass counter in its own file. Before, these were in four other lists. The site looks and works the same. A test checks that every problem type has its icon and color.
@@ -25,6 +28,7 @@
 
 ### Fixed
 
+- The group kit said to check "Needs follow-up" on the dashboard. That list is in the meeting report, so the kit now points there.
 - The 311 call info, the Group 311 day page and its group chat message now give the City's own 311 request names. Leaks and common area problems: "Building Violation". Pests: "Building Violation", or "Rodent Baiting/Rat Complaint" for rats outside. Heat: a heat request, not Building Violation. Landlord entry has no 311 request type yet, so the page says so. Before, the names ("Water leak", "Pest issue", "Common area problem") did not match any request on 311. The label now says "311 request" instead of "311 category".
 - The building list shows every open problem. Before, a building with more than 60 saved records showed only the 60 newest, so its oldest open problems could drop off the list. Now only older resolved and archived records are left out, and the note says how many.
 - A problem saved without a start date counts its days from the report date on the building list, the same as on its record page. Before, the list showed "0 days" and put it last. Its row now says "Reported" and the date. The group 311 day and the joint letter also order these problems by their report date.

@@ -202,7 +202,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
 <GatedPage
   seo={{
     title: "Building problem list | Tenant Tools",
-    description: "Open repair problems in one building. Residents with the building key can open it and tap Me too. No names are saved.",
+    description: "Open repair problems in this building. You need the building key to see them. No names are saved.",
     canonicalPath: `/buildings/${encodeURIComponent(buildingId)}`,
     imagePath: "/og/private-dashboard.png",
     imageAlt: "Tenant Tools private building list. Only residents with the building key can open it.",
@@ -226,7 +226,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     subtitle={hasAccess ? "Resident access" : "Residents only"}
     backHref="/"
     backLabel="Home"
-    statusBadge={hasAccess ? "Verified resident access" : "Access key needed"}
+    statusBadge={hasAccess ? "Key accepted" : "Key needed"}
     isSteward={isSteward}
   />
   <Fragment slot="before-main">
@@ -512,11 +512,11 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
   </aside>
   <Fragment slot="locked-after">
     <aside class="panel sidebar-panel" aria-labelledby="aside-title">
-      <h2 id="aside-title">Why this is private</h2>
+      <h2 id="aside-title">Who can see this page</h2>
       <ul class="submission-detail-list">
-        <li>This page never shows names or unit numbers.</li>
+        <li>You need the building key to open it.</li>
+        <li>It never shows names or unit numbers.</li>
         <li>Photos stay private.</li>
-        <li>Keys keep landlords and strangers out.</li>
       </ul>
     </aside>
   </Fragment>

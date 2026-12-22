@@ -12,31 +12,31 @@ const guidance = {
     category: "No heat request (not Building Violation)",
     script: "The heat has not been warm enough since [START DATE].",
     nextStep:
-      "A common next step is to request an inspection. Missing dates or photos can make timing unclear.",
+      "A common next step is to request an inspection. Have your dates and photos ready.",
   },
   leak: {
     category: "Building Violation",
-    script: "There is ongoing water leaking at [LOCATION] since [START DATE].",
+    script: "Water has been leaking at [LOCATION] since [START DATE].",
     nextStep:
-      "A common next step is to request an inspection. Missing dates or photos can make timing unclear.",
+      "A common next step is to request an inspection. Have your dates and photos ready.",
   },
   pests: {
     category: "Building Violation (for rats outside, use Rodent Baiting/Rat Complaint)",
     script: "I have seen pests since [START DATE] and the problem is still happening.",
     nextStep:
-      "A common next step is to request an inspection. Missing dates or photos can make timing unclear.",
+      "A common next step is to request an inspection. Have your dates and photos ready.",
   },
   entry: {
     category: "No 311 request type yet. Tell 311 the landlord came in without notice.",
     script: "Someone entered without notice on [DATE].",
     nextStep:
-      "A common next step is a city follow-up. Missing dates or prior notices can leave gaps.",
+      "A common next step is a City follow-up. Have your dates and earlier notices ready.",
   },
   common: {
     category: "Building Violation",
-    script: "There is a common area problem since [START DATE].",
+    script: "There has been a problem in a common area since [START DATE].",
     nextStep:
-      "A common next step is to request an inspection. Missing dates or photos can make timing unclear.",
+      "A common next step is to request an inspection. Have your dates and photos ready.",
   },
 } satisfies CityPack["service311"]["guidance"];
 

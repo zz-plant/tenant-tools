@@ -38,7 +38,7 @@ const exactTallies = (tallies: (typeof canvasses)[number]["tallies"]) =>
   hasAccessAttempt={hasAccessAttempt}
   panel={{
     helperLines: [
-      "Canvass counts are saved by stewards, so counts cannot be added twice by mistake.",
+      "Only stewards can save canvass counts, so the same count is not added twice by mistake.",
     ],
   }}
 >
@@ -54,7 +54,7 @@ const exactTallies = (tallies: (typeof canvasses)[number]["tallies"]) =>
     <section class="panel" data-canvass data-building={buildingId}>
       <div>
         <h1>Count problems door to door</h1>
-        <p class="helper">Tap + for each household that has the problem. Count households, not people.</p>
+        <p class="helper">Tap + for each household that has the problem. Count each household once, even if several people live there.</p>
         <p class="helper">Do not write unit numbers or names anywhere. Only the counts are saved.</p>
         <p class="helper">Counts stay on this phone until you save, even if the page reloads.</p>
       </div>

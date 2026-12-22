@@ -201,7 +201,7 @@ const nextStepDefinitions = [
     unlockDay: noticeUnlockDays.finalReminder,
     calendarLabel: "Send final reminder",
     detail:
-      "If there is still no repair date, send a final calm reminder. The next normal step after this is a 311 inspection request.",
+      "If there is still no repair date, send a final reminder. The next normal step after this is a 311 inspection request.",
   },
 ];
 

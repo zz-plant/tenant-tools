@@ -161,12 +161,12 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
   locked={!hasAccess}
   hasAccessAttempt={hasAccessAttempt}
   panel={{
-    title: "Access key required",
+    title: "Key required",
     helperLines: [
-      "This record is private to residents in the building.",
+      "Only residents with the building key can open this record.",
       "The link can include private details.",
-      "Ask a resident steward for the key.",
-      "If the key is correct and it still does not load, the link may be incorrect or expired.",
+      "Ask a steward for the key.",
+      "If the key is right and the record still does not open, the link may be wrong or expired.",
     ],
     warning: "Do not share the key or link in public.",
   }}
@@ -179,7 +179,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
     subtitle={submissionRecord?.building ? submissionRecord.building : "Issue record"}
     backHref={dashboardUrl || "/"}
     backLabel={dashboardUrl ? "Building" : "Home"}
-    statusBadge={hasAccess ? "Verified access" : "Access key needed"}
+    statusBadge={hasAccess ? "Key accepted" : "Key needed"}
     isSteward={isSteward}
   />
   {submissionRecord ? (
@@ -241,7 +241,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             <a class="button button-secondary" href="#facts">Add a dated fact</a>
           </div>
           <p class="helper" data-me-too-status role="status" aria-live="polite">
-            Tap “Me too” if you have this problem too. Only the count goes up. No one can see who tapped.
+            Tap “Me too” if you have this problem too. Your tap adds one to the count, and no one can see who tapped.
           </p>
           <p class="helper no-print" data-me-too-share hidden>
             <a href="#share-checklist">Ask your neighbors in the group chat</a>
@@ -547,7 +547,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
         </section>
 
         <section class="panel no-print">
-          <p><a href="/rights">Your rights in Chicago: a short printable guide</a></p>
+          <p><a href="/rights">Guide to tenant rights in Chicago (printable)</a></p>
           <HelpResources />
         </section>
       </div>
@@ -555,7 +555,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
   ) : (
     <section class="panel">
       <h2>We could not find this record.</h2>
-      <p class="helper">Check the link, or confirm you used the correct building key.</p>
+      <p class="helper">Check the link and the building key, then try again.</p>
       <a class="button" href="/">Back to builder</a>
     </section>
   )}

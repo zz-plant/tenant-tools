@@ -11,10 +11,10 @@ export const damageIssue: IssueOption = {
       en: `I live at [ADDRESS].\nOn [START DATE], building work caused damage.\nWhat was damaged: [WHAT WAS DAMAGED].\nPhotos: [PHOTO/VIDEO].\nPlease tell me in writing how this will be fixed or paid for.\n\n`,
     },
     B: {
-      en: `First message date: [DATE OF FIRST MESSAGE].\nThe damage from building work on [START DATE] is not fixed or paid for.\nWhat was damaged: [WHAT WAS DAMAGED].\nPlease answer my first message in writing.\n\n`,
+      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThe damage from building work on [START DATE] is not fixed or paid for.\nWhat was damaged: [WHAT WAS DAMAGED].\nPlease answer my first message in writing.\n\n`,
     },
     C: {
-      en: `Date of the work: [START DATE].\nFirst message date: [DATE OF FIRST MESSAGE].\nThe damage is still not fixed or paid for.\nI have not received a written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask a tenant group or legal aid for advice.\n\n`,
+      en: `Building work on [START DATE] caused damage.\nMy first message about this problem was on [DATE OF FIRST MESSAGE].\nThe damage is still not fixed or paid for.\nI have not received a written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask a tenant group or legal aid for advice.\n\n`,
     },
   },
   simple: {

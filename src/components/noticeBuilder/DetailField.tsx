@@ -34,7 +34,7 @@ const DetailField = ({ fieldKey, value, onChange, onTagClick }: DetailFieldProps
       {field.label}
       {isAttachmentField && (
         <div className="evidence-warning" role="note">
-          <p className="evidence-warning-title">Evidence safety check</p>
+          <p className="evidence-warning-title">Before you upload a photo</p>
           <ul className="evidence-warning-list">
             {evidenceSafetyChecklist.map((item) => (
               <li key={item}>{item}</li>

@@ -34,7 +34,7 @@ export const stages = {
 };
 
 export const meaningMap = {
-  A: ["States the problem", "Creates a clear written record", "Asks for a repair date"],
-  B: ["Repeats the request", "Shows the issue is ongoing", "Asks for a specific date"],
-  C: ["Sets urgency", "States the timeline", "Signals a next step if unresolved"],
+  A: ["It tells management what is wrong and asks for an answer.", "Keep a copy. It shows what you asked for and when."],
+  B: ["It says that you wrote before and the problem is not fixed.", "It asks management again for an answer."],
+  C: ["It says that the problem is still not fixed.", "It says what the next step is if nothing changes."],
 };

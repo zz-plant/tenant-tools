@@ -89,8 +89,8 @@ describe("submission validation sensitive content checks", () => {
       issueDetails: { location: "Mr Smith said this is illegal." },
     });
     assert.equal(result.ok, true);
-    assert.ok(result.warnings.includes("Details: Do not include names of individuals."));
-    assert.ok(result.warnings.includes("Details: Avoid accusation terms. Write only observable facts."));
+    assert.ok(result.warnings.includes("Details: Do not include people's names."));
+    assert.ok(result.warnings.includes("Details: Leave out words like “illegal” or “scam”. Write only what you saw and when."));
   });
 
 });

@@ -41,7 +41,7 @@ describe("soft warning detection", () => {
 
   it("returns warning messages", () => {
     const messages = getSoftContentWarningMessages("This is illegal.");
-    assert.deepEqual(messages, ["Avoid accusation terms. Write only observable facts."]);
+    assert.deepEqual(messages, ["Leave out words like “illegal” or “scam”. Write only what you saw and when."]);
   });
 });
 

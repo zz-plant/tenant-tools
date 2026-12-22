@@ -7,6 +7,15 @@
 - No idioms (example: “touch base”, “heads up”).
 - No sarcasm or figurative language.
 
+## Plain voice
+
+- Say what the reader can do or what happened. Do not describe the page or the app.
+- Say a thing once. Do not repeat a privacy or safety line on the same screen.
+- Write full sentences in notices, not form labels ("The heat is still not working", not "Condition today: heat not working").
+- Headings name the thing. They do not sell it.
+- Do not use slogans, "not X, but Y" contrasts for effect, or lists padded to three items.
+- Leave rules text, official names, and legal conditions as they are.
+
 ## Safety and legal framing
 
 - No threats, insults, or accusation language.
