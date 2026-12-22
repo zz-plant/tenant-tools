@@ -18,6 +18,12 @@ export default defineConfig({
   session: false,
   // No page uses astro:assets, so no image service runs (and no sharp warning at build time).
   adapter: cloudflare({ imageService: "passthrough" }),
+  vite: {
+    define: {
+      // The daily upkeep run compares this with GitHub's main branch (src/lib/upkeep/mainBranch.ts).
+      "import.meta.env.RELEASE_COMMIT": JSON.stringify(process.env.WORKERS_CI_COMMIT_SHA ?? ""),
+    },
+  },
   integrations: [
     react(),
     // Pages that send "noindex" (steward and key-gated pages) stay out of the sitemap.

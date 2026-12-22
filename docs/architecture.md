@@ -81,6 +81,7 @@ KV (`SUBMISSIONS_KV`):
 | `evidence:{id}:{evidenceId}` | Evidence metadata: random object key, type, size, date. |
 | `revt:{id}:{eventId}` | One dated fact on a record (type, date, optional short number). List metadata holds the fact. |
 | `canvass:{buildingHash}:{canvassId}` | One canvass: date, households reached, count per issue. No free text. |
+| `ops:upkeep` | The daily upkeep run's memory: public page addresses, public page text, and findings not emailed yet. No resident data. |
 | `config:building-keys` | Steward-issued building keys, stored as SHA-256 hashes only. |
 | `report:*`, `audit:*`, `rate:*` | Report log, audit events, and rate limits (all with TTL). |
 
@@ -88,6 +89,10 @@ KV (`SUBMISSIONS_KV`):
 All stored records are read through `parseSubmissionRecord` in `src/lib/submissions.ts`.
 
 R2 (`EVIDENCE_BUCKET`): `ev/{uuid}` holds stripped image bytes. The bucket is never public.
+
+### Daily upkeep
+
+`src/worker.ts` is the Worker's entry: the Astro site plus a `scheduled` handler. A cron trigger in `wrangler.jsonc` runs it once a day. It visits a few help links and rule pages, compares the live commit with GitHub's `main`, saves `ops:upkeep`, and emails the maintainer if something new needs a look (README, "Upkeep email").
 
 ### Dashboard listing
 

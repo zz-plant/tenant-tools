@@ -58,5 +58,6 @@ export const chicago = {
   },
   rights: {
     summaryEsUrl: "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_ES-US.pdf",
+    officialHosts: ["chicago.gov", "amlegal.com", "ilga.gov", "cookcountysheriffil.gov", "usgovcloudapi.net"],
   },
 } satisfies CityPack;
