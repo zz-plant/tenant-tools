@@ -131,7 +131,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (response.status >= 500) {
       logFailure(response.status);
     }
-    return withSecurityHeaders(response);
+    // Which release answered. The release check waits for it (scripts/release.ts).
+    const release = workerEnv.CF_VERSION_METADATA?.id;
+    return withSecurityHeaders(response, release ? { "X-Release": release } : {});
   } catch (error) {
     logFailure(500, error);
     throw error;

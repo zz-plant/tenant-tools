@@ -175,6 +175,7 @@ Catalogs in `src/data/i18n/catalog.<lang>.json` store each string with `status` 
 
 `wrangler.jsonc` is the source of truth. The tests check it (`tests/cloudflare-setup.test.ts`).
 
+- **Release check.** The deploy command is `bun run release` (`scripts/release.ts`): deploy, open the main pages, and put the last version back if one broke. Every response has an `X-Release` header with the version id.
 - **Dashboard variables are kept.** `keep_vars` is on, so a deploy does not delete variables set in the Cloudflare dashboard, such as `BUILDING_KEYS_JSON`.
 - **One address.** `workers_dev` and `preview_urls` are off. The Worker is served only at the custom domain.
 - **Rate limits.** Write routes declare a limit per minute. `requestGuard` uses the Rate Limiting binding `RATE_LIMIT_<limit>_PER_MINUTE` for that limit, keyed by route, IP, and session. Counts stay at each Cloudflare location and use no KV writes. A limit with no binding (the 10-minute evidence upload limit, and tests) uses the KV counter in `src/lib/rateLimit.ts`. If the binding fails, the request is allowed. If the KV counter cannot be saved (KV allows one write per second to a key), the request gets a 429 with `Retry-After: 1`, so a burst cannot skip the limit.

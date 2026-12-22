@@ -24,6 +24,10 @@
       "custom_domain": true
     }
   ],
+  // The id of the running version, sent as the X-Release header (see scripts/release.ts).
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA"
+  },
   // Serve the site only at the custom domain above. No *.workers.dev address and no public
   // preview addresses for old versions. Without a custom domain, set "workers_dev" to true.
   "workers_dev": false,
