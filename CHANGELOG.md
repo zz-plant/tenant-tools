@@ -16,6 +16,9 @@
 - Record page, "Add a dated fact": "Asked management again, not fixed yet" is a one-tap choice. Use it when you asked again by portal, text, phone, or in person. "How you asked" is optional.
 - Meeting report: a "Times asked" column in "Open problems, longest first", and a count of all asks about open problems.
 
+- After each release, the main pages are opened once. If one is broken, the last version goes back up. Saved records and photos are not touched.
+- Once a week, the site checks that its help links and the City's rule pages still open, and whether a rule page changed. Only the maintainer gets an email. The check never edits a rule.
+
 ### Changed
 
 - Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.
