@@ -42,22 +42,22 @@ export const exportAudienceOptions: Array<{ id: ExportAudience; label: string; d
   {
     id: "inspector",
     label: "Inspector",
-    description: "Includes timeline and factual details.",
+    description: "It has the dates, the details, how many residents report it, and any 311 ticket.",
   },
   {
     id: "legal",
     label: "Legal aid",
-    description: "Includes stage history and report counts.",
+    description: "It has the dates, the details, how many residents report it, and any 311 ticket.",
   },
   {
     id: "management",
     label: "Management",
-    description: "Excludes evidence details for safer sharing.",
+    description: "It has the dates and the details. It leaves out evidence, report counts, and 311 tickets.",
   },
   {
     id: "personal",
     label: "Personal records",
-    description: "Includes full timeline for your records.",
+    description: "It has the same facts, for your own records.",
   },
 ];
 
@@ -83,26 +83,24 @@ export const stageOptions: Array<{ id: Stage; label: string; description: string
   {
     id: "A",
     label: `A. ${stages.A}`,
-    description: "Example: first message about a new issue.",
+    description: "Your first message about this problem.",
   },
   {
     id: "B",
     label: `B. ${stages.B}`,
-    description: "Example: no repair yet after first message.",
+    description: "You wrote once, and the problem is not fixed.",
   },
   {
     id: "C",
     label: `C. ${stages.C}`,
-    description: "Example: final calm reminder after follow-up.",
+    description: "You sent a follow-up, and the problem is still not fixed.",
   },
 ];
 
 export const evidenceSafetyChecklist = [
   "Evidence stays private.",
-  "Do not upload faces.",
-  "Do not upload names, mail labels, or unit numbers.",
-  "Do not upload leases or ID documents.",
-  "If a photo is blurry or dark, retake it before upload.",
+  "Do not upload photos that show faces, names, mail labels, unit numbers, leases, or ID documents.",
+  "If a photo is blurry or dark, take it again before you upload it.",
   "Remove location data if you can.",
 ];
 

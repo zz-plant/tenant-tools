@@ -191,7 +191,7 @@ const NoticeBuilder = ({
       missing.push("Choose a building");
     }
     if (!formState.issue) {
-      missing.push("Choose an issue");
+      missing.push("Choose a problem");
     }
     return missing;
   }, [formState.building, formState.issue]);
@@ -213,7 +213,7 @@ const NoticeBuilder = ({
   );
   const canShowAfterBasics = isStep1Complete;
   const isNoticeReady = missingBasics.length === 0;
-  const noticeReadinessTitle = isNoticeReady ? "Notice ready" : "Finish the basics";
+  const noticeReadinessTitle = isNoticeReady ? "Notice ready" : "Choose a building and a problem";
   const copyDisabledReason = !isNoticeReady
     ? `Copy unlocks after: ${missingBasics.join(" and ")}.`
     : "";
@@ -245,7 +245,7 @@ const NoticeBuilder = ({
     formState.building && formState.issue && hasSaveAccess && (!recordContext || recordFactType)
   );
   const saveDisabledMessage = !formState.building || !formState.issue
-    ? "Choose a building and issue to enable saving."
+    ? "To save, choose a building and a problem first."
     : !hasSaveAccess
       ? "Add the building key to save."
       : "";
@@ -537,13 +537,13 @@ const NoticeBuilder = ({
   const handleLedgerSave = async () => {
     if (!formState.building || !formState.issue) {
       setSaveStatus("error");
-      setSaveError("Select a building and issue before saving this record.");
+      setSaveError("Choose a building and a problem before you save.");
       return;
     }
     if (!hasSaveAccess) {
       setSaveStatus("error");
       setSaveLabel("Save record");
-      setSaveError("Add your building key before saving this record.");
+      setSaveError("Add your building key before you save.");
       return;
     }
 
@@ -626,7 +626,7 @@ const NoticeBuilder = ({
           ? payload.details.filter((item: unknown): item is string => typeof item === "string")
           : [];
         const detailText = details.length > 0 ? ` ${details.join(" ")}` : "";
-        throw new Error(`${payload?.error || "Unable to save this record right now."}${detailText}`);
+        throw new Error(`${payload?.error || "We could not save this record."}${detailText}`);
       }
 
       setSubmissionUrl(payload.url || "");
@@ -666,7 +666,7 @@ const NoticeBuilder = ({
     }
     await navigator.clipboard.writeText(`${window.location.origin}${submissionUrl}`);
     setLinkCopyLabel("Copied resident link");
-    setLinkStatusMessage("Permalink copied.");
+    setLinkStatusMessage("Record link copied.");
     scheduleTimeout("link-copy-label", () => setLinkCopyLabel("Copy resident link"), 1500);
     scheduleTimeout("link-status", () => setLinkStatusMessage(""), 2000);
   };
@@ -880,8 +880,7 @@ const NoticeBuilder = ({
                 <Tabs.Panel value="1">
                   <div className="form-section">
                     <div className="form-section-header">
-                      <h3>Building basics</h3>
-                      {!basicsFolded && <p className="helper">Fill in this section first.</p>}
+                      <h3>Building and problem</h3>
                     </div>
                     {basicsFolded ? (
                       <div className="basics-summary" data-issue={formState.issue}>
@@ -930,7 +929,7 @@ const NoticeBuilder = ({
 
                     <div className="issue-gallery">
                       <div>
-                        <h3 id="issue-gallery-title">Choose the issue type</h3>
+                        <h3 id="issue-gallery-title">What is the problem?</h3>
                       </div>
                       <RadioGroup.Root
                         className="issue-grid"
@@ -1108,17 +1107,17 @@ const NoticeBuilder = ({
                               className="button button-secondary button-compact"
                               href={noticeEmailHref}
                               onClick={handleSendLink}
-                              title="Open in your email app with notice pre-filled"
+                              title="Open your email app with the notice filled in"
                             >
-                              ✉️ Email
+                              Email
                             </a>
                             <a
                               className="button button-secondary button-compact"
                               href={noticeSmsHref}
                               onClick={handleSendLink}
-                              title="Open in your text messaging app with notice pre-filled"
+                              title="Open your text message app with the notice filled in"
                             >
-                              💬 Text
+                              Text
                             </a>
                             <Button
                               className="button button-secondary button-compact"
@@ -1156,7 +1155,7 @@ const NoticeBuilder = ({
                               checked={addToLedger}
                               onChange={(event) => setAddToLedger(event.currentTarget.checked)}
                             />
-                            When you send, also save it to your building's record. Neighbors with the building key can see the problem and the dates, never your name.
+                            When you send, also save it to your building's record. Neighbors with the building key can see the problem and the dates. They cannot see your name.
                           </label>
                         )}
                         {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
@@ -1189,8 +1188,8 @@ const NoticeBuilder = ({
                         )}
 
                         <p className="helper">
-                          Tenant Tools does not send anything. Email and Text open your own app with the notice filled
-                          in. Nothing goes out until you press send there.
+                          Email and Text open your own app with the notice filled in. The notice is not sent until you
+                          press send there.
                         </p>
                         {recordNote && <p className="helper" role="status">{recordNote}</p>}
                         {recordContext && (
@@ -1216,18 +1215,18 @@ const NoticeBuilder = ({
                           </button>
                           {showOptionalSetup && (
                             <>
-                              <p className="helper">You can skip this now.</p>
+                              <p className="helper">You can skip these.</p>
                               <div className="optional-setup-body">
                         <label>
-                          Location zone (optional)
+                          Where in the building (optional)
                           <SelectField
                             value={formState.zone || null}
                             onValueChange={updateSelect("zone")}
                             options={zoneOptions}
-                            ariaLabel="Issue location zone"
-                            placeholder="Select zone"
+                            ariaLabel="Where in the building"
+                            placeholder="Choose an area"
                           />
-                          <p className="helper">Zones name a general area, never a unit number.</p>
+                          <p className="helper">This is a general area. It does not include your unit number.</p>
                         </label>
 
                         <fieldset className="stage-selector">
@@ -1277,14 +1276,13 @@ const NoticeBuilder = ({
                   {showLockedStepPlaceholder ? (
                     <section className="locked-panel" aria-label="Step 2 locked">
                       <h3>Step 2 is locked</h3>
-                      <p className="helper">Complete step 1 first.</p>
+                      <p className="helper">Choose a building and a problem in step 1 first.</p>
                     </section>
                   ) : (
                     <>
                   <div className="form-section">
                     <div className="form-section-header">
-                      <h3>Language and style</h3>
-                      <p className="helper">Choose the notice language and reading level.</p>
+                      <h3>Language and reading level</h3>
                     </div>
                     <label>
                       Language
@@ -1326,7 +1324,7 @@ const NoticeBuilder = ({
 
                   <div className="form-section">
                     <div className="form-section-header">
-                      <h3>Key dates</h3>
+                      <h3>Dates</h3>
                       <p className="helper">Check that these dates are correct.</p>
                     </div>
                     <label>
@@ -1338,7 +1336,7 @@ const NoticeBuilder = ({
                         onChange={updateField("startDate")}
                       />
                       <div className="fact-tags" aria-label="Quick start date choices">
-                        <p className="helper">Quick set:</p>
+                        <p className="helper">Or choose:</p>
                         <div className="fact-tag-row">
                           <button
                             type="button"
@@ -1411,7 +1409,7 @@ const NoticeBuilder = ({
                   {showLockedStepPlaceholder ? (
                     <section className="locked-panel" aria-label="Step 3 locked">
                       <h3>Step 3 is locked</h3>
-                      <p className="helper">Complete step 1 first.</p>
+                      <p className="helper">Choose a building and a problem in step 1 first.</p>
                     </section>
                   ) : (
                     <>
@@ -1424,7 +1422,7 @@ const NoticeBuilder = ({
                           <div className="form-section">
                             <div className="form-section-header">
                               <h3>Issue facts</h3>
-                              <p className="helper">Issue facts are optional and should be short.</p>
+                              <p className="helper">Keep each one short.</p>
                             </div>
                             {issueFields.filter((fieldKey) => fieldKey !== "attachment").length > 0 ? (
                               issueFields.filter((fieldKey) => fieldKey !== "attachment").map((fieldKey) =>
@@ -1438,7 +1436,7 @@ const NoticeBuilder = ({
                             <div className="form-section-header">
                               <h3>Your lease</h3>
                               <p className="helper">
-                                Quoting your lease is optional. To quote it, copy the section number and its exact words. Check that both come from the same part of the lease.
+                                If your lease covers this problem, you can quote it. Copy the section number and the exact words, and check that both come from the same part of the lease.
                               </p>
                             </div>
                             <label>
@@ -1501,13 +1499,13 @@ const NoticeBuilder = ({
                   {showLockedStepPlaceholder ? (
                     <section className="locked-panel" aria-label="Step 4 locked">
                       <h3>Step 4 is locked</h3>
-                      <p className="helper">Complete step 1 first.</p>
+                      <p className="helper">Choose a building and a problem in step 1 first.</p>
                     </section>
                   ) : (
                     <div className="form-section">
                       <div className="form-section-header">
                         <h3>Review and send notice</h3>
-                        <p className="helper">Your notice is ready. Read it once, then send it to your landlord or property management.</p>
+                        <p className="helper">Read the notice, then send it to your landlord or property manager.</p>
                       </div>
 
                       <div className="summary-grid">
@@ -1544,7 +1542,7 @@ const NoticeBuilder = ({
                           aria-disabled={!isNoticeReady}
                           onClick={handleSendLink}
                         >
-                          ✉️ Email notice
+                          Email notice
                         </a>
                         <a
                           className="button button-secondary"
@@ -1552,7 +1550,7 @@ const NoticeBuilder = ({
                           aria-disabled={!isNoticeReady}
                           onClick={handleSendLink}
                         >
-                          💬 Text notice
+                          Text notice
                         </a>
                         <Button
                           className="button button-secondary"
@@ -1578,7 +1576,7 @@ const NoticeBuilder = ({
 
                       <div className="helper-card">
                         <p className="helper">
-                          <strong>Next step:</strong> Send this notice yourself, by email, text message, or the resident portal. Tenant Tools does not send it. Keep a screenshot of your message and the date you sent it.
+                          Send this notice yourself by email, text message, or the resident portal. Tenant Tools does not send it for you. Keep a screenshot of your message and write down the date you sent it.
                         </p>
                       </div>
                     </div>
@@ -1605,9 +1603,9 @@ const NoticeBuilder = ({
               >
                 {currentStep === 1
                   ? !formState.building
-                    ? "Choose building to continue"
+                    ? "Choose a building to continue"
                     : !formState.issue
-                      ? "Choose issue type to continue"
+                      ? "Choose a problem to continue"
                       : "Continue to details (Step 2) →"
                   : currentStep === 2
                     ? "Continue to facts (Step 3) →"
@@ -1649,18 +1647,18 @@ const NoticeBuilder = ({
                     href={noticeEmailHref}
                     aria-disabled={!isNoticeReady}
                     onClick={handleSendLink}
-                    title="Open in your email app with notice pre-filled"
+                    title="Open your email app with the notice filled in"
                   >
-                    ✉️ Email
+                    Email
                   </a>
                   <a
                     className="button button-secondary"
                     href={noticeSmsHref}
                     aria-disabled={!isNoticeReady}
                     onClick={handleSendLink}
-                    title="Open in your text messaging app with notice pre-filled"
+                    title="Open your text message app with the notice filled in"
                   >
-                    💬 Text
+                    Text
                   </a>
                   <Button className="button button-secondary" type="button" onClick={handleRepeatNotice} disabled={!isNoticeReady}>
                     {repeatLabel}
@@ -1671,8 +1669,8 @@ const NoticeBuilder = ({
             {!canShowAfterBasics ? (
               <section className="preview-section">
                 <div className="notice-status needs">
-                  <p className="notice-status-title">Finish the basics</p>
-                  <p className="helper">Choose a building and issue in step 1. Then preview and save options appear.</p>
+                  <p className="notice-status-title">No notice yet</p>
+                  <p className="helper">Choose a building and a problem in step 1 to see your notice here.</p>
                 </div>
               </section>
             ) : (
@@ -1704,7 +1702,6 @@ const NoticeBuilder = ({
               <div className="notice-preview-header">
                 <div>
                   <p className="notice-preview-title">Send to management</p>
-                  <p className="helper">Use this text for your notice.</p>
                 </div>
                 <div className="notice-preview-tags">
                   <span className="notice-tag">{selectedIssue?.label || "Issue"}</span>
@@ -1795,8 +1792,8 @@ const NoticeBuilder = ({
                       ) : (
                         <>
                           <p className="helper">
-                            Paste the building key from a neighbor or steward. No key? You can still send the notice. Keep
-                            the key private.
+                            Paste the building key you got from a neighbor or steward, and keep it private. You can send the
+                            notice without a key.
                           </p>
                           <label>
                             Building key
@@ -1880,7 +1877,7 @@ const NoticeBuilder = ({
                     )}
                     {saveStatus === "saved" && submissionUrl && (
                       <p className="submission-note" role="status" aria-live="polite">
-                        Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The link does not include the building key, so it is safe to keep. Whoever opens it needs the key to see the record.
+                        Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The link does not include the building key. Anyone who opens it needs the key to see the record.
                       </p>
                     )}
                     {saveStatus === "error" && (
@@ -1900,10 +1897,10 @@ const NoticeBuilder = ({
                     )}
                     <div className="privacy-strip" aria-live="polite">
                       <p className={`privacy-chip ${privacyStatus.hasContactHint ? "risk" : "ok"}`}>
-                        {privacyStatus.hasContactHint ? "Contact info found" : "No contact info found"}
+                        {privacyStatus.hasContactHint ? "Email or phone number found" : "No email or phone number found"}
                       </p>
                       <p className={`privacy-chip ${privacyStatus.hasUnitHint ? "risk" : "ok"}`}>
-                        {privacyStatus.hasUnitHint ? "Unit hint found" : "No unit hints found"}
+                        {privacyStatus.hasUnitHint ? "Unit number found" : "No unit number found"}
                       </p>
                       <p className={`privacy-chip ${privacyStatus.hasEvidenceNote ? "ok" : "neutral"}`}>
                         {privacyStatus.hasEvidenceNote ? "Evidence note included" : "No evidence note"}
@@ -1949,7 +1946,7 @@ const NoticeBuilder = ({
                 type="button"
                 onClick={() => setPlainMeaningVisible((prev) => !prev)}
               >
-                {plainMeaningVisible ? "Hide plain meaning" : "Show plain meaning"}
+                {plainMeaningVisible ? "Hide what this notice does" : "What does this notice do?"}
               </Button>
               {plainMeaningVisible && (
                 <ul className="meaning-list">
@@ -1979,8 +1976,8 @@ const NoticeBuilder = ({
 
       <footer className="site-footer">
         <p>
-          Nothing here is public. Saved records are seen only by residents with your building's key. Names, emails, and
-          phone numbers are never saved.
+          Only residents with your building's key can see saved records. Names, emails, and phone numbers are never
+          saved.
         </p>
       </footer>
     </div>

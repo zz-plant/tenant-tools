@@ -38,7 +38,7 @@ const exportAudienceConfigs: Record<
     includeEvidence: false,
     includeTicket: false,
     includeNoticeDates: false,
-    notes: ["Request: Please share a repair plan and timeline."],
+    notes: ["Please send a repair plan with dates."],
   },
   personal: {
     heading: "Personal records summary",

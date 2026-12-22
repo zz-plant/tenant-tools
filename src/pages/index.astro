@@ -40,22 +40,22 @@ const noticeContacts =
   <head>
     <SeoHead
       title="Report building problems together | Tenant Tools"
-      description="Track building repair issues, add me too reports, and create neutral notice drafts with simple forms."
+      description="Write a repair notice to your landlord, keep the dates, and count how many neighbors have the same problem."
       canonicalPath="/"
       imagePath="/og/home.png"
-      imageAlt="Tenant Tools preview card with private issue tracking and notice tools"
+      imageAlt="Tenant Tools: report building problems together"
       structuredData={websiteStructuredData(Astro.site ?? Astro.url.origin)}
     />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <AppHeader subtitle="Notices and records for tenants" siteNav statusBadge={hasResidentKey ? "Device key active" : undefined} />
+    <AppHeader subtitle="Notices and records for tenants" siteNav statusBadge={hasResidentKey ? "Key saved" : undefined} />
     <main class="page" id="main">
       <section class="home-intro-panel" aria-labelledby="home-title">
         <div class="home-intro-copy">
           <h1 id="home-title" class="painted">Report building problems together</h1>
           <p class="home-intro-lead">
-            Write a calm notice to management and save the dates. Neighbors with the same problem tap “Me too”. You do not need legal words.
+            Answer a few questions to get a repair notice you can send to management. Neighbors with the same problem can tap “Me too”.
           </p>
           <div class="hero-actions">
             <a class="button intro-primary-cta" href="#builder">Write a notice</a>
@@ -69,13 +69,12 @@ const noticeContacts =
             ))}
           </div>
           <ul class="home-intro-list">
-            <li><strong>Private</strong> No names, emails, or phone numbers are saved.</li>
-            <li><strong>Facts and dates</strong> Notices say only what happened and when.</li>
-            <li><strong>Me too</strong> Neighbors join a problem without writing.</li>
+            <li>No names, emails, or phone numbers are saved.</li>
+            <li>Only residents with your building's key can see its saved problems.</li>
           </ul>
           <p class="home-links">
-            <a href="/rights">Your rights in Chicago: a short printable guide</a>
-            <a href="/kit">Start a building group: flyer and first-meeting checklist</a>
+            <a href="/rights">Guide to tenant rights in Chicago (printable)</a>
+            <a href="/kit">Flyer and checklist for a first building meeting</a>
           </p>
         </div>
         <BlockSkyline />

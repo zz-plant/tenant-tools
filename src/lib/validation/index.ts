@@ -56,8 +56,8 @@ const softWarningChecks: Record<SoftContentWarningFlag, (value: string) => boole
 };
 
 const softWarningMessages: Record<SoftContentWarningFlag, string> = {
-  name_hint: "Do not include names of individuals.",
-  accusation: "Avoid accusation terms. Write only observable facts.",
+  name_hint: "Do not include people's names.",
+  accusation: "Leave out words like “illegal” or “scam”. Write only what you saw and when.",
 };
 
 export const detectSensitiveContent = (value: string, options: SensitiveContentOptions = {}) => {

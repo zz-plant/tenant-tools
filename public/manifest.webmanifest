@@ -1,7 +1,7 @@
 {
   "name": "Tenant Tools",
   "short_name": "Tenant Tools",
-  "description": "Resident repair issue tracker and neutral notice builder for tenants.",
+  "description": "Write repair notices and keep a record of building problems.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

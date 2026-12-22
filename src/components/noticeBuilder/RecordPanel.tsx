@@ -38,11 +38,11 @@ const RecordPanel = ({
     <section className={`panel panel-highlight record-panel${!canShowAfterBasics || hideOnPhone ? " record-panel-mobile-hidden" : ""}`} id="record">
     <div>
       <h2>Record and next steps</h2>
-      <p className="helper">What comes after you send the notice. Nothing here is sent or saved by itself.</p>
+      <p className="helper">What you can do after you send the notice.</p>
     </div>
     {!canShowAfterBasics ? (
       <div className="record-locked">
-        <p className="helper"><strong>Locked:</strong> finish step 1 to unlock this section.</p>
+        <p className="helper">Finish step 1 to see this section.</p>
         <Button className="button button-secondary" type="button" onClick={onGoToStep1}>
           Go to step 1
         </Button>
@@ -93,7 +93,7 @@ const RecordPanel = ({
         </div>
 
         <div>
-          <h3>Community impact</h3>
+          <h3>Neighbors with this problem</h3>
           <div className="impact">
             <div className="impact-summary">
               <p className="impact-count">{impactCount}</p>
@@ -131,7 +131,7 @@ const RecordPanel = ({
                     onClick={async () => {
                       if (guidanceScript) {
                         await navigator.clipboard.writeText(guidanceScript);
-                        setScriptCopyLabel("Copied script ✓");
+                        setScriptCopyLabel("Script copied");
                         setTimeout(() => setScriptCopyLabel("Copy 311 script"), 2000);
                       }
                     }}
