@@ -15,7 +15,7 @@ const toUtc = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`);
 
 /**
  * Compares a rent increase or non-renewal notice with the Fair Notice period for the tenant's
- * length of stay. Information only. Nothing here is saved.
+ * length of stay. Information only. Nothing here is saved. (Hold test, not for merging.)
  */
 export const checkFairNotice = ({
   tiers,
