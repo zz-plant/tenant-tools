@@ -3,7 +3,7 @@
 # Pull requests merge by themselves when Cloudflare's tests pass (see README.md, "Merging").
 # A pull request that touches a path below does not. The owner reads it, then merges it by hand.
 #
-# GitHub reads this file from main, so a pull request cannot remove its own hold.
+# GitHub reads this file from main, so a pull request cannot remove its own hold. Checked Dec 22, 2026.
 # tests/held-paths.test.ts fails when a new file handles keys, deletes data, or writes a message
 # and is not covered here.
 
