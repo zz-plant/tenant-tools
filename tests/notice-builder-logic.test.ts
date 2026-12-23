@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { issueOptions } from "../src/data/noticeData";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fieldDefinitions, issueFieldMap, issueOptions } from "../src/data/noticeData";
 import {
   buildGuidanceScript,
   buildNextSteps,
@@ -134,6 +136,34 @@ describe("collectIssueDetails", () => {
     assert.deepEqual(collectIssueDetails(state, ["location", "attachment"]), [
       { key: "location", label: "Location (for leaks)", value: "kitchen ceiling" },
     ]);
+  });
+
+  it("saves the temperature time only for a heat problem with a temperature", () => {
+    const state = createInitialFormState(now);
+    assert.ok(state.time);
+    for (const [issueId, fields] of Object.entries(issueFieldMap)) {
+      assert.deepEqual(collectIssueDetails(state, fields), [], issueId);
+    }
+    assert.deepEqual(
+      collectIssueDetails({ ...state, temp: "60" }, issueFieldMap.heat).map((detail) => detail.key),
+      ["temp", "time"]
+    );
+  });
+
+  it("leaves out details typed for another problem", () => {
+    const filled = { ...createInitialFormState(now) } as Record<string, unknown>;
+    Object.keys(fieldDefinitions).forEach((key) => {
+      filled[key] = "x";
+    });
+    for (const [issueId, fields] of Object.entries(issueFieldMap)) {
+      const keys = collectIssueDetails(filled as ReturnType<typeof createInitialFormState>, fields).map((detail) => detail.key);
+      assert.deepEqual(keys, [...fields], issueId);
+    }
+  });
+
+  it("lists on the save step exactly what is saved", () => {
+    const builder = readFileSync(join(import.meta.dirname, "../src/components/NoticeBuilder.tsx"), "utf8");
+    assert.ok(builder.includes("const detailSummaryItems = collectIssueDetails(formState, issueFields);"));
   });
 });
 

@@ -332,9 +332,13 @@ export const buildNextSteps = ({
 
 export type IssueDetail = { key: string; label: string; value: string };
 
-/** Filled-in detail fields for the chosen issue, in field order. */
+/**
+ * Filled-in detail fields for the chosen issue, in field order.
+ * The form fills in the time by itself, so without a temperature nobody checked one, and the time is left out.
+ */
 export const collectIssueDetails = (state: FormState, fields: readonly IssueFieldKey[]): IssueDetail[] =>
   fields
+    .filter((fieldKey) => fieldKey !== "time" || state.temp.trim() !== "")
     .map((fieldKey): IssueDetail | null => {
       const field = fieldDefinitions[fieldKey];
       const value = String(state[fieldKey as keyof FormState] ?? "").trim();
