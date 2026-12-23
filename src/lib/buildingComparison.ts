@@ -132,7 +132,7 @@ export const buildBuildingComparison = (buildings: BuildingRecords[], today: str
     notes: [
       "Resident-reported. Not verified.",
       "\"Me too\" counts under 3 show as <3.",
-      "This page shows counts only. It does not say who owns or manages a building.",
+      "Counts only. Owners and managers aren't listed.",
       "This is for information only and is not legal advice.",
     ],
   };

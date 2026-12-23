@@ -19,8 +19,8 @@ const activeIndex = map.columns.findIndex((column) => column.key === activeStop)
 
 <section class="line-map" id="line-map" aria-labelledby="line-map-title">
   <h3 id="line-map-title">Where each problem is</h3>
-  <p class="helper">Each line is one open problem. Tap a step to list the problems that can take it now.</p>
-  <nav class="line-map-head" aria-label="Show problems that can take one step now">
+  <p class="helper">One line for each open problem. Tap a step to see which problems are ready for it.</p>
+  <nav class="line-map-head" aria-label="Show problems ready for a step">
     {map.columns.map((column) =>
       column.hasOpen ? (
         <a class="line-map-stop" href={stopHref(column.key)} aria-current={column.key === activeStop ? "true" : undefined}>

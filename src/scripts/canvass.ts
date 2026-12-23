@@ -80,13 +80,13 @@ if (root && form) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload?.error || "Could not save the canvass.");
+        throw new Error(payload?.error || "We couldn't save the canvass. Try again.");
       }
       clearDraft();
       setStatus("Saved. Reloading...");
       window.location.reload();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not save the canvass.");
+      setStatus(error instanceof Error ? error.message : "We couldn't save the canvass. Try again.");
     }
   });
 
@@ -104,7 +104,7 @@ if (root && form) {
         window.location.reload();
       } else {
         const payload = await response.json().catch(() => ({}));
-        setStatus(payload?.error || "Could not remove the canvass.");
+        setStatus(payload?.error || "We couldn't remove the canvass. Try again.");
       }
     });
   });

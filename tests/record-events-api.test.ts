@@ -130,10 +130,10 @@ describe("POST /api/submissions/:id/events", () => {
     const { add } = await setup();
     const past = await add({ type: "management_replied", date: "2099-01-01" });
     assert.equal(past.status, 400);
-    assert.equal((await readJson(past)).error, "This date cannot be in the future.");
+    assert.equal((await readJson(past)).error, "The date can't be in the future.");
     const deadline = await add({ type: "reply_due", date: "2099-01-01" });
     assert.equal(deadline.status, 400);
-    assert.equal((await readJson(deadline)).error, "This date is too far in the future.");
+    assert.equal((await readJson(deadline)).error, "The date is too far in the future.");
     assert.equal((await add({ type: "anything", date: today })).status, 400);
     assert.equal((await add({ type: "inspection_done", date: today, ref: "call 773-555-0100" })).status, 400);
   });

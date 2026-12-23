@@ -92,7 +92,7 @@ describe("buildBuildingComparison", () => {
 
   it("says it shows counts only, in plain words", () => {
     const comparison = buildBuildingComparison([building("Building A", [])], today);
-    assert.ok(comparison.notes.some((note) => note.includes("does not say who owns or manages")));
+    assert.ok(comparison.notes.some((note) => note.includes("Owners and managers aren't listed")));
     for (const note of comparison.notes) {
       assert.deepEqual(lintVerySimpleEnglish(note).warnings, [], note);
     }

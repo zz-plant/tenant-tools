@@ -25,7 +25,7 @@ const DetailField = ({ fieldKey, value, onChange, onTagClick }: DetailFieldProps
   const tags = isTextField ? factualTagOptions[fieldKey] : undefined;
   const showLimitWarning = isTextField && trimmedLength >= detailWarningThreshold;
   const limitText = isTextField
-    ? `Limit: ${detailCharacterLimit} characters${trimmedLength > 0 ? ` (${trimmedLength}/${detailCharacterLimit})` : "."}`
+    ? `Up to ${detailCharacterLimit} characters${trimmedLength > 0 ? ` (${trimmedLength}/${detailCharacterLimit})` : "."}`
     : "";
   const helperText = isTextField ? `${limitText} ${freeTextSafetyNote}` : "";
   const helperId = isTextField ? `detail-${fieldKey}-helper` : undefined;
@@ -53,7 +53,7 @@ const DetailField = ({ fieldKey, value, onChange, onTagClick }: DetailFieldProps
       />
       {tags && (
         <div className="fact-tags" aria-label={`${field.label} quick facts`}>
-          <p className="helper">Quick facts (tap to add):</p>
+          <p className="helper">Tap to add:</p>
           <div className="fact-tag-row">
             {tags.map((tag) => {
               const isIncluded = value.toLowerCase().includes(tag.toLowerCase());
@@ -76,7 +76,7 @@ const DetailField = ({ fieldKey, value, onChange, onTagClick }: DetailFieldProps
       {isTextField && (
         <p className={`helper${showLimitWarning ? " helper-warning" : ""}`} id={helperId}>
           {helperText}
-          {trimmedLength > detailCharacterLimit && " Extra text is removed when saving."}
+          {trimmedLength > detailCharacterLimit && " Anything past the limit is cut when you save."}
         </p>
       )}
     </label>
