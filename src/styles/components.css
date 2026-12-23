@@ -398,6 +398,16 @@
   gap: 10px;
 }
 
+.notice-questions {
+  display: grid;
+  gap: 16px;
+}
+
+.notice-question {
+  display: grid;
+  gap: 6px;
+}
+
 .quick-notice-top-row {
   display: flex;
   align-items: center;

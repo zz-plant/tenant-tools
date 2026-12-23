@@ -2,7 +2,7 @@ import { fieldDefinitions, issue311Guidance } from "../../data/noticeData";
 import type { IssueOption } from "../../data/notice/types";
 import { getRuleCardsForIssue } from "../../data/rules";
 import { addDays, formatCalendarDate, formatDate, formatTimelineDate, getCurrentTime } from "../../lib/dateUtils";
-import { fillTemplate, noticeUnlockDays } from "../../lib/noticeUtils";
+import { fill311Script, fillTemplate, noticeUnlockDays } from "../../lib/noticeUtils";
 import { noticeBuilderStrings } from "../../data/i18n/strings";
 import { createTranslator, resolveNoticeTemplate } from "../../lib/i18n/translate";
 
@@ -22,6 +22,9 @@ export const initialFormState = {
   autoDates: true,
   startDate: "",
   firstMessageDate: "",
+  /** "I don't know the exact date". The notice then leaves the date out. */
+  firstMessageDateUnknown: false,
+  eventDateUnknown: false,
   today: "",
   time: "",
   temp: "",
@@ -97,47 +100,128 @@ export const getWithheldNoticeNote = (language: string) => {
   return { text, lang: translator.stats().shown > 0 ? language : "en" };
 };
 
+type NoticeFact = {
+  field: Exclude<keyof FormState, `${string}Unknown`>;
+  question: string;
+  unknownField?: "eventDateUnknown" | "firstMessageDateUnknown";
+};
+
+/** Asked before a notice can be sent, by the placeholder the answer goes into. */
+const noticeFacts: Record<string, NoticeFact> = {
+  "START DATE": { field: "startDate", question: "When did this problem start?" },
+  DATE: { field: "eventDate", question: "What day did this happen?", unknownField: "eventDateUnknown" },
+  DATES: { field: "eventDates", question: "What days did this happen?", unknownField: "eventDateUnknown" },
+  "DATE/TIME": { field: "eventDateTime", question: "When did this happen?" },
+  "DATE OF FIRST MESSAGE": {
+    field: "firstMessageDate",
+    question: "When did you first message management about this?",
+    unknownField: "firstMessageDateUnknown",
+  },
+  "MOVE-OUT DATE": { field: "moveOutDate", question: "What day did you move out?" },
+  LOCATION: { field: "location", question: "Where is the leak?" },
+  ISSUE: { field: "issueDescription", question: "What is the problem?" },
+  "ROACHES/RATS/BEDBUGS": { field: "pestType", question: "What pests did you see?" },
+  "ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM": { field: "commonArea", question: "What isn't working?" },
+  "LOCK ME OUT / SHUT OFF UTILITIES": { field: "lockoutAction", question: "What did management say or do?" },
+  "WHAT I CANNOT USE": { field: "cannotUse", question: "What can't you use?" },
+  REASON: { field: "reason", question: "Why can't you use your parking space?" },
+  "TRASH CHANGE": { field: "trashChange", question: "What changed with the trash?" },
+  "DOOR / FOB / LOCK": { field: "accessItem", question: "Which door, fob, or lock isn't working?" },
+  "WHAT WAS DAMAGED": { field: "damagedItem", question: "What was damaged?" },
+};
+
+const placeholderPattern = /\[([A-Z][A-Z /-]*)\]/g;
+
+const findPlaceholders = (text: string) => [...new Set([...text.matchAll(placeholderPattern)].map((match) => match[1]))];
+
+const textOf = (value: unknown) => String(value ?? "").trim();
+
+/** Takes out an optional line, such as "Photos: [PHOTO/VIDEO].", when there is nothing to put in it. */
+const dropLine = (template: string, placeholder: string) =>
+  template
+    .split("\n")
+    .filter((line) => !line.includes(`[${placeholder}]`))
+    .join("\n");
+
+/** The template and its answers. A placeholder with no answer yet has an empty value. */
+const prepareNotice = (state: FormState, issue: IssueOption, now: Date) => {
+  const choice = chooseNoticeTemplate(state, issue);
+  const { language } = choice;
+  let { template } = choice;
+  // English notices say "Dec 23, 2026". Other languages keep "2026-12-23", which has no English month name.
+  const showDate = (value: string) => (language === "en" ? formatTimelineDate(value) : value);
+  const today = state.today || formatDate(now);
+
+  const values: Record<string, string> = {
+    ADDRESS: textOf(state.building),
+    TODAY: showDate(today),
+    TIME: state.time,
+    TEMP: textOf(state.temp),
+    "PHOTO/VIDEO": textOf(state.attachment),
+  };
+  Object.entries(noticeFacts).forEach(([placeholder, { field }]) => {
+    values[placeholder] = textOf(state[field]);
+  });
+  values["START DATE"] = showDate(state.startDate || (state.autoDates ? today : ""));
+  values.DATE = showDate(state.eventDate);
+  values.DATES = textOf(state.eventDates) || showDate(state.eventDate);
+  values["DATE OF FIRST MESSAGE"] = showDate(state.firstMessageDate);
+  values["MOVE-OUT DATE"] = showDate(state.moveOutDate);
+
+  if (!values["PHOTO/VIDEO"]) {
+    template = dropLine(template, "PHOTO/VIDEO");
+  }
+  if (!values.TEMP || !values.TIME) {
+    template = dropLine(template, "TEMP");
+  }
+  // Only English has wording for a date the resident does not know. Other languages keep asking for it.
+  const questions = findPlaceholders(template).flatMap((placeholder): NoticeQuestion[] => {
+    const fact = noticeFacts[placeholder];
+    if (!fact || (placeholder === "START DATE" && state.autoDates)) {
+      return [];
+    }
+    return [language === "en" ? fact : { field: fact.field, question: fact.question }];
+  });
+  if (language === "en") {
+    if (state.eventDateUnknown && !values.DATE) {
+      template = template.replaceAll(" on [DATE]", "");
+    }
+    if (state.eventDateUnknown && !values.DATES) {
+      template = template.replaceAll(" on [DATES]", "");
+    }
+    if (state.firstMessageDateUnknown && !values["DATE OF FIRST MESSAGE"]) {
+      template = template
+        .replace(/ first messaged you about (this problem|this) on \[DATE OF FIRST MESSAGE\]/g, " already messaged you about $1")
+        .replace(/First message(?: date)?: \[DATE OF FIRST MESSAGE\]/g, "I already messaged you about this")
+        .replaceAll(" on [DATE OF FIRST MESSAGE]", "");
+    }
+  }
+  return { template, values, questions };
+};
+
+export type NoticeQuestion = NoticeFact;
+
+/** The questions this notice needs answers to. Answered ones stay in the list. */
+export const getNoticeQuestions = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()): NoticeQuestion[] =>
+  issue ? prepareNotice(state, issue, now).questions : [];
+
+/** Placeholders with no answer yet. A notice can be copied or sent only when this is empty. */
+export const getNoticeBlanks = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()): string[] => {
+  if (!issue) {
+    return [];
+  }
+  const { template, values } = prepareNotice(state, issue, now);
+  return findPlaceholders(template).filter((placeholder) => !values[placeholder]);
+};
+
+/** Notice text. A placeholder with no answer yet stays in [BRACKETS], and getNoticeBlanks lists it. */
 export const buildNoticeText = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()) => {
   if (!issue) {
     return "";
   }
-
-  const { template, language } = chooseNoticeTemplate(state, issue);
-  // English notices say "Dec 23, 2026". Other languages keep "2026-12-23", which has no English month name.
-  const showDate = (value: string) => (language === "en" ? formatTimelineDate(value) : value);
-
-  const values: Record<string, string> = {
-    ADDRESS: state.building || "[ADDRESS]",
-    ISSUE: state.issueDescription || "[ISSUE]",
-    LOCATION: state.location || "[LOCATION]",
-    "START DATE": showDate(state.startDate) || "[START DATE]",
-    TODAY: showDate(state.today) || "[TODAY]",
-    TIME: state.time || "[TIME]",
-    TEMP: state.temp || "[TEMP]",
-    "DATE OF FIRST MESSAGE": showDate(state.firstMessageDate) || "[DATE OF FIRST MESSAGE]",
-    "MOVE-OUT DATE": showDate(state.moveOutDate) || "[MOVE-OUT DATE]",
-    DATE: showDate(state.eventDate) || "[DATE]",
-    DATES: state.eventDates || "[DATES]",
-    "DATE/TIME": state.eventDateTime || "[DATE/TIME]",
-    "PHOTO/VIDEO": state.attachment || "[PHOTO/VIDEO]",
-    "ROACHES/RATS/BEDBUGS": state.pestType || "[ROACHES/RATS/BEDBUGS]",
-    "ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM":
-      state.commonArea || "[ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM]",
-    "LOCK ME OUT / SHUT OFF UTILITIES": state.lockoutAction || "[LOCK ME OUT / SHUT OFF UTILITIES]",
-    "WHAT I CANNOT USE": state.cannotUse || "[WHAT I CANNOT USE]",
-    REASON: state.reason || "[REASON]",
-    "TRASH CHANGE": state.trashChange || "[TRASH CHANGE]",
-    "DOOR / FOB / LOCK": state.accessItem || "[DOOR / FOB / LOCK]",
-    "WHAT WAS DAMAGED": state.damagedItem || "[WHAT WAS DAMAGED]",
-  };
-
-  if (state.autoDates) {
-    const today = state.today || formatDate(now);
-    values["START DATE"] = showDate(state.startDate || today);
-    values.TODAY = showDate(today);
-  }
-
-  return withLeaseQuote(fillTemplate(template, values), state);
+  const { template, values } = prepareNotice(state, issue, now);
+  const filled = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
+  return withLeaseQuote(fillTemplate(template, filled), state);
 };
 
 /** Longest lease quote a notice carries. A clause, not a page. */
@@ -262,10 +346,11 @@ export const getIssueGuidance = (issueId: string) =>
   issueId in issue311Guidance ? issue311Guidance[issueId as keyof typeof issue311Guidance] : null;
 
 export const buildGuidanceScript = (script: string, state: FormState) =>
-  script
-    .replace("[START DATE]", formatTimelineDate(state.startDate) || "[START DATE]")
-    .replace("[LOCATION]", state.location || "[LOCATION]")
-    .replace("[DATE]", formatTimelineDate(state.eventDate) || "[DATE]");
+  fill311Script(script, {
+    startDate: formatTimelineDate(state.startDate),
+    location: state.location,
+    eventDate: formatTimelineDate(state.eventDate),
+  });
 
 /** Rule cards for "Help and sources", using the rules in effect on `onDate` (`YYYY-MM-DD`). */
 export const collectRuleCards = (issueId: string, onDate?: string) =>

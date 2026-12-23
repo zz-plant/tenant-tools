@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildGroup311Items, buildGroup311Message, fill311Script } from "../src/lib/group311";
+import { issue311Guidance } from "../src/cities";
+import { buildGroup311Items, buildGroup311Message } from "../src/lib/group311";
 import type { SubmissionRecord } from "../src/lib/submissions";
 
 const record = (overrides: Partial<SubmissionRecord>): SubmissionRecord => ({
@@ -23,12 +24,15 @@ const record = (overrides: Partial<SubmissionRecord>): SubmissionRecord => ({
 });
 
 describe("group 311 day", () => {
-  it("fills scripts with the record's facts and keeps missing ones visible", () => {
-    assert.equal(
-      fill311Script("There is ongoing water leaking at [LOCATION] since [START DATE].", record({ issueDetails: { location: "kitchen ceiling" } })),
-      "There is ongoing water leaking at kitchen ceiling since Oct 1, 2026."
-    );
-    assert.equal(fill311Script("At [LOCATION].", record({})), "At [LOCATION].");
+  it("fills scripts with the record's facts and leaves out missing ones", () => {
+    const script = "Water has been leaking at [LOCATION] since [START DATE].";
+    const fill = (overrides: Partial<SubmissionRecord>) =>
+      buildGroup311Items([record({ issue: "leak", ...overrides })], new Map())[0].script;
+    assert.equal(issue311Guidance.leak.script, script);
+    assert.equal(fill({ issueDetails: { location: "kitchen ceiling" } }), "Water has been leaking at kitchen ceiling since Oct 1, 2026.");
+    assert.equal(fill({ issueDetails: {} }), "Water has been leaking since Oct 1, 2026.");
+    assert.equal(fill({ issue: "entry", issueDetails: { eventDate: "2026-10-03" } }), "Someone entered without notice on Oct 3, 2026.");
+    assert.equal(fill({ issue: "entry", issueDetails: {} }), "Someone entered without notice.");
   });
 
   it("lists open problems with a 311 request type and counts logged requests", () => {
