@@ -55,7 +55,7 @@ describe("group 311 day", () => {
   it("makes a group chat message with no address or key", () => {
     const items = buildGroup311Items([record({ id: "a" })], new Map());
     const message = buildGroup311Message(items, "2026-10-07");
-    assert.ok(message.startsWith("Group 311 day: Oct 7, 2026."));
+    assert.ok(message.startsWith("Oct 7, 2026 is our group 311 day."));
     assert.ok(message.includes("- Water leak / ceiling leak / water damage (311 request: Building Violation)"));
     assert.ok(!message.includes("Wabansia"));
     assert.ok(!/key=/.test(message));

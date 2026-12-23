@@ -80,7 +80,7 @@ export const buildBuildingReport = (
       "Resident-reported. Not verified.",
       "Report counts under 3 are shown as <3 to protect residents.",
       "Evidence files are stored privately. Only the number of files is shown.",
-      "Follow-up facts are dated entries residents added to each record.",
+      "Updates are dated entries from residents.",
     ],
   };
 };

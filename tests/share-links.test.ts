@@ -73,7 +73,7 @@ describe("buildRecordShareText", () => {
 describe("buildBuildingShareText", () => {
   it("gives the number of open problems", () => {
     assert.match(buildBuildingShareText({ openCount: 5 }), /5 open problems/);
-    assert.match(buildBuildingShareText({ openCount: 1 }), /1 open problem on/);
+    assert.match(buildBuildingShareText({ openCount: 1 }), /1 open problem in our building/);
   });
 
   it("has a plain line when nothing is open", () => {

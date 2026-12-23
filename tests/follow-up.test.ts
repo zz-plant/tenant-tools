@@ -48,7 +48,7 @@ describe("buildFollowUpItems", () => {
     const due = new Map([["a", [event("1", "reply_due", "2026-10-19")]]]);
     const items = buildFollowUpItems(records, due, today);
     assert.deepEqual(items.map((item) => item.kind), ["reply_overdue"]);
-    assert.equal(items[0].message, "Reply was due Oct 19, 2026. No reply is logged.");
+    assert.equal(items[0].message, "A reply was due Oct 19, 2026, and none is logged yet.");
 
     const replied = new Map([["a", [event("1", "reply_due", "2026-10-19"), event("2", "management_replied", "2026-10-19")]]]);
     assert.deepEqual(buildFollowUpItems(records, replied, today), []);
@@ -270,7 +270,7 @@ describe("nextStepForRecord", () => {
     const step = nextStepForRecord(records[0], events.get("r1") ?? [], today, items);
     assert.equal(step.label, "Log a reply");
     assert.equal(step.state, "ready");
-    assert.equal(step.note, "Reply was due Oct 19, 2026. No reply is logged.");
+    assert.equal(step.note, "A reply was due Oct 19, 2026, and none is logged yet.");
   });
 
   it("is not ready after the final reminder was sent", () => {
@@ -321,7 +321,7 @@ describe("ward office step", () => {
   it("suggests the ward office two weeks after 311, once the final reminder went out", () => {
     const [item] = wardItems([...sent, asked]);
     assert.ok(item);
-    assert.equal(item.message, "311 was asked on Oct 1, 2026. No repair is logged. You can ask the ward office for a meeting.");
+    assert.equal(item.message, "A 311 request was made on Oct 1, 2026, and no repair is logged yet. You can ask the ward office for a meeting.");
     assert.equal(followUpActionHref(item), "/buildings/2400%20W%20Wabansia/letter?kind=alderperson");
     assert.deepEqual(lintVerySimpleEnglish(item.message).warnings, []);
   });

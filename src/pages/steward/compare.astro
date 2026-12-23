@@ -37,8 +37,8 @@ const partial = comparison ? comparison.rows.filter((row) => row.counted < row.t
   hasAccessAttempt={hasAccessAttempt}
   panel={{
     helperLines: [
-      "This page shows counts for every building.",
-      "Only stewards have this key. It works for 15 minutes on this device.",
+      "See counts for every building.",
+      "For stewards only. After 15 minutes, you'll need to enter the key again.",
     ],
   }}
   mainClass="layout print-report"
@@ -59,7 +59,7 @@ const partial = comparison ? comparison.rows.filter((row) => row.counted < row.t
       <div class="no-print report-actions">
         <button class="button" type="button" data-print>Print or save as PDF</button>
         <a class="button button-secondary" href="/steward">Back to steward tools</a>
-        <p class="helper">This page is for your group only. It has no names, unit numbers, or record text. Do not give it to management.</p>
+        <p class="helper">Keep this in your group. Do not give it to management. Names, unit numbers, and record text aren't included.</p>
       </div>
 
       {comparison.rows.length === 0 ? (
@@ -147,7 +147,7 @@ const partial = comparison ? comparison.rows.filter((row) => row.counted < row.t
 
           {partial.length > 0 && (
             <p class="helper">
-              Some buildings have many records. This page counted part of them:{" "}
+              Some buildings have too many records to count all of them here:{" "}
               {partial.map((row) => `${row.building} (${row.counted} of ${row.totalRecords})`).join(", ")}. Open
               problems are counted first.
             </p>

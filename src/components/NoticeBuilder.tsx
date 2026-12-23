@@ -188,10 +188,10 @@ const NoticeBuilder = ({
   const missingBasics = useMemo(() => {
     const missing: string[] = [];
     if (!formState.building) {
-      missing.push("Choose a building");
+      missing.push("a building");
     }
     if (!formState.issue) {
-      missing.push("Choose a problem");
+      missing.push("a problem");
     }
     return missing;
   }, [formState.building, formState.issue]);
@@ -215,7 +215,7 @@ const NoticeBuilder = ({
   const isNoticeReady = missingBasics.length === 0;
   const noticeReadinessTitle = isNoticeReady ? "Notice ready" : "Choose a building and a problem";
   const copyDisabledReason = !isNoticeReady
-    ? `Copy unlocks after: ${missingBasics.join(" and ")}.`
+    ? `Choose ${missingBasics.join(" and ")} to copy the notice.`
     : "";
   const normalizedBuildingKey = buildingKey.trim();
   // The middleware stores the key from a resident link in an httpOnly cookie, and same-origin
@@ -238,7 +238,7 @@ const NoticeBuilder = ({
       : null;
   const recordLockNote =
     recordContext && !recordFactType && recordContext.unlockDate
-      ? `${recordContext.allowedStage === "A" ? "A follow-up" : "The final reminder"} unlocks on ${formatTimelineDate(recordContext.unlockDate)}.`
+      ? `You can send ${recordContext.allowedStage === "A" ? "a follow-up" : "the final reminder"} from ${formatTimelineDate(recordContext.unlockDate)}.`
       : "";
   const recordFactLabel = recordFactType === "final_notice_sent" ? "Final reminder sent" : "Follow-up notice sent";
   const canSaveLedger = Boolean(
@@ -391,7 +391,7 @@ const NoticeBuilder = ({
           setScrollTarget(".quick-notice-banner");
         })
         .catch(() => {
-          setRecordNote("We could not open the saved record. Saving here makes a new record.");
+          setRecordNote("We couldn't open the saved record, so saving here makes a new one.");
         });
       return;
     }
@@ -570,7 +570,7 @@ const NoticeBuilder = ({
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(payload?.error || "We could not add this to the record.");
+          throw new Error(payload?.error || "We couldn't add this to the record. Try again.");
         }
         setSubmissionUrl(recordContext.url);
         setSaveStatus("saved");
@@ -578,7 +578,7 @@ const NoticeBuilder = ({
       } catch (error) {
         setSaveStatus("error");
         setSaveLabel("Add to the record");
-        setSaveError(error instanceof Error ? error.message : "We could not add this to the record.");
+        setSaveError(error instanceof Error ? error.message : "We couldn't add this to the record. Try again.");
       }
       return;
     }
@@ -626,7 +626,7 @@ const NoticeBuilder = ({
           ? payload.details.filter((item: unknown): item is string => typeof item === "string")
           : [];
         const detailText = details.length > 0 ? ` ${details.join(" ")}` : "";
-        throw new Error(`${payload?.error || "We could not save this record."}${detailText}`);
+        throw new Error(`${payload?.error || "We couldn't save this record. Try again."}${detailText}`);
       }
 
       setSubmissionUrl(payload.url || "");
@@ -638,7 +638,7 @@ const NoticeBuilder = ({
     } catch (error) {
       setSaveStatus("error");
       setSaveLabel("Save record");
-      setSaveError(error instanceof Error ? error.message : "We could not save this record.");
+      setSaveError(error instanceof Error ? error.message : "We couldn't save this record. Try again.");
     }
   };
 
@@ -860,7 +860,7 @@ const NoticeBuilder = ({
                       }}
                       className={`step-button ${currentStep === step.id ? "active" : ""}${isLocked ? " disabled" : ""}`}
                       aria-current={currentStep === step.id ? "step" : undefined}
-                      title={isLocked ? "Complete step 1 first to unlock" : `Go to Step ${step.id}: ${step.label}`}
+                      title={isLocked ? "Finish step 1 first" : `Go to Step ${step.id}: ${step.label}`}
                     >
                       <div className="step-button-top">
                         <span className="step-number-circle" aria-hidden="true">
@@ -986,8 +986,8 @@ const NoticeBuilder = ({
                         <p className="helper">
                           <strong>Chicago heat rule ({heatSeasonLabel}):</strong>{" "}
                           {isInHeatSeason(formState.today || undefined)
-                            ? "It is heat season now."
-                            : "It is not heat season now."}{" "}
+                            ? "It's heat season now."
+                            : "It's not heat season now."}{" "}
                           {heatMinimumLines.join(" ")}
                         </p>
                       </div>
@@ -1155,7 +1155,7 @@ const NoticeBuilder = ({
                               checked={addToLedger}
                               onChange={(event) => setAddToLedger(event.currentTarget.checked)}
                             />
-                            When you send, also save it to your building's record. Neighbors with the building key can see the problem and the dates. They cannot see your name.
+                            Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name.
                           </label>
                         )}
                         {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
@@ -1178,7 +1178,7 @@ const NoticeBuilder = ({
                             {recordContext
                               ? `Added “${recordFactLabel}” to the record.`
                               : changedSinceSave
-                                ? "You changed the notice after it was saved. The record keeps the first version."
+                                ? "You've changed the notice since you saved it. The saved record still has the first version."
                                 : "Saved to your building's record."}{" "}
                             <a href={submissionUrl}>Open the record</a>
                           </p>
@@ -1188,15 +1188,14 @@ const NoticeBuilder = ({
                         )}
 
                         <p className="helper">
-                          Email and Text open your own app with the notice filled in. The notice is not sent until you
-                          press send there.
+                          Email and Text open your own app with the notice filled in. Nothing is sent until you press send.
                         </p>
                         {recordNote && <p className="helper" role="status">{recordNote}</p>}
                         {recordContext && (
                           <p className="helper">
                             For the <a href={recordContext.url}>saved record</a>
-                            {recordContext.startDate ? ` that started ${formatTimelineDate(recordContext.startDate)}` : ""}. It
-                            uses the dates saved there.
+                            {recordContext.startDate ? ` that started ${formatTimelineDate(recordContext.startDate)}` : ""}, with the
+                            dates already filled in.
                           </p>
                         )}
                       </div>
@@ -1226,7 +1225,7 @@ const NoticeBuilder = ({
                             ariaLabel="Where in the building"
                             placeholder="Choose an area"
                           />
-                          <p className="helper">This is a general area. It does not include your unit number.</p>
+                          <p className="helper">Just the general area, not your unit number.</p>
                         </label>
 
                         <fieldset className="stage-selector">
@@ -1325,7 +1324,7 @@ const NoticeBuilder = ({
                   <div className="form-section">
                     <div className="form-section-header">
                       <h3>Dates</h3>
-                      <p className="helper">Check that these dates are correct.</p>
+                      <p className="helper">Make sure these are right.</p>
                     </div>
                     <label>
                       Start date
@@ -1413,30 +1412,30 @@ const NoticeBuilder = ({
                     </section>
                   ) : (
                     <>
-                      <p className="helper">Facts and evidence are optional. {evidenceSafetySummary}</p>
+                      <p className="helper">This part is optional. {evidenceSafetySummary}</p>
                       {issueFields.length === 0 && (
-                        <p className="helper">Select an issue to see detail fields.</p>
+                        <p className="helper">Choose a problem first.</p>
                       )}
                       {issueFields.length > 0 && (
                         <>
                           <div className="form-section">
                             <div className="form-section-header">
                               <h3>Issue facts</h3>
-                              <p className="helper">Keep each one short.</p>
+                              <p className="helper">Keep these short.</p>
                             </div>
                             {issueFields.filter((fieldKey) => fieldKey !== "attachment").length > 0 ? (
                               issueFields.filter((fieldKey) => fieldKey !== "attachment").map((fieldKey) =>
                                 renderDetailField(fieldKey as keyof typeof fieldDefinitions)
                               )
                             ) : (
-                              <p className="helper">No extra facts are needed for this issue.</p>
+                              <p className="helper">Nothing else is needed for this problem.</p>
                             )}
                           </div>
                           <div className="form-section">
                             <div className="form-section-header">
                               <h3>Your lease</h3>
                               <p className="helper">
-                                If your lease covers this problem, you can quote it. Copy the section number and the exact words, and check that both come from the same part of the lease.
+                                If your lease covers this problem, you can quote it. Copy the section number and the exact words, and make sure they're from the same part.
                               </p>
                             </div>
                             <label>
@@ -1471,7 +1470,7 @@ const NoticeBuilder = ({
                               The section number and the words come from the same part of my lease.
                             </label>
                             {formState.leaseSection.trim() && formState.leaseQuote.trim() && !formState.leaseChecked && (
-                              <p className="helper" role="status">The quote goes into the notice after you check the box.</p>
+                              <p className="helper" role="status">Check the box to add the quote to your notice.</p>
                             )}
                             {rentCreditIssues.has(formState.issue) && (
                               <p className="helper-card helper-note" role="note">
@@ -1576,7 +1575,7 @@ const NoticeBuilder = ({
 
                       <div className="helper-card">
                         <p className="helper">
-                          Send this notice yourself by email, text message, or the resident portal. Tenant Tools does not send it for you. Keep a screenshot of your message and write down the date you sent it.
+                          You send this yourself, by email, text message, or the resident portal. Take a screenshot and write down the date you sent it.
                         </p>
                       </div>
                     </div>
@@ -1620,17 +1619,17 @@ const NoticeBuilder = ({
                   ? recordContext
                     ? "Added to the record."
                     : changedSinceSave
-                      ? "Saved before your changes. The record keeps the first version."
+                      ? "You've changed the notice since you saved it. The saved record still has the first version."
                       : "Saved to your building's record."
                   : recordContext
                     ? recordFactType
                       ? "After you send it, tap “I sent it” to add it to the record."
-                      : recordLockNote || "Nothing is added to the record for this notice."
+                      : recordLockNote || "This notice won't be added to the record."
                     : addToLedger && canSaveLedger
-                      ? "Copy, Email, or Text also saves it to your building's record."
+                      ? "When you copy, email, or text this, it's also saved to your building's record."
                       : hasSaveAccess
-                        ? "Saving to your building's record is optional. You can save in step 4."
-                        : "You can send the notice now. Saving it to your building's record is optional and needs the building key from a neighbor or steward."}
+                        ? "If you want to save this to your building's record, you can do that in step 4."
+                        : "You can send the notice now. To save it to your building's record too, get the building key from a neighbor or steward."}
               </p>
             )}
           </section>
@@ -1715,14 +1714,14 @@ const NoticeBuilder = ({
           <section className="preview-section">
             <div className="export-block">
               {!canShowAfterBasics ? (
-                <p className="helper">Finish step 1 for save/export.</p>
+                <p className="helper">Finish step 1 to save or export this.</p>
               ) : (
                 <>
                   <details className="helper-card share-summary">
                   <summary>Share a summary with an inspector or legal aid (optional)</summary>
                   <div className="export-header">
                     <div>
-                      <p className="helper">Pick who it is for. {selectedAudience.description}</p>
+                      <p className="helper">Who is it for? {selectedAudience.description}</p>
                     </div>
                     <div className="export-actions">
                       <Button className="button button-secondary" type="button" onClick={handleSummaryCopy}>
@@ -1784,16 +1783,14 @@ const NoticeBuilder = ({
                     <div>
                       <h3>Save to your building's record (optional)</h3>
                       <p className="helper">
-                        Saving lets neighbors with the building key see this problem and tap “Me too”. It does not send
-                        anything to management. Your name is never saved.
+                        Neighbors with the building key will see this problem and can tap “Me too”. Nothing goes to management, and your name is never saved.
                       </p>
                       {hasResidentSession ? (
                         <ResidentSessionNote />
                       ) : (
                         <>
                           <p className="helper">
-                            Paste the building key you got from a neighbor or steward, and keep it private. You can send the
-                            notice without a key.
+                            Get the building key from a neighbor or steward, and keep it private. You don't need it to send the notice.
                           </p>
                           <label>
                             Building key
@@ -1814,7 +1811,7 @@ const NoticeBuilder = ({
                       ) : null}
                     </div>
                     <div className="share-checklist-inline" aria-label="Privacy checks before sharing">
-                      <p className="helper">Read the notice once more. Check each box before you share the record link.</p>
+                      <p className="helper">Read the notice once more before you share the record link.</p>
                       <label className="checkbox-label">
                         <Checkbox.Root
                           checked={shareChecks.names}
@@ -1877,12 +1874,12 @@ const NoticeBuilder = ({
                     )}
                     {saveStatus === "saved" && submissionUrl && (
                       <p className="submission-note" role="status" aria-live="polite">
-                        Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The link does not include the building key. Anyone who opens it needs the key to see the record.
+                        Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The building key isn't in the link, so neighbors will need it to see the record.
                       </p>
                     )}
                     {saveStatus === "error" && (
                       <p className="submission-error" role="alert">
-                        {saveError || "The record was not saved. Your notice is still here. Copy it, send it, and try saving again later."}
+                        {saveError || "We couldn't save the record, but your notice is still here. You can send it now and try saving again later."}
                       </p>
                     )}
                     {saveStatus === "saved" && saveWarnings.length > 0 && (
@@ -1946,7 +1943,7 @@ const NoticeBuilder = ({
                 type="button"
                 onClick={() => setPlainMeaningVisible((prev) => !prev)}
               >
-                {plainMeaningVisible ? "Hide what this notice does" : "What does this notice do?"}
+                {plainMeaningVisible ? "Hide" : "What does this notice say?"}
               </Button>
               {plainMeaningVisible && (
                 <ul className="meaning-list">
@@ -1976,8 +1973,7 @@ const NoticeBuilder = ({
 
       <footer className="site-footer">
         <p>
-          Only residents with your building's key can see saved records. Names, emails, and phone numbers are never
-          saved.
+          You need your building's key to see saved records. We never save names, emails, or phone numbers.
         </p>
       </footer>
     </div>

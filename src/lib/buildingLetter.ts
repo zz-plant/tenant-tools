@@ -87,8 +87,8 @@ const issueLine = (issue: LetterIssue, simple: boolean) => {
     const count = Math.floor(issue.canvass.count);
     parts.push(
       simple
-        ? `A count on ${formatDay(issue.canvass.date)} found ${count} households with this problem.`
-        : `A canvass on ${formatDay(issue.canvass.date)} counted ${count} households with this problem.`
+        ? `On ${formatDay(issue.canvass.date)}, residents counted ${count} households with this problem.`
+        : `In a canvass on ${formatDay(issue.canvass.date)}, residents counted ${count} households with this problem.`
     );
   }
   return parts.join(" ");

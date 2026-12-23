@@ -47,7 +47,7 @@ const exportAudienceConfigs: Record<
     includeEvidence: true,
     includeTicket: true,
     includeNoticeDates: true,
-    notes: ["This summary is for personal records and includes no names."],
+    notes: ["For personal records. Names are not included."],
   },
 };
 

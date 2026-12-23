@@ -9,7 +9,7 @@ export const rightsStrings = {
   "rights.section.reference": "Heat, deposits, and evictions",
   "rights.starting": "Starting {date}:",
   "help.title": "Where to get help",
-  "help.intro": "This is for information only and is not legal advice. Tenant Tools does not share your data with these groups.",
+  "help.intro": "This is for information only and is not legal advice. None of your information goes to these groups.",
   "help.last_checked": "Last checked: {date}",
 } as const;
 
@@ -17,7 +17,7 @@ export type RightsStringKey = keyof typeof rightsStrings;
 
 /** English sources for notice builder text that can be translated. */
 export const noticeBuilderStrings = {
-  "builder.notice_not_reviewed": "A reviewed translation of this notice is not available yet. This notice is in English.",
+  "builder.notice_not_reviewed": "No one has reviewed a translation of this notice yet, so it's in English for now.",
 } as const;
 
 /** Languages the rights page can show once translations are reviewed. */

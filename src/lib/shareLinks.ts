@@ -42,8 +42,8 @@ export const buildRecordShareText = ({ issueLabel, startDateLabel, reportCount }
     `Building problem: ${issueLabel}.`,
     `Started: ${startDateLabel}.`,
     meTooShareLine(reportCount),
-    "If you have this problem too, open the link and tap “Me too”.",
-    "You need the building key. No names are saved.",
+    "Have this problem too? Open the link and tap “Me too”.",
+    "You'll need the building key. No names are saved.",
   ]
     .filter((line): line is string => Boolean(line))
     .join("\n");
@@ -52,10 +52,10 @@ export const buildRecordShareText = ({ issueLabel, startDateLabel, reportCount }
 export const buildBuildingShareText = ({ openCount }: { openCount: number }) =>
   [
     openCount > 0
-      ? `Our building has ${Math.floor(openCount)} open ${Math.floor(openCount) === 1 ? "problem" : "problems"} on Tenant Tools.`
-      : "Our building keeps a record of repair problems on Tenant Tools.",
-    "Open the link and tap “Me too” on the problems you have.",
-    "You need the building key. No names are saved.",
+      ? `We have ${Math.floor(openCount)} open ${Math.floor(openCount) === 1 ? "problem" : "problems"} in our building.`
+      : "We're keeping a record of repair problems in our building.",
+    "Open the link and tap “Me too” on any you have too.",
+    "You'll need the building key. No names are saved.",
   ].join("\n");
 
 /** The message and the link, on separate lines. WhatsApp shows a preview for the link. */

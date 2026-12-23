@@ -64,7 +64,7 @@ export const validateNoticeContactsInput = (
   }
   if (raw.source !== undefined && raw.source !== "") {
     if (!isSource(raw.source)) {
-      return { ok: false, message: "Choose where this came from from the list." };
+      return { ok: false, message: "Pick where this came from." };
     }
     data.source = raw.source;
   }

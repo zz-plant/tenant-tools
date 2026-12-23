@@ -14,7 +14,7 @@ export const pestsIssue: IssueOption = {
       pl: `Dzień dobry,\n\nMieszkam pod adresem [ADDRESS].\nWidziałem/am [ROACHES/RATS/BEDBUGS] dnia [START DATE].\nProblem nadal występuje.\nProszę zaplanować zabieg i podać datę oraz godzinę.\nMogę udostępnić zdjęcia, jeśli potrzeba.\n\nDziękuję,\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThe pest problem is still not fixed.\nPlease tell me the date and time of the treatment.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nThe pest problem is still not fixed.\nPlease tell me the date and time of the treatment.\n\n`,
       es: `Hola,\n\nLe escribí el [DATE OF FIRST MESSAGE] sobre plagas.\nEl problema aún no está resuelto.\nPor favor dígame la fecha y hora del tratamiento.\n\nGracias,\n`,
       hi: `नमस्ते,\n\nमैंने [DATE OF FIRST MESSAGE] को कीटों के बारे में लिखा था।\nसमस्या अभी भी ठीक नहीं हुई है।\nकृपया उपचार की तारीख और समय बताएं।\n\nधन्यवाद,\n`,
       pl: `Dzień dobry,\n\nPisałem/am [DATE OF FIRST MESSAGE] w sprawie szkodników.\nProblem nadal nie jest rozwiązany.\nProszę podać datę i godzinę zabiegu.\n\nDziękuję,\n`,
@@ -28,7 +28,7 @@ export const pestsIssue: IssueOption = {
   },
   simple: {
     A: `I live at [ADDRESS].\nI saw pests on [START DATE].\nPlease schedule treatment and tell me the date.\n\n`,
-    B: `I live at [ADDRESS].\nI saw pests on [START DATE].\nThe problem is still happening.\nFirst message: [DATE OF FIRST MESSAGE].\nPlease schedule treatment and tell me the date.\n\n`,
-    C: `I live at [ADDRESS].\nI saw pests on [START DATE].\nThe problem is still happening.\nFirst message: [DATE OF FIRST MESSAGE].\nPlease tell me the treatment date today.\nIf there is no treatment date, the next normal step is to call 311 for an inspection.\n\n`,
+    B: `I live at [ADDRESS].\nI saw pests on [START DATE].\nThe problem is still happening.\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease schedule treatment and tell me the date.\n\n`,
+    C: `I live at [ADDRESS].\nI saw pests on [START DATE].\nThe problem is still happening.\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease tell me the treatment date today.\nIf there is no treatment date, the next normal step is to call 311 for an inspection.\n\n`,
   },
 };

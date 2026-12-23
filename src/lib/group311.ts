@@ -52,10 +52,10 @@ export const buildGroup311Items = (
 /** Text for the resident group chat. No address, no key, no link with a key. */
 export const buildGroup311Message = (items: Group311Item[], day: string) =>
   [
-    `Group 311 day: ${formatTimelineDate(day)}.`,
-    `Please call 311 or use ${city.service311.portalLabel} today. Each resident can make their own request.`,
+    `${formatTimelineDate(day)} is our group 311 day.`,
+    `Please call 311 or use ${city.service311.portalLabel} today, even if a neighbor already has.`,
     "Problems in our building:",
     ...items.map((item) => `- ${item.issueLabel} (311 request: ${item.category})`),
-    "After you call, add your 311 request number in the building ledger.",
-    "Do not share names or unit numbers in this chat.",
+    "After you call, add your 311 request number on Tenant Tools.",
+    "Please keep names and unit numbers out of this chat.",
   ].join("\n");

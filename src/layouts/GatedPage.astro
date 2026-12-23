@@ -34,7 +34,7 @@ const { seo, access, locked, hasAccessAttempt, panel = {}, mismatchMessage, main
 const residentPanel: AccessKeyPanelProps = {
   title: "Key required",
   titleAs: "h1",
-  helperLines: ["Only residents with the building key can open this page.", "Ask a steward for the current key."],
+  helperLines: ["You need the building key to open this page. Ask a steward if you don't have it."],
   warning: "Do not share the key publicly.",
   backLabel: "Back to notice builder",
 };
@@ -50,7 +50,7 @@ const stewardPanel: AccessKeyPanelProps = {
   fieldName: "stewardKey",
 };
 
-const defaultMismatch = access === "steward" ? "Steward key does not match." : "Key does not match this building.";
+const defaultMismatch = access === "steward" ? "That steward key isn't right. Check it and try again." : "That key isn't for this building. Check it and try again.";
 const panelProps: AccessKeyPanelProps = {
   ...(access === "steward" ? stewardPanel : residentPanel),
   ...panel,

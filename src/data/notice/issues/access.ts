@@ -15,15 +15,15 @@ export const accessIssue: IssueOption = {
       en: `I live at [ADDRESS].\nSince [START DATE], this does not work: [DOOR / FOB / LOCK].\nPlease tell me in writing when it will be fixed, and how residents can get in until then.\nPlease do not turn off any working key or fob until each resident has a new one that works.\n\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date and a way to get in until then.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date and a way to get in until then.\n\n`,
     },
     C: {
-      en: `The problem started on [START DATE].\nMy first message about this problem was on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
+      en: `The problem started on [START DATE].\nI first messaged you about this problem on [DATE OF FIRST MESSAGE].\nThis still does not work: [DOOR / FOB / LOCK].\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
     },
   },
   simple: {
-    A: `I live at [ADDRESS].\nThis does not work: [DOOR / FOB / LOCK].\nStart date: [START DATE].\nPlease tell me in writing when it will be fixed.\nPlease tell me how to get in until then.\nPlease keep old keys and fobs working until new ones work.\n\n`,
-    B: `I live at [ADDRESS].\nThis still does not work: [DOOR / FOB / LOCK].\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease give the repair date.\n\n`,
-    C: `I live at [ADDRESS].\nThis still does not work: [DOOR / FOB / LOCK].\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
+    A: `I live at [ADDRESS].\nThis does not work: [DOOR / FOB / LOCK].\nThis started on [START DATE].\nPlease tell me in writing when it will be fixed.\nPlease tell me how to get in until then.\nPlease keep old keys and fobs working until new ones work.\n\n`,
+    B: `I live at [ADDRESS].\nThis still does not work: [DOOR / FOB / LOCK].\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease give the repair date.\n\n`,
+    C: `I live at [ADDRESS].\nThis still does not work: [DOOR / FOB / LOCK].\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease give the repair date today.\nIf there is no repair date, the next normal step is to call 311.\n\n`,
   },
 };

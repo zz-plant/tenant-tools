@@ -17,15 +17,15 @@ export const cityWorkIssue: IssueOption = {
       en: `I live at [ADDRESS].\nCity work near the building started on [START DATE].\nBecause of this work, I cannot use [WHAT I CANNOT USE].\nPlease tell me in writing how I can use it during the work, or what credit will be given for the days I cannot use it.\n\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nI still cannot use [WHAT I CANNOT USE] because of the City work.\nPlease answer my first message in writing.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nI still cannot use [WHAT I CANNOT USE] because of the City work.\nPlease answer my first message in writing.\n\n`,
     },
     C: {
-      en: `City work near the building started on [START DATE].\nMy first message about this problem was on [DATE OF FIRST MESSAGE].\nI still cannot use [WHAT I CANNOT USE].\nI have not received a written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask the ward office for help.\n\n`,
+      en: `City work near the building started on [START DATE].\nI first messaged you about this problem on [DATE OF FIRST MESSAGE].\nI still cannot use [WHAT I CANNOT USE].\nI have not received a written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask the ward office for help.\n\n`,
     },
   },
   simple: {
     A: `I live at [ADDRESS].\nCity work started on [START DATE].\nI cannot use [WHAT I CANNOT USE].\nPlease tell me in writing how I can use it.\nOr tell me what credit I will get.\n\n`,
-    B: `I live at [ADDRESS].\nCity work started on [START DATE].\nI still cannot use [WHAT I CANNOT USE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease answer in writing.\n\n`,
-    C: `I live at [ADDRESS].\nCity work started on [START DATE].\nI still cannot use [WHAT I CANNOT USE].\nFirst message: [DATE OF FIRST MESSAGE].\nI have no written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask the ward office for help.\n\n`,
+    B: `I live at [ADDRESS].\nCity work started on [START DATE].\nI still cannot use [WHAT I CANNOT USE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease answer in writing.\n\n`,
+    C: `I live at [ADDRESS].\nCity work started on [START DATE].\nI still cannot use [WHAT I CANNOT USE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nI have no written answer.\nPlease answer in writing.\nIf there is no answer, the next normal step is to ask the ward office for help.\n\n`,
   },
 };

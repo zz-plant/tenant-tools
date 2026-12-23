@@ -75,7 +75,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 
   const existing = await listRecordEvents(kv, id);
   if (existing.length >= maxRecordEvents) {
-    return jsonError(`A record can have up to ${maxRecordEvents} dated facts.`, 409);
+    return jsonError(`A record can have up to ${maxRecordEvents} updates.`, 409);
   }
 
   const event = createRecordEvent(payload);

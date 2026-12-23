@@ -71,7 +71,7 @@ describe("canvass helpers", () => {
       copyTo: [],
       simple: false,
     });
-    assert.ok(letter.includes("A canvass on Oct 7, 2026 counted 9 households with this problem."));
+    assert.ok(letter.includes("In a canvass on Oct 7, 2026, residents counted 9 households with this problem."));
     assert.ok(!letter.includes("counted 2 households"));
   });
 });

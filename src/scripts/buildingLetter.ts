@@ -117,7 +117,7 @@ if (root && output) {
       await navigator.clipboard.writeText(readLetter());
       setStatus("Letter copied.");
     } catch {
-      setStatus("Could not copy. Select the letter text and copy it.");
+      setStatus("That didn't copy. Select the letter text and copy it yourself.");
     }
   });
 
@@ -153,7 +153,7 @@ if (root && output) {
       });
       const createdPayload = await created.json().catch(() => ({}));
       if (!created.ok || !createdPayload?.id) {
-        throw new Error(createdPayload?.error || "We could not save the letter.");
+        throw new Error(createdPayload?.error || "We couldn't save the letter. Try again.");
       }
       if (replyBy) {
         const fact = await fetch(`/api/submissions/${encodeURIComponent(createdPayload.id)}/events`, {
@@ -168,7 +168,7 @@ if (root && output) {
       window.location.assign(createdPayload.url || `/submissions/${encodeURIComponent(createdPayload.id)}`);
     } catch (error) {
       saveButton.disabled = false;
-      setStatus(error instanceof Error ? error.message : "We could not save the letter.");
+      setStatus(error instanceof Error ? error.message : "We couldn't save the letter. Try again.");
     }
   });
 

@@ -14,7 +14,7 @@ export const entryIssue: IssueOption = {
       pl: `Dzień dobry,\n\nMieszkam pod adresem [ADDRESS].\nDnia [DATE] ktoś wszedł / próbował wejść do mojego lokalu bez powiadomienia.\nW Chicago właściciele muszą dać 48 godzin powiadomienia przed wejściem (poza nagłymi sytuacjami).\nProszę potwierdzić, że w przyszłości będzie 48 godzin powiadomienia.\n\nDziękuję,\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nSomeone entered without notice again on [DATE].\nPlease confirm future entry will follow the 48-hour notice rule.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nSomeone entered without notice again on [DATE].\nPlease confirm future entry will follow the 48-hour notice rule.\n\n`,
       es: `Hola,\n\nLe escribí el [DATE OF FIRST MESSAGE] sobre el aviso de entrada.\nEsto volvió a ocurrir el [DATE].\nPor favor confirme que seguirá la regla de 48 horas en adelante.\n\nGracias,\n`,
       hi: `नमस्ते,\n\nमैंने [DATE OF FIRST MESSAGE] को प्रवेश सूचना के बारे में लिखा था।\nयह [DATE] को फिर से हुआ।\nकृपया पुष्टि करें कि आगे से आप 48 घंटे की सूचना का पालन करेंगे।\n\nधन्यवाद,\n`,
       pl: `Dzień dobry,\n\nPisałem/am [DATE OF FIRST MESSAGE] w sprawie powiadomienia o wejściu.\nTo zdarzyło się ponownie [DATE].\nProszę potwierdzić, że będzie przestrzegana zasada 48 godzin.\n\nDziękuję,\n`,
@@ -28,7 +28,7 @@ export const entryIssue: IssueOption = {
   },
   simple: {
     A: `I live at [ADDRESS].\nSomeone entered without notice on [DATE].\nPlease give 48 hours’ notice before each entry.\n\n`,
-    B: `I live at [ADDRESS].\nSomeone entered without notice again on [DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease give 48 hours’ notice before each entry.\nPlease confirm this in writing.\n\n`,
-    C: `I live at [ADDRESS].\nSomeone entered without notice on [DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease confirm in writing today that you will give 48 hours’ notice before each entry.\nIf it happens again, the next normal step is to call 311.\n\n`,
+    B: `I live at [ADDRESS].\nSomeone entered without notice again on [DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease give 48 hours’ notice before each entry.\nPlease confirm this in writing.\n\n`,
+    C: `I live at [ADDRESS].\nSomeone entered without notice on [DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease confirm in writing today that you will give 48 hours’ notice before each entry.\nIf it happens again, the next normal step is to call 311.\n\n`,
   },
 };
