@@ -1,6 +1,6 @@
 import { city, issue311Guidance } from "../cities";
 import { formatTimelineDate } from "./dateUtils";
-import { formatIssueLabel } from "./noticeUtils";
+import { fill311Script, formatIssueLabel } from "./noticeUtils";
 import type { RecordEvent } from "./recordEvents";
 import { formatResidentReportCount } from "./reportCount";
 import type { SubmissionRecord } from "./submissions";
@@ -20,12 +20,13 @@ export type Group311Item = {
   requestsLogged: string;
 };
 
-/** Fills the 311 script with the record's own facts. Missing facts stay as visible placeholders. */
-export const fill311Script = (script: string, record: SubmissionRecord) =>
-  script
-    .replace("[START DATE]", record.startDate ? formatTimelineDate(record.startDate) : "[START DATE]")
-    .replace("[LOCATION]", record.issueDetails.location || "[LOCATION]")
-    .replace("[DATE]", record.issueDetails.eventDate || "[DATE]");
+/** Fills the 311 script with the record's own facts. */
+const fillRecord311Script = (script: string, record: SubmissionRecord) =>
+  fill311Script(script, {
+    startDate: record.startDate ? formatTimelineDate(record.startDate) : "",
+    location: record.issueDetails.location ?? "",
+    eventDate: record.issueDetails.eventDate ? formatTimelineDate(record.issueDetails.eventDate) : "",
+  });
 
 export const count311Requests = (record: SubmissionRecord, events: RecordEvent[]) =>
   events.filter((event) => event.type === "request_311_filed").length + (record.ticketNumber ? 1 : 0);
@@ -43,7 +44,7 @@ export const buildGroup311Items = (
         recordId: record.id,
         issueLabel: formatIssueLabel(record.issueLabel || record.issue),
         category: guidance.category,
-        script: fill311Script(guidance.script, record),
+        script: fillRecord311Script(guidance.script, record),
         startDate: record.startDate,
         requestsLogged: formatResidentReportCount(count311Requests(record, eventsByRecord.get(record.id) ?? [])),
       };

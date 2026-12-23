@@ -8,7 +8,7 @@
 export type Issue311Guidance = {
   /** The city's own 311 request name, so residents can find it online, in the app or by phone. */
   category: string;
-  /** What a resident can say to 311. Placeholders in [BRACKETS] are filled in by the resident. */
+  /** What a resident can say to 311. A fact in [BRACKETS] that nobody gave is left out with the word before it. */
   script: string;
   nextStep: string;
 };

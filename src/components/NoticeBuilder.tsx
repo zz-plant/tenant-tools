@@ -34,6 +34,7 @@ import {
 } from "./noticeBuilder/constants";
 import { issueIcons } from "./noticeBuilder/issueIcons";
 import DetailField from "./noticeBuilder/DetailField";
+import NoticeQuestions from "./noticeBuilder/NoticeQuestions";
 import RecordPanel from "./noticeBuilder/RecordPanel";
 import SelectField from "./noticeBuilder/SelectField";
 import StepProgressHeader from "./noticeBuilder/StepProgressHeader";
@@ -48,6 +49,8 @@ import {
   computeDaysOpen,
   createInitialFormState,
   getIssueGuidance,
+  getNoticeBlanks,
+  getNoticeQuestions,
   getWithheldNoticeNote,
   type FormState,
   type IssueFieldKey,
@@ -212,11 +215,24 @@ const NoticeBuilder = ({
     [stepsLocked]
   );
   const canShowAfterBasics = isStep1Complete;
-  const isNoticeReady = missingBasics.length === 0;
-  const noticeReadinessTitle = isNoticeReady ? "Notice ready" : "Choose a building and a problem";
-  const copyDisabledReason = !isNoticeReady
-    ? `Choose ${missingBasics.join(" and ")} to copy the notice.`
-    : "";
+  const selectedIssue = issueOptions.find((option) => option.id === formState.issue);
+  const noticeQuestions = useMemo(() => getNoticeQuestions(formState, selectedIssue), [formState, selectedIssue]);
+  // A notice with a blank left in it, such as "on [DATE]", is not ready to copy or send.
+  const hasNoticeBlanks = useMemo(
+    () => getNoticeBlanks(formState, selectedIssue).length > 0,
+    [formState, selectedIssue]
+  );
+  const isNoticeReady = isStep1Complete && !hasNoticeBlanks;
+  const noticeReadinessTitle = isNoticeReady
+    ? "Notice ready"
+    : isStep1Complete
+      ? "Not ready to send yet"
+      : "Choose a building and a problem";
+  const copyDisabledReason = isNoticeReady
+    ? ""
+    : isStep1Complete
+      ? "Answer the questions in step 1 to finish your notice."
+      : `Choose ${missingBasics.join(" and ")} to copy the notice.`;
   const normalizedBuildingKey = buildingKey.trim();
   // The middleware stores the key from a resident link in an httpOnly cookie, and same-origin
   // fetches send it. Residents who opened a key link do not need to paste the key again.
@@ -304,8 +320,6 @@ const NoticeBuilder = ({
     });
   };
 
-
-  const selectedIssue = issueOptions.find((option) => option.id === formState.issue);
   const issueFields: readonly IssueFieldKey[] =
     issueFieldMap[formState.issue as keyof typeof issueFieldMap] || [];
   const ledgerFingerprint = JSON.stringify([
@@ -423,14 +437,14 @@ const NoticeBuilder = ({
   }, [selectedIssue?.label, formState.building]);
 
   const noticeEmailHref = useMemo(() => {
-    if (!noticeText) return "#";
+    if (!noticeText || !isNoticeReady) return "#";
     return `mailto:?subject=${encodeURIComponent(noticeSubject)}&body=${encodeURIComponent(noticeText)}`;
-  }, [noticeSubject, noticeText]);
+  }, [noticeSubject, noticeText, isNoticeReady]);
 
   const noticeSmsHref = useMemo(() => {
-    if (!noticeText) return "#";
+    if (!noticeText || !isNoticeReady) return "#";
     return `sms:?&body=${encodeURIComponent(noticeText)}`;
-  }, [noticeText]);
+  }, [noticeText, isNoticeReady]);
 
   const meaningItems = meaningMap[formState.stage as Stage] || meaningMap.A;
 
@@ -453,9 +467,9 @@ const NoticeBuilder = ({
   const visibleNextSteps = useMemo(() => getVisibleUnlockableSteps(nextSteps), [nextSteps]);
 
   const exportSummary = useMemo(() => {
-    const building = formState.building || "[ADDRESS]";
+    const building = formState.building || "Not listed";
     const portfolioLabel = selectedPortfolio?.label || "Not listed";
-    const issueLabel = selectedIssue?.label || "[ISSUE TYPE]";
+    const issueLabel = selectedIssue?.label || "Not listed";
     const zoneLabel = selectedZone?.label || "Not listed";
     const statusLabel = selectedExportStatus.label;
 
@@ -474,8 +488,8 @@ const NoticeBuilder = ({
       zoneLabel,
       statusLabel,
       stageLabel,
-      startDate: formState.startDate || "[START DATE]",
-      reportDate: formState.today || "[TODAY]",
+      startDate: formState.startDate || "Not listed",
+      reportDate: formState.today || formatDate(new Date()),
       daysOpen,
       impactCount,
       language: formState.language,
@@ -500,7 +514,7 @@ const NoticeBuilder = ({
   ]);
 
   const handleCopy = async () => {
-    if (!noticeText) {
+    if (!noticeText || !isNoticeReady) {
       return;
     }
     await navigator.clipboard.writeText(noticeText);
@@ -707,7 +721,7 @@ const NoticeBuilder = ({
   };
 
   const handleRepeatNotice = async () => {
-    if (!noticeText) {
+    if (!noticeText || !isNoticeReady) {
       return;
     }
     const today = formatDate(new Date());
@@ -993,7 +1007,7 @@ const NoticeBuilder = ({
                       </div>
                     )}
 
-                    {isNoticeReady && (
+                    {isStep1Complete && (
                       <div className="quick-start-date" role="region" aria-label="When problem started">
                         <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>
                           When did this problem start?
@@ -1043,7 +1057,7 @@ const NoticeBuilder = ({
                       </div>
                     )}
 
-                    {isNoticeReady && (
+                    {isStep1Complete && (
                       <div className="quick-notice-banner" role="region" aria-label="Quick notice actions">
                         {/* The language comes before the send buttons, so the notice is in the right language when it is copied. */}
                         <div className="fact-tags">
@@ -1084,28 +1098,37 @@ const NoticeBuilder = ({
                           </div>
                         </div>
                         <WithheldNoticeNote note={withheldNote} />
+                        <NoticeQuestions
+                          idPrefix="quick"
+                          questions={noticeQuestions}
+                          state={formState}
+                          onChange={setFormState}
+                          onTagClick={handleTagClick}
+                        />
                         <div className="quick-notice-top-row">
                           <div className="quick-notice-info">
-                            <span className="quick-notice-title">
-                              {recordContext
-                                ? formState.stage === "C"
+                            <span className="quick-notice-title" role="status" aria-live="polite">
+                              {!isNoticeReady
+                                ? "Not ready to send yet"
+                                : recordContext && formState.stage === "C"
                                   ? "Final reminder ready to send"
-                                  : formState.stage === "B"
+                                  : recordContext && formState.stage === "B"
                                     ? "Follow-up ready to send"
-                                    : "Notice ready to send"
-                                : "Notice ready to send"}
+                                    : "Notice ready to send"}
                             </span>
                             <span className="quick-notice-subtitle">
                               {formState.building} • {formatIssueLabel(selectedIssue?.label || "")} • Started {formState.startDate ? formatTimelineDate(formState.startDate) : "today"}
                             </span>
+                            {!isNoticeReady && <span className="quick-notice-subtitle">Answer the questions above to finish it.</span>}
                           </div>
                           <div className="quick-notice-actions">
-                            <Button className="button button-compact" type="button" onClick={handleCopy}>
+                            <Button className="button button-compact" type="button" onClick={handleCopy} disabled={!isNoticeReady}>
                               {copyLabel}
                             </Button>
                             <a
                               className="button button-secondary button-compact"
                               href={noticeEmailHref}
+                              aria-disabled={!isNoticeReady}
                               onClick={handleSendLink}
                               title="Open your email app with the notice filled in"
                             >
@@ -1114,6 +1137,7 @@ const NoticeBuilder = ({
                             <a
                               className="button button-secondary button-compact"
                               href={noticeSmsHref}
+                              aria-disabled={!isNoticeReady}
                               onClick={handleSendLink}
                               title="Open your text message app with the notice filled in"
                             >
@@ -1143,7 +1167,7 @@ const NoticeBuilder = ({
                         )}
 
                         <details className="quick-notice-text">
-                          <summary>See the notice</summary>
+                          <summary>{isNoticeReady ? "See the notice" : "See the notice so far"}</summary>
                           <pre className="output-notice">{noticeText}</pre>
                         </details>
 
@@ -1166,7 +1190,7 @@ const NoticeBuilder = ({
                               className="button button-compact"
                               type="button"
                               onClick={handleLedgerSave}
-                              disabled={saveStatus === "saving"}
+                              disabled={!isNoticeReady || saveStatus === "saving"}
                             >
                               I sent it. Add “{recordFactLabel}” to the record
                             </Button>
@@ -1412,7 +1436,10 @@ const NoticeBuilder = ({
                     </section>
                   ) : (
                     <>
-                      <p className="helper">This part is optional. {evidenceSafetySummary}</p>
+                      <p className="helper">
+                        {isNoticeReady ? "This part is optional. " : ""}
+                        {evidenceSafetySummary}
+                      </p>
                       {issueFields.length === 0 && (
                         <p className="helper">Choose a problem first.</p>
                       )}
@@ -1504,8 +1531,19 @@ const NoticeBuilder = ({
                     <div className="form-section">
                       <div className="form-section-header">
                         <h3>Review and send notice</h3>
-                        <p className="helper">Read the notice, then send it to your landlord or property manager.</p>
+                        <p className="helper">
+                          {isNoticeReady
+                            ? "Read the notice, then send it to your landlord or property manager."
+                            : "Answer these questions to finish your notice."}
+                        </p>
                       </div>
+                      <NoticeQuestions
+                        idPrefix="review"
+                        questions={noticeQuestions}
+                        state={formState}
+                        onChange={setFormState}
+                        onTagClick={handleTagClick}
+                      />
 
                       <div className="summary-grid">
                         <div className="summary-card">
@@ -1569,7 +1607,7 @@ const NoticeBuilder = ({
 
                       <WithheldNoticeNote note={withheldNote} />
                       <label>
-                        Notice text
+                        {isNoticeReady ? "Notice text" : "Notice so far"}
                         <pre className="output-notice">{noticeText}</pre>
                       </label>
 
@@ -1610,12 +1648,16 @@ const NoticeBuilder = ({
                     ? "Continue to facts (Step 3) →"
                     : currentStep === 3
                       ? "Review notice & copy (Step 4) →"
-                      : "Notice ready"}
+                      : isNoticeReady
+                        ? "Notice ready"
+                        : "Notice not ready yet"}
               </Button>
             </div>
             {isStep1Complete && (
               <p className="helper" role="status" aria-live="polite">
-                {saveStatus === "saved"
+                {!isNoticeReady && saveStatus !== "saved"
+                  ? "Your notice isn't finished. Some questions still need an answer."
+                  : saveStatus === "saved"
                   ? recordContext
                     ? "Added to the record."
                     : changedSinceSave
