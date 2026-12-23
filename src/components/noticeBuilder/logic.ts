@@ -1,7 +1,7 @@
 import { fieldDefinitions, issue311Guidance } from "../../data/noticeData";
 import type { IssueOption } from "../../data/notice/types";
 import { getRuleCardsForIssue } from "../../data/rules";
-import { addDays, formatCalendarDate, formatDate, getCurrentTime } from "../../lib/dateUtils";
+import { addDays, formatCalendarDate, formatDate, formatTimelineDate, getCurrentTime } from "../../lib/dateUtils";
 import { fillTemplate, noticeUnlockDays } from "../../lib/noticeUtils";
 import { noticeBuilderStrings } from "../../data/i18n/strings";
 import { createTranslator, resolveNoticeTemplate } from "../../lib/i18n/translate";
@@ -102,19 +102,21 @@ export const buildNoticeText = (state: FormState, issue: IssueOption | undefined
     return "";
   }
 
-  const { template } = chooseNoticeTemplate(state, issue);
+  const { template, language } = chooseNoticeTemplate(state, issue);
+  // English notices say "Dec 23, 2026". Other languages keep "2026-12-23", which has no English month name.
+  const showDate = (value: string) => (language === "en" ? formatTimelineDate(value) : value);
 
   const values: Record<string, string> = {
     ADDRESS: state.building || "[ADDRESS]",
     ISSUE: state.issueDescription || "[ISSUE]",
     LOCATION: state.location || "[LOCATION]",
-    "START DATE": state.startDate || "[START DATE]",
-    TODAY: state.today || "[TODAY]",
+    "START DATE": showDate(state.startDate) || "[START DATE]",
+    TODAY: showDate(state.today) || "[TODAY]",
     TIME: state.time || "[TIME]",
     TEMP: state.temp || "[TEMP]",
-    "DATE OF FIRST MESSAGE": state.firstMessageDate || "[DATE OF FIRST MESSAGE]",
-    "MOVE-OUT DATE": state.moveOutDate || "[MOVE-OUT DATE]",
-    DATE: state.eventDate || "[DATE]",
+    "DATE OF FIRST MESSAGE": showDate(state.firstMessageDate) || "[DATE OF FIRST MESSAGE]",
+    "MOVE-OUT DATE": showDate(state.moveOutDate) || "[MOVE-OUT DATE]",
+    DATE: showDate(state.eventDate) || "[DATE]",
     DATES: state.eventDates || "[DATES]",
     "DATE/TIME": state.eventDateTime || "[DATE/TIME]",
     "PHOTO/VIDEO": state.attachment || "[PHOTO/VIDEO]",
@@ -131,8 +133,8 @@ export const buildNoticeText = (state: FormState, issue: IssueOption | undefined
 
   if (state.autoDates) {
     const today = state.today || formatDate(now);
-    values["START DATE"] = state.startDate || today;
-    values.TODAY = today;
+    values["START DATE"] = showDate(state.startDate || today);
+    values.TODAY = showDate(today);
   }
 
   return withLeaseQuote(fillTemplate(template, values), state);
@@ -261,9 +263,9 @@ export const getIssueGuidance = (issueId: string) =>
 
 export const buildGuidanceScript = (script: string, state: FormState) =>
   script
-    .replace("[START DATE]", state.startDate || "[START DATE]")
+    .replace("[START DATE]", formatTimelineDate(state.startDate) || "[START DATE]")
     .replace("[LOCATION]", state.location || "[LOCATION]")
-    .replace("[DATE]", state.eventDate || "[DATE]");
+    .replace("[DATE]", formatTimelineDate(state.eventDate) || "[DATE]");
 
 /** Rule cards for "Help and sources", using the rules in effect on `onDate` (`YYYY-MM-DD`). */
 export const collectRuleCards = (issueId: string, onDate?: string) =>

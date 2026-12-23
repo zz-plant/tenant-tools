@@ -69,7 +69,7 @@ describe("Standard English final reminders", () => {
       const first = buildNoticeText({ ...state, stage: "A" }, issue, now);
       const finalReminder = buildNoticeText({ ...state, stage: "C" }, issue, now);
       assert.notEqual(finalReminder, first, `${issue.id} final reminder falls back to the first notice`);
-      assert.ok(finalReminder.includes("2026-09-10"), `${issue.id} final reminder is missing the first message date`);
+      assert.ok(finalReminder.includes("Sep 10, 2026"), `${issue.id} final reminder is missing the first message date`);
       assert.ok(finalReminder.includes("the next normal step is"), `${issue.id} final reminder is missing the next step`);
     }
   });
@@ -91,7 +91,7 @@ describe("Standard English final reminders", () => {
         assert.ok(draft.includes("[DATE OF FIRST MESSAGE]"), `${issue.id} ${language} draft is missing the first message date`);
         const text = buildNoticeText(state, issue, now);
         assert.equal(text, buildNoticeText({ ...state, language: "en" }, issue, now), `${issue.id} ${language} showed the draft`);
-        assert.ok(text.includes("2026-09-10"), `${issue.id} ${language} final reminder is missing the first message date`);
+        assert.ok(text.includes("Sep 10, 2026"), `${issue.id} ${language} final reminder is missing the first message date`);
       }
     }
   });

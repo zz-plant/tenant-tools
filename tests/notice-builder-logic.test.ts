@@ -62,8 +62,8 @@ describe("buildNoticeText", () => {
 
     assert.notEqual(followUp, first);
     assert.notEqual(finalReminder, followUp);
-    assert.ok(followUp.includes("I first messaged you about this on 2026-09-10."));
-    assert.ok(finalReminder.includes("I first messaged you about this on 2026-09-10."));
+    assert.ok(followUp.includes("I first messaged you about this on Sep 10, 2026."));
+    assert.ok(finalReminder.includes("I first messaged you about this on Sep 10, 2026."));
     assert.ok(finalReminder.includes("the next normal step is to call 311"));
     assert.ok(!first.includes("next normal step"));
   });
@@ -73,8 +73,8 @@ describe("buildNoticeText", () => {
     for (const issue of issueOptions) {
       const followUp = buildNoticeText({ ...state, stage: "B" }, issue, now);
       const finalReminder = buildNoticeText({ ...state, stage: "C" }, issue, now);
-      assert.ok(followUp.includes("2026-09-10"), `${issue.id} follow-up is missing the first message date`);
-      assert.ok(finalReminder.includes("2026-09-10"), `${issue.id} final reminder is missing the first message date`);
+      assert.ok(followUp.includes("Sep 10, 2026"), `${issue.id} follow-up is missing the first message date`);
+      assert.ok(finalReminder.includes("Sep 10, 2026"), `${issue.id} final reminder is missing the first message date`);
       assert.ok(finalReminder.includes("the next normal step is"), `${issue.id} final reminder is missing the next step`);
       assert.ok(!finalReminder.includes("[DATE OF FIRST MESSAGE]"), `${issue.id} left the placeholder`);
     }
