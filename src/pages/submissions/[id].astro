@@ -163,14 +163,12 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
   panel={{
     title: "Key required",
     helperLines: [
-      "Only residents with the building key can open this record.",
-      "The link can include private details.",
-      "Ask a steward for the key.",
-      "If the key is right and the record still does not open, the link may be wrong or expired.",
+      "You need the building key to open this record. Ask a steward if you don't have it.",
+      "If the key is right and it still won't open, the link may be wrong or expired.",
     ],
     warning: "Do not share the key or link in public.",
   }}
-  mismatchMessage="Key does not match this record."
+  mismatchMessage="That key doesn't open this record. Check it and try again."
   mainClass="record"
 >
   <AppHeader
@@ -225,7 +223,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           {nextStep?.state === "ready" ? (
             <div class="next-sign">
               <h2>{nextStep.label}</h2>
-              <p>{nextStep.note ?? "The dates from this record are filled in for you."}</p>
+              <p>{nextStep.note ?? "The dates are already filled in."}</p>
               <a class="button" href={nextStep.href} data-next-notice={nextStep.opens === "notice" ? "" : undefined}>
                 {nextStepButtonLabel(nextStep)}
               </a>
@@ -233,15 +231,15 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           ) : nextStep ? (
             <div class="next-calm">
               <h2>{nextStep.label}</h2>
-              <p>Add a dated fact below when something changes.</p>
+              <p>When something changes, add an update below.</p>
             </div>
           ) : null}
           <div class="next-actions">
             <button class="button button-secondary" type="button" data-me-too data-submission-id={id}>Me too</button>
-            <a class="button button-secondary" href="#facts">Add a dated fact</a>
+            <a class="button button-secondary" href="#facts">Add an update</a>
           </div>
           <p class="helper" data-me-too-status role="status" aria-live="polite">
-            Tap “Me too” if you have this problem too. Your tap adds one to the count, and no one can see who tapped.
+            Have this problem too? Tap “Me too”. No one can see who tapped.
           </p>
           <p class="helper no-print" data-me-too-share hidden>
             <a href="#share-checklist">Ask your neighbors in the group chat</a>
@@ -257,14 +255,14 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
 
       <div class="record-grid">
         <section class="panel" aria-labelledby="timeline-title">
-          <h2 id="timeline-title">{recordStory ? "Steps and facts" : "What happened"}</h2>
+          <h2 id="timeline-title">{recordStory ? "Steps and updates" : "What happened"}</h2>
           {recordStory && submissionRecord ? (
             <>
-              <p class="helper">Round dots are steps. Small squares are facts added to this record.</p>
+              <p class="helper">Round dots are steps. Small squares are updates from residents.</p>
               <div data-issue={submissionRecord.issue}>
                 <RecordStory items={recordStory} />
               </div>
-              <p class="story-add no-print"><a class="fact-tag" href="#facts">Add a dated fact</a></p>
+              <p class="story-add no-print"><a class="fact-tag" href="#facts">Add an update</a></p>
             </>
           ) : timelineEntries.length > 0 ? (
             <ul class="timeline">
@@ -273,15 +271,15 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                   <p class="timeline-date">{formatTimelineDate(entry.date)}</p>
                   <p class="timeline-label">
                     {entry.label}
-                    {entry.counted && <span class="timeline-note">This date is counted from the rule. It is not an event a resident reported.</span>}
+                    {entry.counted && <span class="timeline-note">Counted from the rule, not reported by a resident.</span>}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p class="helper">No timeline dates were saved.</p>
+            <p class="helper">No dates saved yet.</p>
           )}
-          <p class="helper">Dates are resident-reported and not verified.</p>
+          <p class="helper">Dates come from residents and aren't verified.</p>
         </section>
 
         {!mergedIntoUrl && (
@@ -295,10 +293,10 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             data-fair-notice-tiers={JSON.stringify(fairNoticeRule?.tiers ?? [])}
           >
             <div>
-              <h2 id="facts-title">Add a dated fact</h2>
-              <p class="helper">Add what happened after your notice. Give dates only, and do not write names. Residents with the building key can see these facts.</p>
+              <h2 id="facts-title">Add an update</h2>
+              <p class="helper">What's happened since your notice? Add dates only, and do not write names. Residents with the building key can see your updates.</p>
             </div>
-            <div class="fact-tag-row quick-facts" role="group" aria-label="Common facts">
+            <div class="fact-tag-row quick-facts" role="group" aria-label="Common updates">
               {quickFactTypes.map((type) => (
                 <button class="fact-tag" type="button" data-fact-chip={type}>
                   {recordEventDefinitions[type].label}
@@ -336,7 +334,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                 <p>Keep these dates. The RLTO and Illinois law protect tenants who ask for repairs in good faith.</p>
                 <p>
                   <strong>Other residents with the building key can see this record.</strong>
-                  Add this only if you are comfortable with that. You can also keep the date in your own notes.
+                  Add this only if you're comfortable with that, or keep the date in your own notes.
                 </p>
               </div>
               {lateFeeRule && (
@@ -376,7 +374,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
               )}
               {entryNoticeRule && (
                 <div class="helper-card" hidden data-entry-notice-check>
-                  <p><strong>Did the notice give 2 days?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
+                  <p><strong>Did you get 2 days' notice?</strong> This is for information only and is not legal advice. Nothing in this box is saved.</p>
                   <label>
                     Time the notice arrived (optional)
                     <input class="input" type="time" data-entry-notice-time />
@@ -407,7 +405,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             </form>
             {isSteward && recordEvents.length > 0 && (
               <div class="steward-row">
-                <p class="helper">Steward: remove a fact that was added by mistake.</p>
+                <p class="helper">Steward: remove an update that was added by mistake.</p>
                 <ul class="fact-list">
                   {recordEvents.map((event) => (
                     <li>
@@ -441,7 +439,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             <p class="helper">Only residents with the key can see them. Photos on file: <span data-evidence-count>{evidenceCount}</span></p>
           </div>
           {!evidenceEnabled ? (
-            <p class="helper">Photo upload is not turned on for this building. Keep your photos on your phone, with the date they were taken.</p>
+            <p class="helper">Photo upload isn't turned on for this building. Keep your photos on your phone, with the date you took them.</p>
           ) : (
             <>
               <div class="evidence-grid no-print" data-evidence-grid></div>
@@ -450,7 +448,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                   <div class="evidence-warning" role="note">
                     <p class="evidence-warning-title">Before you upload</p>
                     <p>Do not upload photos with faces, mail labels, unit numbers, leases, or anything with your name.</p>
-                    <p>Location and camera details are removed from the photo.</p>
+                    <p>We remove location and camera details.</p>
                   </div>
                   <label class="checkbox-label">
                     <input type="checkbox" data-evidence-confirm />
@@ -471,7 +469,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
         <section class="panel share-checklist no-print" id="share-checklist" aria-labelledby="share-title">
           <div>
             <h2 id="share-title">Tell your neighbors</h2>
-            <p class="helper">Check all items before you share. The message has the problem, the start date, the “Me too” count if it is 3 or more, and the link. It does not include the key.</p>
+            <p class="helper">Check all three boxes first. Neighbors will get the problem, the start date, the link, and the “Me too” count if it's 3 or more. The key isn't included.</p>
           </div>
           <label class="checkbox-label">
             <input type="checkbox" class="share-check" />
@@ -554,7 +552,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
     </>
   ) : (
     <section class="panel">
-      <h2>We could not find this record.</h2>
+      <h2>We couldn't find this record.</h2>
       <p class="helper">Check the link and the building key, then try again.</p>
       <a class="button" href="/">Back to builder</a>
     </section>
@@ -563,7 +561,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
     <footer class="site-footer">
       <p>Review this record before you share it.</p>
       {hasAccess && (
-        <p><a class="footer-action" href="?forget=1">Forget key on this device</a>. Use this on a shared phone.</p>
+        <p><a class="footer-action" href="?forget=1">Forget key on this device</a> if you share this phone.</p>
       )}
     </footer>
   </Fragment>
@@ -632,7 +630,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           }, 1400);
         } catch {
           if (status) {
-            status.textContent = 'Could not copy the link. Copy from the address bar.';
+            status.textContent = "That didn't copy. Copy the link from the address bar.";
           }
           copyButton.textContent = previousText || 'Copy this record link';
           refreshShareStatus();
@@ -663,7 +661,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             return;
           }
           if (status) {
-            status.textContent = 'Could not share. Copy the link from the address bar.';
+            status.textContent = "That didn't share. Copy the link from the address bar.";
           }
         }
       };
@@ -703,12 +701,12 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           });
           const payload = await response.json().catch(() => ({}));
           if (!response.ok) {
-            throw new Error(payload?.error || 'You were not counted. Check your connection and try again.');
+            throw new Error(payload?.error || "That didn't go through. Check your connection and try again.");
           }
           if (meTooStatus) {
             meTooStatus.textContent = payload.alreadyReported
-              ? 'You are already counted on this phone.'
-              : 'You are counted. No one can see who tapped.';
+              ? 'You already tapped “Me too” on this phone.'
+              : "You're counted. No one can see who tapped.";
           }
           const countLabel = document.querySelector('[data-me-too-count]');
           if (countLabel && typeof payload.reportCount === 'number') {
@@ -720,10 +718,10 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           if (meTooShare instanceof HTMLElement) {
             meTooShare.hidden = false;
           }
-          meTooButton.textContent = 'You are counted';
+          meTooButton.textContent = "You're counted";
         } catch (error) {
           if (meTooStatus) {
-            meTooStatus.textContent = error instanceof Error ? error.message : 'You were not counted. Check your connection and try again.';
+            meTooStatus.textContent = error instanceof Error ? error.message : "That didn't go through. Check your connection and try again.";
           }
           meTooButton.disabled = false;
           meTooButton.textContent = 'Me too';

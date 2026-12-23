@@ -62,8 +62,8 @@ describe("buildNoticeText", () => {
 
     assert.notEqual(followUp, first);
     assert.notEqual(finalReminder, followUp);
-    assert.ok(followUp.includes("First message: 2026-09-10."));
-    assert.ok(finalReminder.includes("First message: 2026-09-10."));
+    assert.ok(followUp.includes("I first messaged you about this on 2026-09-10."));
+    assert.ok(finalReminder.includes("I first messaged you about this on 2026-09-10."));
     assert.ok(finalReminder.includes("the next normal step is to call 311"));
     assert.ok(!first.includes("next normal step"));
   });

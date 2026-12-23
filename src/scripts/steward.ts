@@ -23,7 +23,7 @@ const postJson = async (url: string, method: "POST" | "DELETE" | "PATCH", body: 
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload?.error || "The request did not work. Check the steward key and try again.");
+    throw new Error(payload?.error || "That didn't work. Check the steward key and try again.");
   }
   return payload;
 };
@@ -94,10 +94,10 @@ const issueKeys = async (buildings: string[], listed: boolean) => {
       setStatus(stewardStatus, `No new buildings.${skippedNote}`);
       return;
     }
-    setStatus(stewardStatus, `New keys issued for ${issued.length} buildings. Copy them now. They are shown only once.${skippedNote}`);
+    setStatus(stewardStatus, `New keys issued for ${issued.length} buildings. Copy them now. You won't see them again.${skippedNote}`);
     showNewKeys(issued);
   } catch (error) {
-    setStatus(stewardStatus, error instanceof Error ? error.message : "Could not issue keys.");
+    setStatus(stewardStatus, error instanceof Error ? error.message : "We couldn't issue the keys. Try again.");
   }
 };
 
@@ -108,7 +108,7 @@ const issueKey = async (building: string) => {
     setStatus(stewardStatus, `New key issued for ${result.building}. Copy it. After 5 minutes, reload the page and compare the check code.`);
     showNewKey(result.building, result.key, result.checkCode);
   } catch (error) {
-    setStatus(stewardStatus, error instanceof Error ? error.message : "Could not issue a key.");
+    setStatus(stewardStatus, error instanceof Error ? error.message : "We couldn't issue a key. Try again.");
   }
 };
 
@@ -133,7 +133,7 @@ if (tools) {
         setStatus(stewardStatus, "Key removed. Reloading...");
         window.location.reload();
       } catch (error) {
-        setStatus(stewardStatus, error instanceof Error ? error.message : "Could not remove the key.");
+        setStatus(stewardStatus, error instanceof Error ? error.message : "We couldn't remove the key. Try again.");
       }
     });
   });
@@ -153,7 +153,7 @@ if (tools) {
         setStatus(stewardStatus, "Saved. Reloading...");
         window.location.reload();
       } catch (error) {
-        setStatus(stewardStatus, error instanceof Error ? error.message : "Could not save the change.");
+        setStatus(stewardStatus, error instanceof Error ? error.message : "We couldn't save the change. Try again.");
       }
     });
   });

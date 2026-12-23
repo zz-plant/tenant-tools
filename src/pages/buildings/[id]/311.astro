@@ -48,14 +48,14 @@ const groupMessage = buildGroup311Message(items, today);
     <section class="panel" data-group311>
       <div>
         <h1>Ask 311 for inspections together</h1>
-        <p class="helper">Each resident can make their own 311 request. Then the City has more than one report on record.</p>
-        <p class="helper">Call 311, or use {city.service311.portalLabel}. Say what you saw and the dates. Do not guess.</p>
+        <p class="helper">Make your own request even if a neighbor already has. That way, the City has more than one report on record.</p>
+        <p class="helper">Call 311, or use {city.service311.portalLabel}. Say only what you saw and when.</p>
       </div>
     </section>
     {/* The message comes first: it is what the organizer copies. The call scripts follow. */}
     <section class="panel">
       <h2>Message for the group chat</h2>
-      <p class="helper">The message leaves out the address, the key, and the link. Read it before you send it.</p>
+      <p class="helper">The address, the key, and the link aren't in the message. Read it before you send it.</p>
       <div class="report-actions">
         <button class="button" type="button" data-copy-text={groupMessage}>Copy message</button>
       </div>
@@ -64,7 +64,7 @@ const groupMessage = buildGroup311Message(items, today);
     </section>
     <section class="panel" aria-label="What to say to 311">
       {items.length === 0 ? (
-        <p class="helper">No open problems here have a 311 request type yet.</p>
+        <p class="helper">None of the open problems here has a 311 request type yet.</p>
       ) : (
         <ul class="rule-cards">
           {items.map((item) => (
@@ -95,7 +95,7 @@ const groupMessage = buildGroup311Message(items, today);
             if (status) status.textContent = "Copied.";
             button.textContent = "Copied";
           } catch {
-            if (status) status.textContent = "Could not copy. Select the text and copy it.";
+            if (status) status.textContent = "That didn't copy. Select the text and copy it yourself.";
           }
         });
       });

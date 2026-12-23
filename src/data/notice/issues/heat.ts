@@ -14,7 +14,7 @@ export const heatIssue: IssueOption = {
       pl: `Dzień dobry,\n\nMieszkam pod adresem [ADDRESS].\nOgrzewanie nie działa / nie grzeje wystarczająco.\nProblem zaczął się [START DATE].\nDziś jest [TODAY]. Temperatura to [TEMP]°F o [TIME].\nProszę powiedzieć, kiedy zostanie naprawione ogrzewanie.\n\nDziękuję,\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThe heat is still not working.\nPlease tell me the date and time of the repair.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nThe heat is still not working.\nPlease tell me the date and time of the repair.\n\n`,
       es: `Hola,\n\nLe escribí el [DATE OF FIRST MESSAGE] sobre la calefacción.\nAún no está arreglada.\nPor favor dígame la fecha y hora de la reparación.\n\nGracias,\n`,
       hi: `नमस्ते,\n\nमैंने [DATE OF FIRST MESSAGE] को हीट के बारे में लिखा था।\nयह अभी भी ठीक नहीं हुआ है।\nकृपया मरम्मत की तारीख और समय बताएं।\n\nधन्यवाद,\n`,
       pl: `Dzień dobry,\n\nPisałem/am do Państwa [DATE OF FIRST MESSAGE] w sprawie ogrzewania.\nNadal nie jest naprawione.\nProszę podać datę i godzinę naprawy.\n\nDziękuję,\n`,
@@ -27,8 +27,8 @@ export const heatIssue: IssueOption = {
     },
   },
   simple: {
-    A: `I live at [ADDRESS].\nThe heat is not working.\nStart date: [START DATE].\nPlease tell me the repair date.\n\n`,
-    B: `I live at [ADDRESS].\nThe heat is not working.\nIt is still not fixed.\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease tell me the repair date.\n\n`,
-    C: `I live at [ADDRESS].\nThe heat is not working.\nIt is still not fixed.\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease tell me the repair date today.\nIf there is no repair date, the next normal step is to call 311 for an inspection.\n\n`,
+    A: `I live at [ADDRESS].\nThe heat is not working.\nThis started on [START DATE].\nPlease tell me the repair date.\n\n`,
+    B: `I live at [ADDRESS].\nThe heat is not working.\nIt is still not fixed.\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease tell me the repair date.\n\n`,
+    C: `I live at [ADDRESS].\nThe heat is not working.\nIt is still not fixed.\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease tell me the repair date today.\nIf there is no repair date, the next normal step is to call 311 for an inspection.\n\n`,
   },
 };

@@ -85,7 +85,7 @@ describe("buildBuildingReport follow-up facts", () => {
       ])
     );
     assert.equal(report.open[0].followUpFacts, "Marked complete, not fixed: 1; Entry offered: 1");
-    assert.ok(report.notes.includes("Follow-up facts are dated entries residents added to each record."));
+    assert.ok(report.notes.includes("Updates are dated entries from residents."));
   });
 });
 

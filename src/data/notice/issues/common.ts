@@ -15,7 +15,7 @@ export const commonIssue: IssueOption = {
       pl: `Dzień dobry,\n\nMieszkam pod adresem [ADDRESS].\nJest problem z [ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM].\nProblem zaczął się [START DATE].\nProszę powiedzieć, kiedy zostanie naprawione.\n\nDziękuję,\n`,
     },
     B: {
-      en: `My first message about this problem was on [DATE OF FIRST MESSAGE].\nThe problem in the common area is still not fixed.\nPlease tell me the repair date.\n\n`,
+      en: `I first messaged you about this problem on [DATE OF FIRST MESSAGE].\nThe problem in the common area is still not fixed.\nPlease tell me the repair date.\n\n`,
       es: `Hola,\n\nLe escribí el [DATE OF FIRST MESSAGE] sobre el problema en el área común.\nAún no está arreglado.\nPor favor dígame la fecha de reparación.\n\nGracias,\n`,
       hi: `नमस्ते,\n\nमैंने [DATE OF FIRST MESSAGE] को साझा क्षेत्र की समस्या के बारे में लिखा था।\nयह अभी भी ठीक नहीं है।\nकृपया मरम्मत की तारीख बताएं।\n\nधन्यवाद,\n`,
       pl: `Dzień dobry,\n\nPisałem/am do Państwa [DATE OF FIRST MESSAGE] w sprawie części wspólnych.\nNadal nie jest naprawione.\nProszę podać datę naprawy.\n\nDziękuję,\n`,
@@ -28,8 +28,8 @@ export const commonIssue: IssueOption = {
     },
   },
   simple: {
-    A: `I live at [ADDRESS].\nThere is a problem in a common area.\nStart date: [START DATE].\nPlease tell me the repair date.\n\n`,
-    B: `I live at [ADDRESS].\nThere is a problem in a common area.\nIt is still not fixed.\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease tell me the repair date.\n\n`,
-    C: `I live at [ADDRESS].\nThere is a problem in a common area.\nIt is still not fixed.\nStart date: [START DATE].\nFirst message: [DATE OF FIRST MESSAGE].\nPlease tell me the repair date today.\nIf there is no repair date, the next normal step is to call 311 for an inspection.\n\n`,
+    A: `I live at [ADDRESS].\nThere is a problem in a common area.\nThis started on [START DATE].\nPlease tell me the repair date.\n\n`,
+    B: `I live at [ADDRESS].\nThere is a problem in a common area.\nIt is still not fixed.\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease tell me the repair date.\n\n`,
+    C: `I live at [ADDRESS].\nThere is a problem in a common area.\nIt is still not fixed.\nThis started on [START DATE].\nI first messaged you about this on [DATE OF FIRST MESSAGE].\nPlease tell me the repair date today.\nIf there is no repair date, the next normal step is to call 311 for an inspection.\n\n`,
   },
 };

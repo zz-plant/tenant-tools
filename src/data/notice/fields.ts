@@ -34,7 +34,7 @@ export const stages = {
 };
 
 export const meaningMap = {
-  A: ["It tells management what is wrong and asks for an answer.", "Keep a copy. It shows what you asked for and when."],
-  B: ["It says that you wrote before and the problem is not fixed.", "It asks management again for an answer."],
-  C: ["It says that the problem is still not fixed.", "It says what the next step is if nothing changes."],
+  A: ["You're telling management what's wrong and asking for an answer.", "Keep a copy, so you can show what you asked for and when."],
+  B: ["You're telling management that you wrote before and it isn't fixed.", "You're asking again for an answer."],
+  C: ["You're telling management that it still isn't fixed.", "You're also telling them the next step if nothing changes."],
 };

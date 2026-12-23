@@ -28,7 +28,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-native-share]").forEach((but
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
       }
-      setStatus(button, "Could not share. Copy the link from the address bar.");
+      setStatus(button, "That didn't share. Copy the link from the address bar.");
     }
   });
 });

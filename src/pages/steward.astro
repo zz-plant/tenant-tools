@@ -34,8 +34,8 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
   hasAccessAttempt={hasAccessAttempt}
   panel={{
     helperLines: [
-      "These tools change building keys and data.",
-      "Only stewards have this key. It works for 15 minutes on this device.",
+      "You can change building keys and data here.",
+      "For stewards only. After 15 minutes, you'll need to enter the key again.",
     ],
   }}
 >
@@ -59,8 +59,8 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
       <section class="panel" data-steward-tools>
         <div>
           <h2>Building keys</h2>
-          <p class="helper">Residents need the building key to see records. Issue a new key if the old one reached management or someone outside the building.</p>
-          <p class="helper">The old key stops working within about a minute. Residents with the old key must use the new one.</p>
+          <p class="helper">Residents need the building key to see records. Issue a new one if management or anyone outside the building has it.</p>
+          <p class="helper">The old key stops working within about a minute, and everyone will need the new one.</p>
         </div>
 
         <div class="table-scroll">
@@ -144,8 +144,7 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
             Show these buildings in the public building menu now
           </label>
           <p class="helper">
-            The public building menu is on the home page. Anyone can see it. Leave the box empty for a building where
-            residents have not joined yet. Residents with the key still see their building. You can show it later.
+            That's the building list on the home page, and anyone can see it. Leave the box empty until residents have joined. Residents with the key will still see their building, and you can list it later.
           </p>
           <button class="button button-secondary" type="submit">Add buildings and issue keys</button>
         </form>
@@ -153,14 +152,12 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
         <div class="helper-card" hidden data-new-key>
           <p><strong>New key for <span data-new-key-building></span></strong></p>
           <p class="new-key" data-new-key-value></p>
-          <p class="helper">This key is shown only once. Copy it now.</p>
+          <p class="helper">Copy it now. You won't see it again.</p>
           <p><strong>Check code: <span data-new-key-check></span></strong></p>
           <p class="helper">
-            After 5 minutes, reload this page. The building should show the same check code. If the code is different,
-            another steward changed keys at the same time. Issue a new key again. This check can miss a change, so only
-            one steward should issue keys at a time.
+            Reload this page in 5 minutes and compare the check code. If it's different, another steward changed keys at the same time, so issue a new one. The check can miss a change, so only one steward should issue keys at a time.
           </p>
-          <p class="helper">Resident link (the key moves into a private cookie when opened):</p>
+          <p class="helper">Link for residents (they won't need to type the key):</p>
           <p class="new-key-link" data-new-key-link></p>
           <div class="report-actions">
             <button class="button button-compact" type="button" data-copy-new-key>Copy key</button>
@@ -171,7 +168,7 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
 
         <div class="helper-card" hidden data-new-keys>
           <p><strong>New keys for <span data-new-keys-count></span> buildings</strong></p>
-          <p class="helper">These keys are shown only once. Copy them now. Give each building only its own key.</p>
+          <p class="helper">Copy these now. You won't see them again. Give each building only its own key.</p>
           <div class="table-scroll">
             <table class="report-table">
               <thead>
@@ -195,13 +192,13 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
 
       <section class="panel">
         <h2>Compare buildings</h2>
-        <p class="helper">See open problems, times asked, and 311 requests for every building on one page. It shows counts only, no record text.</p>
+        <p class="helper">Open problems, times asked, and 311 requests for every building on one page. Counts only.</p>
         <p><a class="button button-secondary" href="/steward/compare">Compare buildings</a></p>
       </section>
 
       <section class="panel">
         <h2>Export data</h2>
-        <p class="helper">Download all records and dated facts for a building. Use it for your own records or a lawyer. No names, keys, or photos are included.</p>
+        <p class="helper">Download every record and update for a building, for your own files or a lawyer. Names, keys, and photos aren't included.</p>
         <ul class="help-list">
           {buildings.map((building) => {
             const query = `building=${encodeURIComponent(building)}`;
@@ -219,7 +216,7 @@ const buildings = isSteward ? listKnownBuildings(settingsJson, registry) : [];
 
       <section class="panel" data-wipe>
         <h2>Emergency wipe</h2>
-        <p class="helper">Use this only if the building's records are no longer safe. It deletes every record, dated fact, "me too" count, canvass, and photo for the building. This cannot be undone.</p>
+        <p class="helper">Use this only if the building's records are no longer safe. Every record, update, "me too" count, canvass, and photo for the building will be deleted. This cannot be undone.</p>
         <p class="helper">Export the data first if you want to keep a copy. Then issue a new key.</p>
         <form class="facts-form" data-wipe-form>
           <label>

@@ -56,9 +56,9 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.intro": {
-      "text": "Esto es solo información y no es asesoría legal. Tenant Tools no comparte sus datos con estos grupos.",
+      "text": "Esto es solo información y no es asesoría legal. Su información no se envía a estos grupos.",
       "status": "draft",
-      "source_hash": "cd34c19b",
+      "source_hash": "8a65d8f9",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.last_checked": {

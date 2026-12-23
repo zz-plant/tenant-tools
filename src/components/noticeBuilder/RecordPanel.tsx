@@ -38,7 +38,7 @@ const RecordPanel = ({
     <section className={`panel panel-highlight record-panel${!canShowAfterBasics || hideOnPhone ? " record-panel-mobile-hidden" : ""}`} id="record">
     <div>
       <h2>Record and next steps</h2>
-      <p className="helper">What you can do after you send the notice.</p>
+      <p className="helper">What to do after you send the notice.</p>
     </div>
     {!canShowAfterBasics ? (
       <div className="record-locked">
@@ -75,10 +75,10 @@ const RecordPanel = ({
                     <p className="next-step-title">{step.label}</p>
                     <p className="helper">
                       {!step.reminderDate
-                        ? "Add the date the problem started to see when this opens."
+                        ? "Add the date the problem started to see when you can send this."
                         : step.unlocked
                           ? "You can do this now."
-                          : `Opens on ${formatTimelineDate(step.reminderDate)}, in ${step.remaining} day${step.remaining === 1 ? "" : "s"}. If the problem is fixed by then, you do not need it.`}
+                          : `You can send this on ${formatTimelineDate(step.reminderDate)}, in ${step.remaining} day${step.remaining === 1 ? "" : "s"}, if it isn't fixed by then.`}
                     </p>
                   </div>
                   {!step.unlocked && step.calendarLink && (
@@ -99,7 +99,7 @@ const RecordPanel = ({
               <p className="impact-count">{impactCount}</p>
               <div>
                 <p className="impact-label">{impactCount === 1 ? "Household reporting" : "Households reporting"}</p>
-                <p className="impact-hint">This counts you. After you save, neighbors with the same problem can tap “Me too” on the record.</p>
+                <p className="impact-hint">You're included. Once you save, neighbors with the same problem can tap “Me too”.</p>
               </div>
             </div>
           </div>
@@ -208,7 +208,7 @@ const RecordPanel = ({
           <details className="helper-card">
             <summary>Where to get help</summary>
             <div className="helper-card-body help-resources">
-              <p>Tenant Tools does not share your data with these groups.</p>
+              <p>None of your information goes to these groups.</p>
               {helpResourceGroups.map((group) => (
                 <div key={group.id} className="help-group">
                   <h4>{group.title}</h4>

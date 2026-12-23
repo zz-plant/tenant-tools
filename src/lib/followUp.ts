@@ -263,7 +263,7 @@ export const buildFollowUpItems = (
           event.type === "management_replied" && event.date >= sentOn && (!previousDue || event.date > previousDue.date)
       );
       if (replyDue && replyDue.date < today && !replied) {
-        push("reply_overdue", replyDue.date, `Reply was due ${formatTimelineDate(replyDue.date)}. No reply is logged.`, {
+        push("reply_overdue", replyDue.date, `A reply was due ${formatTimelineDate(replyDue.date)}, and none is logged yet.`, {
           kind: "fact",
           fact: "management_replied",
           label: "Log a reply",
@@ -272,7 +272,7 @@ export const buildFollowUpItems = (
 
       const promise = latestOfType(events, "repair_date_promised");
       if (promise && promise.date < today && !hasType(events, winEventTypes)) {
-        push("promise_missed", promise.date, `Promised repair date ${formatTimelineDate(promise.date)} has passed.`, {
+        push("promise_missed", promise.date, `The repair was promised for ${formatTimelineDate(promise.date)}, and that date has passed.`, {
           kind: "fact",
           fact: "repair_completed",
           label: "Log the repair",
@@ -330,7 +330,7 @@ export const buildFollowUpItems = (
           push(
             "ward_office",
             unlocks,
-            `311 was asked on ${formatTimelineDate(latest311)}. No repair is logged. You can ask the ward office for a meeting.`,
+            `A 311 request was made on ${formatTimelineDate(latest311)}, and no repair is logged yet. You can ask the ward office for a meeting.`,
             { kind: "letter", letter: "alderperson", label: "Ask the ward office for a meeting" }
           );
         }

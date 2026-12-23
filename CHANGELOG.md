@@ -23,6 +23,8 @@
 
 - Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.
 - Notices are written in full sentences. Before, the Standard English notices used form labels, such as "Condition today: heat still not working." Now they say "The heat is still not working." The dates, requests, and next steps are the same. The lockout notice and all rules text did not change.
+- Wording in the notice builder, group kit, record page, letters page, steward tools, and share messages sounds more natural, and names the person who acts. "Add a dated fact" is now "Add an update". The rules text and the lockout notice did not change.
+- Very simple English notices say "This started on" and "I first messaged you about this on" instead of the labels "Start date:" and "First message:".
 - The key badge says "Key accepted" or "Key needed". Before, it said "Verified access" or "Access key needed".
 - Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
 - Chicago's 311 links, 311 request names, ward lookup link and Spanish RLTO summary link now come from one city pack (`src/cities/chicago`). Before, they were written into seven pages and helpers. The site looks and works the same. A test checks that no City web address is left outside the pack and the law data.

@@ -107,9 +107,9 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
     >
       <div>
         <h1>Write a joint letter</h1>
-        <p class="helper">The letter lists the open problems in your building. It can say how many households signed, but it has no names.</p>
+        <p class="helper">Your building's open problems are already in the letter. You can add how many households signed. Names aren't included.</p>
         <p class="helper">This is for information only and is not legal advice.</p>
-        <p class="helper">You can use the letter below as it is, or change the choices first.</p>
+        <p class="helper">Use the letter below as it is, or change the options first.</p>
         <p><a class="fact-tag" href="#letter-preview">See the letter</a></p>
       </div>
 
@@ -137,14 +137,14 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
             Each household sends its own copy of the same letter
           </label>
           <p class="helper">
-            With one copy per household, each household sends its own written notice, and no list of names goes to management.
+            If each household sends its own copy, each one has sent written notice, and management never gets a list of names.
           </p>
         </fieldset>
 
         <fieldset class="facts-form">
           <legend>Problems to include</legend>
           {openIssues.length === 0 ? (
-            <p class="helper">There are no open records for this building. Add records first.</p>
+            <p class="helper">No open problems yet. Add some first.</p>
           ) : (
             openIssues.map((issue) => (
               <label class="checkbox-label">
@@ -160,8 +160,7 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
           <input class="input" type="number" min="0" max="999" step="1" inputmode="numeric" data-letter-households />
         </label>
         <p class="helper">
-          Collect signatures on paper. Keep the signature sheet with your group. The letter shows only the number.
-          Numbers under {minCountShown} are left out to protect residents.
+          Collect signatures on paper and keep the sheet with your group. Only the number goes in the letter. Numbers under {minCountShown} are left out to protect residents.
         </p>
 
         <label data-reply-field>
@@ -186,11 +185,11 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
           </label>
           <label class="checkbox-label">
             <input type="checkbox" data-letter-no-plan />
-            No plan has come from management yet
+            Management hasn't sent a plan yet
           </label>
           <label class="checkbox-label">
             <input type="checkbox" data-letter-attach-summary />
-            A printed building summary is attached
+            I'll attach the printed building summary
           </label>
           <p class="helper"><a href={`${dashboardUrl}/export`}>Open the printable building summary</a> to print it with the letter.</p>
         </fieldset>
@@ -223,11 +222,11 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
       <div class="no-print report-actions">
         <button class="button" type="button" data-letter-copy-text>Copy letter</button>
         <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
-        <button class="button button-secondary" type="button" data-letter-save>Save to building ledger</button>
+        <button class="button button-secondary" type="button" data-letter-save>Save to the building's record</button>
       </div>
       <pre class="output output-summary letter-output" data-letter-output></pre>
       <p class="helper no-print">
-        Saving adds a "Building-wide message" record with the reply date on its timeline. Then you can add the reply when it comes.
+        You'll get a "Building-wide message" record with the reply date, so you can add the reply when it comes.
       </p>
       <p class="helper no-print" data-letter-status role="status" aria-live="polite"></p>
       <p class="helper no-print">Before you send: remove names and unit numbers. Keep a copy and the date you sent it.</p>

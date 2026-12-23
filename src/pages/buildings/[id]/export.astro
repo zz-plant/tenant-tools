@@ -73,7 +73,7 @@ const ticketLabel = (row: BuildingReportRow) =>
     <div class="no-print report-actions">
       <button class="button" type="button" data-print>Print or save as PDF</button>
       <a class="button button-secondary" href={dashboardUrl}>Back to building dashboard</a>
-      <p class="helper">Check the summary before you share it. It has no names, units, or evidence files.</p>
+      <p class="helper">Read this over before you share it. Names, unit numbers, and evidence files aren't included.</p>
     </div>
 
     <h2>Open issues ({report.open.length})</h2>
@@ -89,7 +89,7 @@ const ticketLabel = (row: BuildingReportRow) =>
             <th scope="col">Residents reporting</th>
             <th scope="col">311 ticket</th>
             <th scope="col">Evidence on file</th>
-            <th scope="col">Follow-up facts</th>
+            <th scope="col">Updates</th>
           </tr>
         </thead>
         <tbody>
