@@ -42,22 +42,22 @@ export const exportAudienceOptions: Array<{ id: ExportAudience; label: string; d
   {
     id: "inspector",
     label: "Inspector",
-    description: "It has the dates, the details, how many residents report it, and any 311 ticket.",
+    description: "Dates, details, how many residents report it, and any 311 ticket.",
   },
   {
     id: "legal",
     label: "Legal aid",
-    description: "It has the dates, the details, how many residents report it, and any 311 ticket.",
+    description: "Dates, details, how many residents report it, and any 311 ticket.",
   },
   {
     id: "management",
     label: "Management",
-    description: "It has the dates and the details. It leaves out evidence, report counts, and 311 tickets.",
+    description: "Dates and details only. Evidence, report counts, and 311 tickets are left out.",
   },
   {
     id: "personal",
     label: "Personal records",
-    description: "It has the same facts, for your own records.",
+    description: "A full copy for your own records.",
   },
 ];
 
@@ -65,17 +65,17 @@ export const exportStatusOptions: Array<{ id: SubmissionStatus; label: string; d
   {
     id: "open",
     label: "Open",
-    description: "Issue still happening.",
+    description: "Still happening.",
   },
   {
     id: "resolved",
     label: "Resolved",
-    description: "Repairs complete.",
+    description: "Fixed.",
   },
   {
     id: "archived",
     label: "Archived",
-    description: "Record closed for now.",
+    description: "Closed for now.",
   },
 ];
 
@@ -88,19 +88,19 @@ export const stageOptions: Array<{ id: Stage; label: string; description: string
   {
     id: "B",
     label: `B. ${stages.B}`,
-    description: "You wrote once, and the problem is not fixed.",
+    description: "You wrote once and it still isn't fixed.",
   },
   {
     id: "C",
     label: `C. ${stages.C}`,
-    description: "You sent a follow-up, and the problem is still not fixed.",
+    description: "You followed up and it still isn't fixed.",
   },
 ];
 
 export const evidenceSafetyChecklist = [
   "Evidence stays private.",
   "Do not upload photos that show faces, names, mail labels, unit numbers, leases, or ID documents.",
-  "If a photo is blurry or dark, take it again before you upload it.",
+  "Retake blurry or dark photos.",
   "Remove location data if you can.",
 ];
 
@@ -108,7 +108,7 @@ export const evidenceSafetyChecklist = [
 export const evidenceSafetySummary =
   "Do not upload photos with faces, names, mail labels, unit numbers, leases, or ID documents. Retake blurry or dark photos.";
 
-export const freeTextSafetyNote = "Write short facts only, with no names or unit numbers.";
+export const freeTextSafetyNote = "Keep it short, and leave out names and unit numbers.";
 
 export const detailWarningThreshold = detailCharacterLimit - 40;
 

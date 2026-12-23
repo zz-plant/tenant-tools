@@ -213,10 +213,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
   panel={{
     title: "Key required",
     titleAs: "h2",
-    helperLines: [
-      `Ask a steward for the current key for ${buildingId || "this building"}.`,
-      "Paste the key below and select Continue.",
-    ],
+    helperLines: [`Ask a steward for the current key for ${buildingId || "this building"}.`],
   }}
   panelSection={{ class: "panel dashboard-grid", id: "records", "aria-labelledby": "records-title" }}
 >
@@ -233,7 +230,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     <header class="hero hero-single">
       <div class="hero-main">
         {buildingId ? <StreetSign address={buildingId} as="h1" /> : <h1>Building page</h1>}
-        {!hasAccess && <p class="tagline">This page is for residents only. Open the link from your building group, or enter the key.</p>}
+        {!hasAccess && <p class="tagline">This page is for residents. Use the link from your building group, or enter the key.</p>}
       </div>
     </header>
 
@@ -244,7 +241,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
             <h2 id="next-up-title">{signRecord.step.label}</h2>
             <p>
               {formatIssueLabel(signRecord.record.issueLabel)}. Day {daysOpen(startOf(signRecord.record), today)}.{" "}
-              {signRecord.step.note ?? "The dates from the record are filled in for you."}
+              {signRecord.step.note ?? "The dates are already filled in."}
             </p>
             <a class="button" href={signRecord.step.href}>{nextStepButtonLabel(signRecord.step)}</a>
           </div>
@@ -255,14 +252,14 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
               {nextLocked?.step
                 ? `${formatIssueLabel(nextLocked.record.issueLabel)}: ${nextLocked.step.label}.`
                 : grouped.open.length > 0
-                  ? "Add a dated fact on a record when something changes."
-                  : "No open problems are saved for this building."}
+                  ? "When something changes, open the problem and add it."
+                  : "No open problems right now."}
             </p>
           </div>
         )}
         <div class="next-actions">
           <a class="button" href={draftNoticeUrl}>Report a problem</a>
-          <a class="button button-secondary" href="#open-list">Me too on a problem</a>
+          <a class="button button-secondary" href="#open-list">Tap “Me too” on a problem</a>
         </div>
         {/* On phones the Group tools list is below every problem. These links reach the tools from the top. */}
         <nav class="tool-chips" aria-label="Group tools">
@@ -285,7 +282,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
           <h2 id="records-title">Open problems</h2>
           <p class="board-count tabular" data-status-count="open">{formatResidentReportCount(grouped.open.length)}</p>
         </div>
-        <p class="helper">Tap “Me too” if you have the same problem. No names are saved.</p>
+        <p class="helper">Have the same problem? Tap “Me too”. Your name isn't saved.</p>
 
         {issueCounts.length > 1 && (
           <nav class="quick-filter-bar" aria-label="Show one problem type">
@@ -316,7 +313,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
 
         {stopFilter && (
           <p class="helper stop-filter-note" role="status">
-            Showing the problems that can take this step now: {stopFilterLabel}.{" "}
+            Ready for this step: {stopFilterLabel}.{" "}
             <a href={buildStopFilterUrl(null)}>Show all problems</a>
           </p>
         )}
@@ -337,7 +334,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
             {status === "open" && grouped.open.length === 0 && (
               <p class="helper">
                 {stopFilter
-                  ? "No problems can take this step now."
+                  ? "Nothing is ready for this step yet."
                   : totalFiltered === 0 && issueFilter !== "all"
                     ? "No problems of this type."
                     : "No open problems."}
@@ -417,7 +414,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                         </button>
                       </label>
                       <p class="helper" data-status-note={record.id} role="status" aria-live="polite"></p>
-                      <p class="helper">Use this only after residents confirm the issue is fixed.</p>
+                      <p class="helper">Check with residents that it's fixed first.</p>
                       {mergeTargetsFor(record).length > 0 && (
                         <label class="steward-inline">
                           <span>Duplicate of</span>
@@ -450,11 +447,11 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
 
         {hiddenClosedCount > 0 && (
           <p class="helper">
-            All open problems are listed. {hiddenClosedCount} older resolved or archived {hiddenClosedCount === 1 ? "record is" : "records are"} not shown. The printable summary has all of them.
+            Every open problem is here. {hiddenClosedCount} older resolved or archived {hiddenClosedCount === 1 ? "record is" : "records are"} only in the printable summary.
           </p>
         )}
         <p class="helper">
-          Wins logged: {wins.total}. Small counts show as &lt;3 to protect residents. Counts are resident-reported and not verified.
+          Wins so far: {wins.total}. Counts under 3 show as &lt;3 for privacy. Counts come from residents and aren't verified.
         </p>
         {patterns.rows.length > 0 && <TimeMap months={patterns.months} rows={patterns.rows} issueHref={buildFilterUrl} />}
         {areaMap?.show && <AreaMap map={areaMap} issueHref={buildFilterUrl} />}
@@ -479,7 +476,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     </ul>
     <div class="helper-card building-share no-print">
       <p><strong>Share the building list</strong></p>
-      <p class="helper">The message has the number of open problems and the link. It does not include the key.</p>
+      <p class="helper">Neighbors will get the link and the number of open problems. The key isn't included.</p>
       <div class="share-actions">
         <a class="button" href={buildingWhatsAppUrl} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
         <button
@@ -514,8 +511,8 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     <aside class="panel sidebar-panel" aria-labelledby="aside-title">
       <h2 id="aside-title">Who can see this page</h2>
       <ul class="submission-detail-list">
-        <li>You need the building key to open it.</li>
-        <li>It never shows names or unit numbers.</li>
+        <li>Only people with the building key.</li>
+        <li>Names and unit numbers are never shown.</li>
         <li>Photos stay private.</li>
       </ul>
     </aside>
@@ -523,9 +520,9 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
   <Fragment slot="after-main">
     <BlockSkyline />
     <footer class="site-footer">
-      <p>This page does not show names, unit numbers, or photos.</p>
+      <p>Names, unit numbers, and photos aren't shown here.</p>
       {hasAccess && (
-        <p><a class="footer-action" href="?forget=1">Forget key on this device</a>. Use this on a shared phone.</p>
+        <p><a class="footer-action" href="?forget=1">Forget key on this device</a> if you share this phone.</p>
       )}
     </footer>
   </Fragment>

@@ -79,7 +79,7 @@ const current = siteNav ? currentSiteSection(Astro.url.pathname) : undefined;
         </a>
       )}
 
-      <span class="app-badge app-badge-privacy" title="There is no login, and this site does not ask for your name.">
+      <span class="app-badge app-badge-privacy" title="You don't need to log in or give your name.">
         Private mode
       </span>
 
@@ -87,7 +87,7 @@ const current = siteNav ? currentSiteSection(Astro.url.pathname) : undefined;
         href={QUICK_EXIT_PATH}
         class="app-quick-exit"
         data-quick-exit
-        title="Leave this site now. This also forgets the key on this device."
+        title="Leave this site now and remove the key from this device."
       >
         Quick exit
       </a>

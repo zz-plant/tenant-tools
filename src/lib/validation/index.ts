@@ -56,7 +56,7 @@ const softWarningChecks: Record<SoftContentWarningFlag, (value: string) => boole
 };
 
 const softWarningMessages: Record<SoftContentWarningFlag, string> = {
-  name_hint: "Do not include people's names.",
+  name_hint: "Leave out people's names.",
   accusation: "Leave out words like “illegal” or “scam”. Write only what you saw and when.",
 };
 

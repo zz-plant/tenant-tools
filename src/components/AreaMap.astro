@@ -23,7 +23,7 @@ const markers = [
 
 <section class="area-map no-print" aria-labelledby="area-map-title">
   <h3 id="area-map-title">Where in the building</h3>
-  <p class="helper">This map counts open problems by area. All units are counted together, and no floors are shown.</p>
+  <p class="helper">Open problems by area. Units are counted together, and floors aren't shown.</p>
   <svg class="area-map-drawing" viewBox="0 0 358 302" aria-hidden="true" focusable="false">
     <rect class="area-line" x="28" y="16" width="302" height="14" />
     <rect class="area-line" x="40" y="29" width="278" height="212" />
@@ -55,14 +55,14 @@ const markers = [
             ))}
           </ul>
         ) : (
-          <p class="helper">No open problems list this area.</p>
+          <p class="helper">No open problems here.</p>
         )}
       </li>
     ))}
     <li class="area-map-unlisted">
       <span>Area not listed</span>
-      <span>{map.notListed} reports. Area is optional.</span>
+      <span>{map.notListed} reports</span>
     </li>
   </ul>
-  <p class="helper">Counts are reports, with Me too. Counts under 3 show as &lt;3. This map is not in the printable summary.</p>
+  <p class="helper">Counts include “Me too” taps. Counts under 3 show as &lt;3. This map isn't in the printable summary.</p>
 </section>

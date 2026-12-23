@@ -79,12 +79,12 @@ if (root && form) {
       changeDate: fairChangeDate?.value ?? "",
     });
     if (!check) {
-      fairResult.textContent = "Add the date the notice arrived, how long you have lived here, and the start date.";
+      fairResult.textContent = "Fill in when the notice arrived, how long you've lived here, and the start date.";
       return;
     }
     fairResult.textContent = check.onTime
-      ? `The notice gave ${check.daysGiven} days. The rule asks for at least ${check.requiredDays} days.`
-      : `The notice gave ${check.daysGiven} days. The rule asks for at least ${check.requiredDays} days. ` +
+      ? `You got ${check.daysGiven} days' notice. The rule is at least ${check.requiredDays} days.`
+      : `You got ${check.daysGiven} days' notice. The rule is at least ${check.requiredDays} days. ` +
         `To be on time, it had to arrive by ${formatTimelineDate(check.latestOnTimeDate)}. ` +
         "Ask legal aid or a tenant group what this means for you.";
   };
@@ -106,15 +106,15 @@ if (root && form) {
       entryTime: entryTime?.value ?? "",
     });
     if (!check) {
-      entryResult.textContent = "Add the date the notice arrived and the date they plan to enter.";
+      entryResult.textContent = "Fill in when the notice arrived and when they plan to enter.";
       return;
     }
     const given = check.hoursGiven === undefined ? `${check.daysGiven} days` : `${check.hoursGiven} hours`;
     const lines: string[] = [];
     if (check.result === "on_time") {
-      lines.push(`The notice gave ${given}. The rule asks for at least 2 days (48 hours).`);
+      lines.push(`You got ${given}' notice. The rule is at least 2 days (48 hours).`);
     } else if (check.result === "late") {
-      lines.push(`The notice gave ${given}. The rule asks for at least 2 days (48 hours).`);
+      lines.push(`You got ${given}' notice. The rule is at least 2 days (48 hours).`);
       if (check.latestOnTime) {
         lines.push(
           `To be on time, it had to arrive by ${formatTimelineDate(check.latestOnTime.date)} at ${formatTime(check.latestOnTime.time)}.`
@@ -218,12 +218,12 @@ if (root && form) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload?.error || "We could not save this fact.");
+        throw new Error(payload?.error || "We couldn't save this. Try again.");
       }
       setStatus("Added to the timeline.");
       window.location.reload();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "We could not save this fact.");
+      setStatus(error instanceof Error ? error.message : "We couldn't save this. Try again.");
       if (submitButton) {
         submitButton.disabled = false;
         submitButton.textContent = "Add to timeline";
@@ -246,12 +246,12 @@ if (root && form) {
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-          throw new Error(payload?.error || "We could not remove this fact.");
+          throw new Error(payload?.error || "We couldn't remove this. Try again.");
         }
         window.location.reload();
       } catch (error) {
         button.disabled = false;
-        setStatus(error instanceof Error ? error.message : "We could not remove this fact.");
+        setStatus(error instanceof Error ? error.message : "We couldn't remove this. Try again.");
       }
     });
   });

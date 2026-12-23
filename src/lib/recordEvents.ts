@@ -142,7 +142,7 @@ export const recordEventDefinitions: Record<RecordEventType, RecordEventDefiniti
     refPrefix: "number",
   },
   ward_office_asked: {
-    label: "Ward office asked for help",
+    label: "Asked the ward office for help",
     group: "city",
     dateLabel: "Date you asked",
   },
@@ -253,13 +253,13 @@ export const validateRecordEventInput = (
 
   const date = typeof data.date === "string" ? data.date : "";
   if (!isValidDateString(date)) {
-    errors.push("Date is invalid.");
+    errors.push("Check the date.");
   } else if (!definition.allowsFuture && date > addDaysIso(today, 1)) {
-    errors.push("This date cannot be in the future.");
+    errors.push("The date can't be in the future.");
   } else if (date > addDaysIso(today, maxFutureDays)) {
-    errors.push("This date is too far in the future.");
+    errors.push("The date is too far in the future.");
   } else if (date < "2000-01-01") {
-    errors.push("Date is invalid.");
+    errors.push("Check the date.");
   }
 
   let ref: string | undefined;
@@ -324,7 +324,7 @@ const followUpSummaryLabels: Partial<Record<RecordEventType, string>> = {
   credit_given: "Credits or refunds",
   inspection_done: "City inspections",
   request_311_filed: "311 requests",
-  ward_office_asked: "Ward office asked",
+  ward_office_asked: "Asked the ward office",
   repair_completed: "Repair completed",
   fixed_after_letter: "Fixed after joint letter",
   fixed_after_311: "Fixed after 311",

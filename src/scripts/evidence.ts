@@ -19,13 +19,13 @@ const reencodeAsJpeg = async (file: File): Promise<Blob> => {
   canvas.height = Math.round(bitmap.height * scale);
   const context = canvas.getContext("2d");
   if (!context) {
-    throw new Error("This browser cannot prepare the photo.");
+    throw new Error("Your browser can't open this photo. Try another browser.");
   }
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
   if (!blob) {
-    throw new Error("This browser cannot prepare the photo.");
+    throw new Error("Your browser can't open this photo. Try another browser.");
   }
   return blob;
 };
@@ -71,14 +71,14 @@ if (root) {
         remove.className = "button button-compact button-secondary";
         remove.textContent = "Remove photo";
         remove.addEventListener("click", async () => {
-          if (!window.confirm("Remove this photo? Use this for unsafe photos, such as faces or names.")) return;
+          if (!window.confirm("Remove this photo? This is for photos that show a face, a name, or something else unsafe.")) return;
           remove.disabled = true;
           const response = await fetch(`${apiBase}/${encodeURIComponent(item.id)}`, { method: "DELETE" });
           if (response.ok) {
             setStatus("Photo removed.");
             await load();
           } else {
-            setStatus("We could not remove the photo.");
+            setStatus("We couldn't remove the photo. Try again.");
             remove.disabled = false;
           }
         });
@@ -96,7 +96,7 @@ if (root) {
         render(payload.items as EvidenceItem[]);
       }
     } catch {
-      setStatus("We could not load the photos.");
+      setStatus("We couldn't load the photos. Reload the page.");
     }
   };
 
@@ -108,7 +108,7 @@ if (root) {
     const file = fileInput?.files?.[0];
     if (!file || !confirm?.checked || !submit) return;
     submit.disabled = true;
-    setStatus("Preparing the photo. Location details are removed...");
+    setStatus("Removing location details...");
     try {
       const prepared = await reencodeAsJpeg(file);
       if (prepared.size > MAX_BYTES) {
@@ -122,13 +122,13 @@ if (root) {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(payload?.error || "We could not upload the photo.");
+        throw new Error(payload?.error || "We couldn't upload the photo. Try again.");
       }
-      setStatus("Photo saved privately.");
+      setStatus("Photo saved. Only residents with the key can see it.");
       form.reset();
       await load();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "We could not upload the photo.");
+      setStatus(error instanceof Error ? error.message : "We couldn't upload the photo. Try again.");
     } finally {
       refreshSubmitState();
     }

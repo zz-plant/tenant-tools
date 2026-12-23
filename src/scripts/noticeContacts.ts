@@ -33,12 +33,12 @@ if (root && form) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     setStatus("Saving...");
-    void send("POST", Object.fromEntries(new FormData(form)), "Could not save the card.");
+    void send("POST", Object.fromEntries(new FormData(form)), "We couldn't save this. Try again.");
   });
 
   form.querySelector("[data-contacts-clear]")?.addEventListener("click", () => {
     if (window.confirm("Clear who to send notices to for this building?")) {
-      void send("DELETE", {}, "Could not clear the card.");
+      void send("DELETE", {}, "We couldn't clear this. Try again.");
     }
   });
 }
