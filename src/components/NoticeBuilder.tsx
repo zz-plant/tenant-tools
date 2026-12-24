@@ -60,7 +60,7 @@ import type { Stage } from "./noticeBuilder/types";
 import type { BuilderNoticeContacts } from "../lib/noticeContacts";
 
 
-const detailEntries = Object.entries(fieldDefinitions);
+const detailFieldKeys = Object.keys(fieldDefinitions) as IssueFieldKey[];
 /** Timeline labels for the notice being written. Before it is saved, they are a preview. */
 const sentLabels = new Set(["Notice sent", "Follow-up sent", "Final reminder sent"]);
 
@@ -761,26 +761,15 @@ const NoticeBuilder = ({
         ? "Very simple English"
         : "English";
 
-  const detailSummaryItems = useMemo(
-    () =>
-      detailEntries
-        .map(([key, field]) => {
-          const value = String(formState[key as keyof FormState] ?? "").trim();
-          if (!value) {
-            return null;
-          }
-          return { label: field.label, value };
-        })
-        .filter(Boolean) as Array<{ label: string; value: string }>,
-    [formState]
-  );
+  // The same details that are saved, so the list never shows a field from another problem.
+  const detailSummaryItems = collectIssueDetails(formState, issueFields);
 
   const privacyStatus = useMemo(() => {
     const fieldsToScan = [
       formState.building,
       formState.location,
       formState.issueDescription,
-      ...detailSummaryItems.map((item) => item.value),
+      ...detailFieldKeys.map((key) => formState[key]),
     ];
     const flags = fieldsToScan.flatMap((value) => detectSensitiveContent(String(value || "")));
     const hasUnitHint = flags.includes("unit");
@@ -791,7 +780,7 @@ const NoticeBuilder = ({
       hasContactHint,
       hasEvidenceNote: Boolean(formState.attachment.trim()),
     };
-  }, [detailSummaryItems, formState.attachment, formState.building, formState.issueDescription, formState.location]);
+  }, [formState]);
 
   const savedMetaItems = [
     selectedPortfolio?.label ? { label: "Management company", value: selectedPortfolio.label } : null,
