@@ -10,7 +10,7 @@ The free plan allows 1,000 KV writes a day. Each resident action (a new record, 
 
 - A Cloudflare account (free).
 - A GitHub account, to copy the code.
-- A computer with [Bun](https://bun.sh) 1.2+ and Node 22.22+.
+- A computer with [Bun](https://bun.sh) 1.4.5+ and Node 22.22+.
 - About one hour.
 
 ## 1. Copy the code
@@ -84,7 +84,7 @@ Cloudflare builds and deploys `main` itself. You do not make or store an API tok
 2. Choose GitHub, then your copy of the repository. Set the branch to `main`.
 3. Build command: `bun install --frozen-lockfile && bun run typecheck && bun run test && bun run build`
 4. Deploy command: `bun run release`. It deploys, opens the main pages at `SITE_URL`, and puts the last version back if one broke.
-5. Under **Build variables**, add `SITE_URL` (your full address), `BUN_VERSION` = `1.2.14`, and `SKIP_DEPENDENCY_INSTALL` = `1`. The build command installs with Bun itself.
+5. Under **Build variables**, add `SITE_URL` (your full address), `BUN_VERSION` = `1.4.5`, and `SKIP_DEPENDENCY_INSTALL` = `1`. The build command installs with Bun itself.
 6. Builds for other branches: leave them off unless you want Cloudflare to test pull requests. If you turn them on, keep `"preview_urls": false` in `wrangler.jsonc`. A branch version uses the same KV namespace and photo bucket as your live site, so it must not have a public address.
 
 After this, every merge to `main` deploys. If a check fails, nothing is deployed. Build logs are under the Worker's **Deployments** tab.

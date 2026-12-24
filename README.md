@@ -53,7 +53,7 @@ See [`AGENTS.md`](AGENTS.md) for full required policy.
 ### Requirements
 
 - Node 22.22+
-- bun 1.2+
+- bun 1.4.5+
 
 ### Install and run
 
@@ -231,7 +231,7 @@ Never commit real keys to git.
 
 ### Troubleshooting
 
-- If `bun` is not found, install Bun 1.2+ and restart the shell.
+- If `bun` is not found, install Bun 1.4.5+ and restart the shell.
 - If `bun run test` fails on TypeScript import errors, run `bun install` again to ensure `tsx` and types are installed.
 - If shared submissions are not persisting, verify `SUBMISSIONS_KV` is bound in the active environment.
 - If `bun run deploy` fails, verify Wrangler auth and Cloudflare account access are configured in your shell.
