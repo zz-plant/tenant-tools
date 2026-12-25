@@ -62,8 +62,8 @@ const card = (value: string, label: string) =>
 
 const glance = (report: CityReport) =>
   el("div", { class: "city-records-glance" },
-    report.latest
-      ? card(report.open.toLocaleString("en-US"), `${report.open === 1 ? "violation" : "violations"} the City lists as open`)
+    report.latest || report.earlier.count > 0
+      ? card(report.open.toLocaleString("en-US"), `${report.open === 1 ? "violation" : "violations"} the City lists as open${report.earlier.count > 0 ? `, and ${report.earlier.count} more from before the present building` : ""}`)
       : card("None", "violations on file here, open or fixed"),
     report.latest &&
       card(report.latest.date, `latest inspection with violations: ${report.latest.cited} cited, ${report.latest.open} still listed as open`),
@@ -71,7 +71,7 @@ const glance = (report: CityReport) =>
       ? card(report.complaints.count.toLocaleString("en-US"), `311 building ${report.complaints.count === 1 ? "complaint" : "complaints"} since ${report.sinceYear}${report.complaints.latest ? `, the latest on ${report.complaints.latest}` : ""}`)
       : card("Not loaded", "311 building complaints. The City's site didn't answer. Try again in a minute."),
     report.hearings && report.permits
-      ? card(report.hearings.count.toLocaleString("en-US"), `hearing ${report.hearings.count === 1 ? "case" : "cases"} on building violations, and ${report.permits.count === 0 ? "no building permits" : count(report.permits.count, "building permit")} on file${report.permits.latest ? `, the latest on ${report.permits.latest}` : ""}`)
+      ? card(report.hearings.count.toLocaleString("en-US"), `hearing ${report.hearings.count === 1 ? "case" : "cases"} on building violations${report.hearings.earlier > 0 ? ` (${report.hearings.earlier} from before the present building)` : ""}, and ${report.permits.count === 0 ? "no building permits" : count(report.permits.count, "building permit")} on file${report.permits.latest ? `, the latest on ${report.permits.latest}` : ""}`)
       : card("Not loaded", "hearings and permits. The City's site didn't answer. Try again in a minute."),
   );
 
@@ -93,7 +93,7 @@ const openTable = (groups: OpenGroup[], severalAddresses: boolean, short = false
   );
 
 const openSection = (report: CityReport) => {
-  const several = new Set([...report.recent, ...report.older].flatMap((group) => group.addresses)).size > 1;
+  const several = new Set([...report.recent, ...report.older, ...report.earlier.groups].flatMap((group) => group.addresses)).size > 1;
   const size = (groups: OpenGroup[]) => groups.flatMap((group) => group.items.flatMap((item) => item.links)).length;
   return [
     el("h3", {}, `Open violations cited since ${report.sinceYear}`),
@@ -101,6 +101,10 @@ const openSection = (report: CityReport) => {
     report.older.length > 0 && el("h3", {}, "Older violations still listed as open"),
     report.older.length > 0 && el("p", { class: "helper" }, `${count(size(report.older), "record")} from before ${report.sinceYear}. Some may be out of date.`),
     report.older.length > 0 && openTable(report.older, several, true),
+    report.linked && report.earlier.count > 0 && el("h3", {}, "Open violations from before the present building"),
+    report.linked && report.earlier.count > 0 && el("p", { class: "helper" },
+      `The City gave the permit for the present building on ${report.linked.permitDate}. ${report.earlier.count === 1 ? "This record is older, so it is" : `These ${report.earlier.count} records are older, so they are`} about what stood here before. The City still lists ${report.earlier.count === 1 ? "it" : "them"} as open.`),
+    report.linked && report.earlier.count > 0 && openTable(report.earlier.groups, several, true),
   ];
 };
 
@@ -126,7 +130,7 @@ const hearingSection = (report: CityReport) =>
           el("tbody", {}, ...report.hearings.entries.map((entry) =>
             el("tr", {},
               el("td", {}, el("strong", {}, entry.date)),
-              el("td", {}, entry.result, " ", el("span", { class: "city-records-ids" }, el("a", { href: entry.href }, entry.docket))))))),
+              el("td", {}, entry.result, entry.earlier && ". This was before the present building.", " ", el("span", { class: "city-records-ids" }, el("a", { href: entry.href }, entry.docket))))))),
       ]
     : [];
 
@@ -171,8 +175,11 @@ const nearbySection = (building: Building, report: CityReport, addAddress: (addr
         el("summary", {}, "Is part of your building missing?"), el("div", { class: "helper-card-body" }, ...body));
 };
 
-const addressLine = (building: Building) => {
+const addressLine = (building: Building, report: CityReport) => {
   const all = building.addresses.map(({ address }) => address);
+  if (report.linked) {
+    return `Covers ${listAddresses(all)}. The City's data doesn't join all of these addresses, so we joined them. ${report.linked.why}`;
+  }
   if (all.length === 1) {
     return "Records filed under this one address.";
   }
@@ -181,14 +188,15 @@ const addressLine = (building: Building) => {
 };
 
 const showReport = (building: Building, report: CityReport, addAddress: (address: StreetAddress) => void) => {
-  const nothing = report.open + report.complied + report.noEntry === 0;
+  const nothing = report.earlier.count + report.open + report.complied + report.noEntry === 0;
   const heading = el("h2", {}, `City records for ${report.addresses[0]}, ${city.name}`);
   heading.tabIndex = -1;
   result?.replaceChildren(
     ...[
       el("header", { class: "report-header" },
         heading,
-        el("p", {}, addressLine(building)),
+        el("p", {}, addressLine(building, report),
+          report.linked && " ", report.linked && el("a", { href: report.linked.permit.href }, `Permit ${report.linked.permit.id}`)),
         el("p", {}, `Looked up on ${formatTimelineDate(new Date().toISOString())}.`)),
       nearbySection(building, report, addAddress),
       nothing && el("p", { class: "city-records-print-only" }, "No violations are filed under this address. The City may have filed them under another one."),

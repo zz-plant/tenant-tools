@@ -24,6 +24,7 @@
 
 - City records (`/city-records`): type any Chicago address and get the violations, 311 building complaints, hearings, and permits the City has on file, on a page to print or save. No key needed. It names no owner and leaves out inspectors' notes, because they can name an apartment. The browser asks the City's open data site directly, so the address never reaches Tenant Tools.
 - City records joins the addresses the City files for one building, using its property number and building outlines. When the City does not join them, as with some corner buildings, the page lists nearby addresses that have violations and asks the resident which ones are the same building.
+- City records: three corner buildings that the City files under two streets now show all their records from any of their addresses. The page says why the addresses are together and links the building permit. Records from before the present building was permitted are in their own list and are not in its count of open violations.
 
 ### Changed
 

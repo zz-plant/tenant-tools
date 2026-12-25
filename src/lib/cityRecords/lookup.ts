@@ -6,13 +6,14 @@
  * can name an apartment or a person), the inspector's id, the respondents at a hearing, or the
  * contacts on a permit (they name owners). tests/city-records.test.ts checks this.
  *
- * The City can file one building under several addresses. Three things find them:
+ * The City can file one building under several addresses. Four things find them:
  * 1. `property_group` on a violation joins the addresses of one property.
  * 2. A building outline has an address range, such as 1435 to 1441.
- * 3. If neither one joins two addresses, `nearby` lists other addresses a few steps away that have
+ * 3. `linkedBuildings` in the city pack lists buildings that someone checked in the City's permits.
+ * 4. If none of these joins two addresses, `nearby` lists other addresses a few steps away that have
  *    violations. The page asks the resident, because a neighbor's building can be just as close.
  */
-import type { CityOpenData } from "../../cities/types";
+import type { CityOpenData, LinkedBuilding } from "../../cities/types";
 import { addressKey, nameVariants, type StreetAddress, type TypedAddress } from "./address";
 
 export type CityFetch = (url: string, init?: RequestInit) => Promise<Response>;
@@ -113,7 +114,7 @@ export const findStreet = async (context: LookupContext, typed: TypedAddress): P
 
 /* ---------- 2. Which addresses ---------- */
 
-export type FoundBecause = "typed" | "added" | "property" | "outline";
+export type FoundBecause = "typed" | "added" | "linked" | "property" | "outline";
 
 export type BuildingAddress = { address: StreetAddress; because: FoundBecause };
 
@@ -126,6 +127,8 @@ export type NearbyBuilding = {
 export type Building = {
   addresses: BuildingAddress[];
   propertyGroups: string[];
+  /** Set when the city pack lists this building. */
+  linked: LinkedBuilding | null;
   nearby: NearbyBuilding[];
   /** False when the City gave no map point for the address, so nearby addresses were not checked. */
   nearbyChecked: boolean;
@@ -165,6 +168,9 @@ const metersBetween = (a: { latitude: number; longitude: number }, b: { latitude
 
 const groupedColumns = "property_group, street_number, street_direction, street_name, street_type";
 
+export const linkedAddresses = ({ streets }: LinkedBuilding): StreetAddress[] =>
+  streets.flatMap(({ numbers, ...street }) => numbers.map((number) => ({ number, ...street })));
+
 /** `seeds`: the typed address first, then any address the resident added. */
 export const findBuilding = async (context: LookupContext, seeds: StreetAddress[]): Promise<Building> => {
   const { data } = context;
@@ -178,6 +184,10 @@ export const findBuilding = async (context: LookupContext, seeds: StreetAddress[
   };
   const has = (address: StreetAddress) => found.has(addressKey(address, streetAliases));
   seeds.forEach((address, index) => add(address, index === 0 ? "typed" : "added"));
+  const linked = data.linkedBuildings.find((building) => linkedAddresses(building).some(has)) ?? null;
+  if (linked) {
+    linkedAddresses(linked).forEach((address) => add(address, "linked"));
+  }
 
   const outlineWhere = seeds
     .map((address) =>
@@ -228,7 +238,7 @@ export const findBuilding = async (context: LookupContext, seeds: StreetAddress[
     ...seeds.map((address) => point(seedPoints.find((row) => Number(row.street_number) === address.number))),
   ].filter((origin) => origin !== null).slice(0, 4);
   if (origins.length === 0) {
-    return { addresses: [...found.values()], propertyGroups, nearby: [], nearbyChecked: false };
+    return { addresses: [...found.values()], propertyGroups, linked, nearby: [], nearbyChecked: false };
   }
 
   const circles = origins.map(({ latitude, longitude }) => `within_circle(location, ${latitude}, ${longitude}, ${NEARBY_METERS})`).join(" or ");
@@ -240,7 +250,7 @@ export const findBuilding = async (context: LookupContext, seeds: StreetAddress[
       `select ${groupedColumns}, avg(latitude) as latitude, avg(longitude) as longitude, count(*) as records where ${circles} group by ${groupedColumns} limit 500`
     );
   } catch {
-    return { addresses: [...found.values()], propertyGroups, nearby: [], nearbyChecked: false };
+    return { addresses: [...found.values()], propertyGroups, linked, nearby: [], nearbyChecked: false };
   }
   const streetsHere = new Set([...found.values()].map(({ address }) => addressKey({ ...address, number: 0 }, streetAliases)));
   const nearby = new Map<string, NearbyBuilding & { otherStreet: boolean }>();
@@ -268,6 +278,7 @@ export const findBuilding = async (context: LookupContext, seeds: StreetAddress[
   return {
     addresses: [...found.values()],
     propertyGroups,
+    linked,
     nearby: [...nearby.values()]
       .sort((a, b) => Number(b.otherStreet) - Number(a.otherStreet) || a.meters - b.meters)
       .slice(0, NEARBY_MAX)
@@ -287,7 +298,7 @@ export const violationColumns =
 export const requestColumns =
   "sr_number, sr_type, status, created_date, closed_date, duplicate, street_number, street_direction, street_name, street_type";
 export const hearingColumns =
-  "docket_number, hearing_date, case_disposition, street_number, street_direction, street_name, street_type";
+  "docket_number, hearing_date, violation_date, case_disposition, street_number, street_direction, street_name, street_type";
 export const permitColumns = "permit_, permit_type, issue_date, street_number, street_direction, street_name";
 
 /** `null` means the City's site did not answer for that table. It is not zero. */

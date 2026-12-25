@@ -14,6 +14,16 @@ export type Issue311Guidance = {
 };
 
 /** The city's open data site (Socrata) and the tables the City records page reads (src/lib/cityRecords). */
+/** One building whose addresses the city's data does not join. Someone checked it in the permits. */
+export type LinkedBuilding = {
+  /** Spelled as in the city's street list. */
+  streets: ReadonlyArray<{ direction: string; name: string; type: string; numbers: readonly number[] }>;
+  /** One or two sentences for the page. No owner and no company. */
+  why: string;
+  /** The permit to build what stands there now. The date is YYYY-MM-DD. */
+  permit: { id: string; date: string };
+};
+
 export type CityOpenData = {
   /** Site address with no trailing slash. */
   siteUrl: string;
@@ -35,6 +45,7 @@ export type CityOpenData = {
   buildingsDepartment: string;
   /** Names the city uses for one street. Its tables do not agree with each other. */
   streetAliases: readonly (readonly string[])[];
+  linkedBuildings: readonly LinkedBuilding[];
   /** The city's short violation names in plain words, keyed by `violation_description`. */
   violationWords: Readonly<Record<string, string>>;
 };
