@@ -1,6 +1,12 @@
 {
   "lang": "es",
   "entries": {
+    "builder.notice_not_reviewed": {
+      "text": "Nadie ha revisado todavía una traducción de este aviso, así que por ahora está en inglés.",
+      "status": "draft",
+      "source_hash": "a491c13d",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
     "help.city.item.0.description": {
       "text": "Busque un pedido al 311 por su número.",
       "status": "draft",
@@ -38,7 +44,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.help.item.2.description": {
-      "text": "Ayuda legal gratis para personas que enfrentan un desalojo en el condado de Cook.",
+      "text": "Ayuda legal gratis para personas que enfrentan un desahucio en el condado de Cook.",
       "status": "draft",
       "source_hash": "6768b207",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -86,7 +92,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "help.unions.note": {
-      "text": "Los sindicatos de inquilinos ayudan a los vecinos a actuar juntos. Hable con asistencia legal antes de cambiar cómo paga la renta.",
+      "text": "Los sindicatos de inquilinos ayudan a los vecinos a actuar juntos. Hable con un servicio de asistencia legal antes de cambiar cómo paga el alquiler.",
       "status": "draft",
       "source_hash": "af77f56d",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -110,25 +116,25 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.deposit.title": {
-      "text": "Intereses del depósito de seguridad",
+      "text": "Tasas de interés del depósito de garantía",
       "status": "draft",
       "source_hash": "f3f05d32",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.deposit.unknown": {
-      "text": "La Ciudad publica cada año la tasa de interés para los depósitos de seguridad.",
+      "text": "La Ciudad publica cada año la tasa de interés para los depósitos de garantía.",
       "status": "draft",
       "source_hash": "d0c173a8",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.eviction.fallback": {
-      "text": "Solo el alguacil puede hacer un desalojo, con una orden de la corte.",
+      "text": "Solo el alguacil puede hacer un desahucio, con una orden de la corte.",
       "status": "draft",
       "source_hash": "c686cc3c",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.eviction.note": {
-      "text": "Los propietarios no pueden desalojar por su cuenta (por ejemplo, cambiar las cerraduras o usar la fuerza).",
+      "text": "Los propietarios no pueden desahuciar por su cuenta (por ejemplo, cambiar las cerraduras o usar la fuerza).",
       "status": "draft",
       "source_hash": "d690dbb0",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -140,13 +146,13 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.eviction.title": {
-      "text": "Quién puede hacer un desalojo",
+      "text": "Quién puede hacer un desahucio",
       "status": "draft",
       "source_hash": "8dc0a676",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.heat.exception.0": {
-      "text": "Algunos edificios usan un solo sistema para calefacción y aire frío. En esos edificios, el mínimo puede ser 64°F a toda hora cerca del inicio y del final de la temporada de calefacción.",
+      "text": "Algunos edificios usan un solo sistema para la calefacción y el aire acondicionado. En esos edificios, el mínimo puede ser 64°F a toda hora cerca del inicio y del final de la temporada de calefacción.",
       "status": "draft",
       "source_hash": "7188f40d",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -206,7 +212,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "ref.rlto_summary.summary": {
-      "text": "La Ciudad publica un resumen corto de las reglas para inquilinos y propietarios. El propietario debe adjuntarlo a cada contrato de arrendamiento.",
+      "text": "La Ciudad publica un resumen corto de las reglas para inquilinos y propietarios. El propietario debe adjuntarlo a cada contrato de alquiler.",
       "status": "draft",
       "source_hash": "a5f5d9f2",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -242,7 +248,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rights.section.reference": {
-      "text": "Calefacción, depósitos y desalojos",
+      "text": "Calefacción, depósitos y desahucios",
       "status": "draft",
       "source_hash": "56554163",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -290,7 +296,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.deposit_return.title": {
-      "text": "Devolución del depósito de seguridad: 45 días",
+      "text": "Devolución del depósito de garantía: 45 días",
       "status": "draft",
       "source_hash": "a9b6ea13",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -308,13 +314,13 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.entry_notice.summary": {
-      "text": "El propietario debe avisar por lo menos dos días antes de entrar a su unidad, excepto en una emergencia.",
+      "text": "El propietario debe avisar con al menos dos días de antelación antes de entrar a su unidad, excepto en una emergencia.",
       "status": "draft",
       "source_hash": "4c921c4e",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.entry_notice.title": {
-      "text": "Entrada del propietario: aviso de dos días",
+      "text": "Entrada del propietario: aviso con dos días de antelación",
       "status": "draft",
       "source_hash": "df116083",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -332,7 +338,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.essential_services.detail.2": {
-      "text": "Hable con asistencia legal antes de retener la renta o de mudarse.",
+      "text": "Hable con un servicio de asistencia legal antes de retener el alquiler o de mudarse.",
       "status": "draft",
       "source_hash": "6ca47598",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -374,19 +380,19 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.fair_notice.summary": {
-      "text": "Antes de subir la renta o de terminar un contrato, el propietario debe dar un aviso por escrito. El tiempo depende de cuánto tiempo ha vivido usted allí.",
+      "text": "Antes de subir el alquiler o de terminar un contrato de alquiler, el propietario debe dar un aviso por escrito. El tiempo depende de cuánto tiempo ha vivido usted allí.",
       "status": "draft",
       "source_hash": "6a18568c",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.fair_notice.title": {
-      "text": "Aviso antes de un aumento de renta o de no renovar el contrato",
+      "text": "Aviso antes de un aumento del alquiler o de no renovar el contrato",
       "status": "draft",
       "source_hash": "e342d291",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.late_fee.detail.0": {
-      "text": "Ejemplo: la renta es $1,200 al mes. El cargo por pago atrasado puede ser como máximo $10 más $35, es decir, $45.",
+      "text": "Ejemplo: el alquiler es de $1,200 al mes. El cargo por pago tardío puede ser como máximo $10 más $35, es decir, $45.",
       "status": "draft",
       "source_hash": "db6084ce",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -398,13 +404,13 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.late_fee.summary": {
-      "text": "El cargo por pagar la renta tarde puede ser como máximo $10 al mes por los primeros $500 de renta, más el 5% de la renta que pase de $500.",
+      "text": "El cargo por pago tardío del alquiler puede ser como máximo $10 al mes por los primeros $500 de alquiler, más el 5% de la parte del alquiler que pase de $500.",
       "status": "draft",
       "source_hash": "cc3088af",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.late_fee.title": {
-      "text": "Límite del cargo por pago atrasado",
+      "text": "Límite del cargo por pago tardío",
       "status": "draft",
       "source_hash": "b2b7f36e",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -458,7 +464,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.repair_request.detail.0": {
-      "text": "Antes de retener la renta o de pagar una reparación usted mismo, hable con asistencia legal. Estas opciones tienen pasos que debe seguir.",
+      "text": "Antes de retener el alquiler o de pagar una reparación por su cuenta, hable con un servicio de asistencia legal. Estas opciones tienen pasos que debe seguir.",
       "status": "draft",
       "source_hash": "d0ec3174",
       "note": "Draft. Needs review by a fluent community reviewer."
@@ -494,7 +500,7 @@
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.retaliation.summary": {
-      "text": "Un propietario no puede terminar su contrato, subir la renta, quitar servicios, negarse a renovar o empezar un desalojo porque usted pidió reparaciones de buena fe.",
+      "text": "Un propietario no puede terminar su contrato de alquiler, subir el alquiler, quitar servicios, negarse a renovar o empezar un desahucio porque usted pidió reparaciones de buena fe.",
       "status": "draft",
       "source_hash": "8d348a10",
       "note": "Draft. Needs review by a fluent community reviewer."

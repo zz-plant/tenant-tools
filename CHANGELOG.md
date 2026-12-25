@@ -24,6 +24,7 @@
 
 ### Changed
 
+- Spanish drafts for reviewers: notices for the 12 problems in the menu follow today's English line by line, and doors, trash, parking, City work, and damage have a draft for the first time. The rules guide drafts use the words in the City's Spanish RLTO summary. Residents still see English until a fluent reviewer checks a line (AGENTS.md §14).
 - Wording on the home page, building page, canvass page, maps, status messages, and link preview images sounds more natural. Lines name the person who acts instead of the page or the record. The copy checklist says how.
 - Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.
 - Notices are written in full sentences. Before, the Standard English notices used form labels, such as "Condition today: heat still not working." Now they say "The heat is still not working." The dates, requests, and next steps are the same. The lockout notice and all rules text did not change.
