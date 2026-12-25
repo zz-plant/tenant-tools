@@ -1,6 +1,7 @@
 import { helpResourceGroups } from "../../data/helpResources";
 import { city } from "../../cities";
 import heat from "../../data/rules/chicago/heat.json";
+import lockoutHelp from "../../data/rules/chicago/lockout_help.json";
 import provisions from "../../data/rules/chicago/rlto_provisions.json";
 import summary from "../../data/rules/chicago/rlto_summary.json";
 import depositRates from "../../data/rules/chicago/security_deposit_interest_rates.json";
@@ -26,7 +27,7 @@ type Source = { title: string; url: string };
 /** Every page once. A rule source wins over a plain link to the same page. */
 export const listWatchedPages = (): WatchedPage[] => {
   const ruleSources = [
-    ...[heat, provisions, summary, depositRates, eviction].flatMap((data) => (data as { sources: Source[] }).sources),
+    ...[heat, provisions, summary, depositRates, eviction, lockoutHelp].flatMap((data) => (data as { sources: Source[] }).sources),
     ...(proposals as { proposals: Array<{ sources: Source[] }> }).proposals.flatMap((proposal) => proposal.sources),
   ].map(({ title, url }) => ({ title, url, watchText: isOfficial(url) }));
   const links = [

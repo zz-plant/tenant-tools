@@ -15,6 +15,7 @@ import {
   withLeaseQuote,
 } from "../src/components/noticeBuilder/logic";
 import { lintVerySimpleEnglish } from "../src/lib/copyLint";
+import { withNothingReviewed } from "./helpers/catalogs";
 
 const now = new Date("2026-09-23T15:00:00");
 const leak = issueOptions.find((option) => option.id === "leak");
@@ -83,14 +84,16 @@ describe("buildNoticeText", () => {
   });
 
   it("uses the English notice, in the chosen English style, for Spanish and Polish until reviewed", () => {
-    const heat = issueOptions.find((option) => option.id === "heat");
-    for (const simpleEnglish of [true, false]) {
-      const english = buildNoticeText({ ...createInitialFormState(now), building: "2400 W Wabansia", simpleEnglish }, heat, now);
-      for (const language of ["es", "pl"]) {
-        const state = { ...createInitialFormState(now), building: "2400 W Wabansia", language, simpleEnglish };
-        assert.equal(buildNoticeText(state, heat, now), english, `${language} simple=${simpleEnglish}`);
+    withNothingReviewed(() => {
+      const heat = issueOptions.find((option) => option.id === "heat");
+      for (const simpleEnglish of [true, false]) {
+        const english = buildNoticeText({ ...createInitialFormState(now), building: "2400 W Wabansia", simpleEnglish }, heat, now);
+        for (const language of ["es", "pl"]) {
+          const state = { ...createInitialFormState(now), building: "2400 W Wabansia", language, simpleEnglish };
+          assert.equal(buildNoticeText(state, heat, now), english, `${language} simple=${simpleEnglish}`);
+        }
       }
-    }
+    });
   });
 
   it("falls back to English when a language has no template", () => {

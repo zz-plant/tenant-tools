@@ -4,6 +4,9 @@
 
 ### Added
 
+- Notice builder, "Locked out, or landlord shut off utilities", first in the problem menu. It shows who to call before anything else: 911, 311, and two free tenant groups. Then it asks what happened and writes the notice. The follow-up opens the next day, not after three days.
+- Notice builder, "Security deposit not returned". The resident enters a move-out date and sees the last day for the list of charges (30 days) and for the deposit (45 days). The follow-up opens after the 45 days.
+- Neither one is saved to the building's record. Each is about one household, so a record could show neighbors who it is about.
 - Steward tools, "Add several buildings": paste up to 20 street addresses, one on each line, and get a key and resident link for each new building at once. A building that already has a key keeps its key. "Copy all keys and resident links" copies them in one step. Keys are shown only once.
 - Steward tools: a "Public menu" column. A steward can hide a building from the building menu on the notice builder home page, or show it again. The key does not change. A hidden building still shows for a device whose key opens it. Buildings added with "Add several buildings" are hidden unless the steward ticks "Show these buildings in the public building menu now".
 - Steward tools, "Compare buildings" (`/steward/compare`): one private page with counts for every building. Open problems, new in 30 days, oldest open, times asked, open with a 311 request, "Me too" on open problems, and fixed in 90 days. It lists problem types open in more than one building. Counts only: no record text, zones, ticket numbers, or photos. It does not say who owns or manages a building. Print or save as PDF.
@@ -24,12 +27,15 @@
 
 ### Changed
 
+- Spanish drafts for reviewers: notices for the 12 problems in the menu follow today's English line by line, and doors, trash, parking, City work, and damage have a draft for the first time. The rules guide drafts use the words in the City's Spanish RLTO summary. Residents still see English until a fluent reviewer checks a line (AGENTS.md §14).
 - Wording on the home page, building page, canvass page, maps, status messages, and link preview images sounds more natural. Lines name the person who acts instead of the page or the record. The copy checklist says how.
 - Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.
 - Notices are written in full sentences. Before, the Standard English notices used form labels, such as "Condition today: heat still not working." Now they say "The heat is still not working." The dates, requests, and next steps are the same. The lockout notice and all rules text did not change.
 - Wording in the notice builder, group kit, record page, letters page, steward tools, and share messages sounds more natural, and names the person who acts. "Add a dated fact" is now "Add an update". The rules text and the lockout notice did not change.
 - Very simple English notices say "This started on" and "I first messaged you about this on" instead of the labels "Start date:" and "First message:".
 - English notices and the 311 call script write dates as "Dec 23, 2026". Before, they said "2026-12-23".
+- The lockout notice says what happened in the resident's own words, or from quick answers. Before, it used the form label "Statement received: [LOCK ME OUT / SHUT OFF UTILITIES]". The deposit notices ask for the deposit, the list of charges, and a date. They do not say the deposit is late.
+- The lockout and deposit rules say which small buildings they cover (Municipal Code 5-12-020).
 - A notice is ready only when nothing is missing from it. Before, "Notice ready to send" could show while the text still said "[DATE]" or "[LOCATION]", and it could be copied or sent like that. Now step 1 asks for what the notice needs, and Copy, Email, and Text wait for the answers. A resident who does not know the exact date can say so, and the notice leaves the date out. The 311 script and the inspector summary have no leftover blanks either.
 - "Also saved with the record" lists only what is saved for the chosen problem. Before, every problem showed "Time you checked the temperature", and details typed for one problem stayed on the list after switching to another.
 - A heat record saves the time only when a temperature was entered. Before, it always saved the time the form was opened as "Time you checked the temperature". Records saved earlier do not change.

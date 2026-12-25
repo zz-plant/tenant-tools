@@ -1,5 +1,5 @@
 import { fieldDefinitions, issue311Guidance } from "../../data/noticeData";
-import type { IssueOption } from "../../data/notice/types";
+import type { IssueOption, NextStepDefinition } from "../../data/notice/types";
 import { getRuleCardsForIssue } from "../../data/rules";
 import { addDays, formatCalendarDate, formatDate, formatTimelineDate, getCurrentTime } from "../../lib/dateUtils";
 import { fill311Script, fillTemplate, noticeUnlockDays } from "../../lib/noticeUtils";
@@ -111,7 +111,6 @@ const noticeFacts: Record<string, NoticeFact> = {
   "START DATE": { field: "startDate", question: "When did this problem start?" },
   DATE: { field: "eventDate", question: "What day did this happen?", unknownField: "eventDateUnknown" },
   DATES: { field: "eventDates", question: "What days did this happen?", unknownField: "eventDateUnknown" },
-  "DATE/TIME": { field: "eventDateTime", question: "When did this happen?" },
   "DATE OF FIRST MESSAGE": {
     field: "firstMessageDate",
     question: "When did you first message management about this?",
@@ -122,7 +121,7 @@ const noticeFacts: Record<string, NoticeFact> = {
   ISSUE: { field: "issueDescription", question: "What is the problem?" },
   "ROACHES/RATS/BEDBUGS": { field: "pestType", question: "What pests did you see?" },
   "ELEVATOR / GARAGE DOOR / HALL LIGHTS / TRASH ROOM": { field: "commonArea", question: "What isn't working?" },
-  "LOCK ME OUT / SHUT OFF UTILITIES": { field: "lockoutAction", question: "What did management say or do?" },
+  "WHAT HAPPENED": { field: "lockoutAction", question: "What happened?" },
   "WHAT I CANNOT USE": { field: "cannotUse", question: "What can't you use?" },
   REASON: { field: "reason", question: "Why can't you use your parking space?" },
   "TRASH CHANGE": { field: "trashChange", question: "What changed with the trash?" },
@@ -241,6 +240,10 @@ export const withLeaseQuote = (text: string, state: Pick<FormState, "leaseSectio
   return `${text.replace(/\n+$/, "")}\nMy lease, section ${section}, says: "${quote}"\n\n`;
 };
 
+/** When the problem started. For one household's problem, the date it happened or the move-out date. */
+export const getCaseStartDate = (state: FormState, issue: IssueOption | undefined) =>
+  issue?.personal ? state[issue.personal.dateField] : state.startDate;
+
 const dayMs = 1000 * 60 * 60 * 24;
 
 /** Days from start to today. Negative when the start date is in the future. */
@@ -268,7 +271,7 @@ export type NextStep = {
   reminderDate: string;
 };
 
-const nextStepDefinitions = [
+const nextStepDefinitions: readonly NextStepDefinition[] = [
   {
     label: "Send the first notice",
     unlockDay: 0,
@@ -297,12 +300,14 @@ export const buildNextSteps = ({
   today,
   building,
   issueLabel,
+  steps = nextStepDefinitions,
   now = new Date(),
 }: {
   startDate: string;
   today: string;
   building: string;
   issueLabel?: string;
+  steps?: readonly NextStepDefinition[];
   now?: Date;
 }): NextStep[] => {
   // Noon local time: "2026-10-21" alone parses as UTC midnight, which is the day before in Chicago.
@@ -311,7 +316,7 @@ export const buildNextSteps = ({
   const label = issueLabel || "maintenance issue";
   const buildingLabel = building || "your building";
 
-  return nextStepDefinitions.map((step) => {
+  return steps.map((step) => {
     const reminderDate = start ? addDays(start, step.unlockDay) : null;
     const calendarDate = reminderDate ? formatCalendarDate(reminderDate) : "";
     const calendarLink = reminderDate

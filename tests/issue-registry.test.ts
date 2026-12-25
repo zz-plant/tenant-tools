@@ -44,6 +44,8 @@ describe("issue registry", () => {
       issueOptions.map((issue) => issue.id),
       ["heat", "leak", "pests", "entry", "common", "access", "trash", "parking", "city-work", "damage", "no-timeline", "building"]
     );
+    // The problem menu adds the two problems of one household, with a lockout first.
+    assert.deepEqual(allIssues.map((issue) => issue.id), ["lockout", ...issueOptions.map((issue) => issue.id), "deposit"]);
     assert.deepEqual(issueShortLabels, {
       heat: "Heat",
       leak: "Water leak",
@@ -73,7 +75,7 @@ describe("issue registry", () => {
       damage: ["damagedItem", "attachment"],
       "no-timeline": [],
       deposit: ["moveOutDate"],
-      lockout: ["lockoutAction", "eventDate", "eventDateTime", "attachment"],
+      lockout: ["lockoutAction", "eventDate", "attachment"],
       building: ["issueDescription", "attachment"],
     });
     assert.deepEqual([...rentCreditIssues].sort(), ["city-work", "common", "parking", "trash"]);

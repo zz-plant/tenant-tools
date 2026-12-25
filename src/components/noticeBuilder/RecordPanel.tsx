@@ -15,6 +15,8 @@ type RecordPanelProps = {
   timelineEntries: SubmissionTimelineEntry[];
   visibleNextSteps: NextStep[];
   impactCount: number;
+  /** One household's problem, which neighbors do not see, so there is no count. */
+  personal?: boolean;
   issueGuidance: { category: string; nextStep: string } | null;
   guidanceScript: string;
   ruleCards: RuleCard[];
@@ -28,6 +30,7 @@ const RecordPanel = ({
   timelineEntries,
   visibleNextSteps,
   impactCount,
+  personal = false,
   issueGuidance,
   guidanceScript,
   ruleCards,
@@ -50,7 +53,7 @@ const RecordPanel = ({
     ) : (
       <>
         <div>
-          <h3>Issue timeline</h3>
+          <h3>{personal ? "Timeline" : "Issue timeline"}</h3>
           {timelineEntries.length > 0 ? (
             <ul className="timeline">
               {timelineEntries.map((entry) => (
@@ -75,7 +78,11 @@ const RecordPanel = ({
                     <p className="next-step-title">{step.label}</p>
                     <p className="helper">
                       {!step.reminderDate
-                        ? "Add the date the problem started to see when you can send this."
+                        ? personal
+                          ? step.unlocked
+                            ? "You can do this now."
+                            : "Add the date to see when you can do this."
+                          : "Add the date the problem started to see when you can send this."
                         : step.unlocked
                           ? "You can do this now."
                           : `You can send this on ${formatTimelineDate(step.reminderDate)}, in ${step.remaining} day${step.remaining === 1 ? "" : "s"}, if it isn't fixed by then.`}
@@ -92,6 +99,7 @@ const RecordPanel = ({
           </ul>
         </div>
 
+        {!personal && (
         <div>
           <h3>Neighbors with this problem</h3>
           <div className="impact">
@@ -104,6 +112,7 @@ const RecordPanel = ({
             </div>
           </div>
         </div>
+        )}
 
         <div>
           <h3>Help and sources</h3>

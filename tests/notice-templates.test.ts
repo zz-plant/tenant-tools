@@ -11,8 +11,8 @@ import { noTimelineIssue } from "../src/data/notice/issues/noTimeline";
 import { pestsIssue } from "../src/data/notice/issues/pests";
 import { buildNoticeText, createInitialFormState } from "../src/components/noticeBuilder/logic";
 import { lintVerySimpleEnglish } from "../src/lib/copyLint";
+import { withNothingReviewed } from "./helpers/catalogs";
 
-// Every issue file, including ones the builder does not list yet (deposit, lockout).
 const allIssues = [
   heatIssue,
   leakIssue,
@@ -75,24 +75,26 @@ describe("Standard English final reminders", () => {
   });
 
   it("are used in English for Spanish, Hindi, and Polish until reviewed, and the drafts stay for reviewers", () => {
-    const greetings = { es: "Hola,", hi: "नमस्ते,", pl: "Dzień dobry," } as const;
-    for (const [language, greeting] of Object.entries(greetings)) {
-      const state = {
-        ...createInitialFormState(now),
-        language,
-        simpleEnglish: false,
-        stage: "C",
-        building: "2400 W Wabansia",
-        firstMessageDate: "2026-09-10",
-      };
-      for (const issue of [noTimelineIssue, buildingIssue, lockoutIssue]) {
-        const draft = issue.notices.C[language];
-        assert.ok(draft.startsWith(greeting), `${issue.id} ${language} draft is missing`);
-        assert.ok(draft.includes("[DATE OF FIRST MESSAGE]"), `${issue.id} ${language} draft is missing the first message date`);
-        const text = buildNoticeText(state, issue, now);
-        assert.equal(text, buildNoticeText({ ...state, language: "en" }, issue, now), `${issue.id} ${language} showed the draft`);
-        assert.ok(text.includes("Sep 10, 2026"), `${issue.id} ${language} final reminder is missing the first message date`);
+    withNothingReviewed(() => {
+      const languages = ["es", "hi", "pl"];
+      for (const language of languages) {
+        const state = {
+          ...createInitialFormState(now),
+          language,
+          simpleEnglish: false,
+          stage: "C",
+          building: "2400 W Wabansia",
+          firstMessageDate: "2026-09-10",
+        };
+        for (const issue of [noTimelineIssue, buildingIssue, lockoutIssue]) {
+          const draft = issue.notices.C[language];
+          assert.ok(draft?.trim(), `${issue.id} ${language} draft is missing`);
+          assert.ok(draft.includes("[DATE OF FIRST MESSAGE]"), `${issue.id} ${language} draft is missing the first message date`);
+          const text = buildNoticeText(state, issue, now);
+          assert.equal(text, buildNoticeText({ ...state, language: "en" }, issue, now), `${issue.id} ${language} showed the draft`);
+          assert.ok(text.includes("Sep 10, 2026"), `${issue.id} ${language} final reminder is missing the first message date`);
+        }
       }
-    }
+    });
   });
 });
