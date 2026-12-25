@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chicago } from "../src/cities/chicago";
+import type { LinkedBuilding } from "../src/cities/types";
 import { addressKey, formatAddress, nameVariants, parseAddress, type StreetAddress } from "../src/lib/cityRecords/address";
 import {
   CityDataError,
@@ -89,10 +90,10 @@ describe("street names the City's tables spell differently", () => {
 });
 
 /** Answers each table from `tables`, and keeps every query that was sent. */
-const cityWith = (tables: Partial<Record<keyof typeof data.tables, Row[] | ((query: string) => Row[]) | number>>) => {
+const cityWith = (tables: Partial<Record<keyof typeof data.tables, Row[] | ((query: string) => Row[]) | number>>, linkedBuildings: readonly LinkedBuilding[] = []) => {
   const sent: Array<{ table: string; query: string }> = [];
   const context: LookupContext = {
-    data,
+    data: { ...data, linkedBuildings },
     fetch: async (url) => {
       const { pathname, searchParams } = new URL(url);
       const table = Object.entries(data.tables).find(([, id]) => pathname === `/resource/${id}.json`)?.[0] as keyof typeof data.tables;
@@ -168,7 +169,7 @@ describe("finding every address of a building", () => {
     assert.deepEqual(shown(await findBuilding(context, [address("1435 W Albion Ave")])), ["1435 W Albion Ave"]);
   });
 
-  // 2400 W Wabansia has no violations of its own. The City files them under 1700 N Western.
+  // This test has no list of linked buildings, so it shows what happens at a corner nobody checked.
   const corner = cityWith({
     requests311: [place("2400 W WABANSIA AVE", "")],
     violations: (query) =>
@@ -204,6 +205,7 @@ const building = {
     { address: address("1437 W Albion Ave"), because: "outline" as const },
   ],
   propertyGroups: ["7"],
+  linked: null,
   nearby: [],
   nearbyChecked: true,
 };
@@ -285,6 +287,76 @@ describe("the report", () => {
     assert.match(violationWords("CHIMNEY", data), /^Chimney needs repair$/);
     assert.equal(violationWords("SOME NEW  NAME", data), "Some new name");
     assert.match(violationWords("", data), /inspector's notes/);
+  });
+});
+
+describe("buildings linked by hand", () => {
+  const linkedBuilding: LinkedBuilding = {
+    streets: [
+      { direction: "W", name: "ALBION", type: "AVE", numbers: [1400] },
+      { direction: "N", name: "NEWGARD", type: "AVE", numbers: [6500, 6502] },
+    ],
+    why: "It is one corner building.",
+    permit: { id: "P1", date: "2020-05-01" },
+  };
+  const row = (id: string, date: string, at = "6500 N NEWGARD AVE") => ({ ...violation(id, date, "OPEN", `i${id}`), ...place(at, "3") });
+  const violations = [row("1", "2022-02-02"), row("2", "2017-01-01"), row("3", "2010-01-01")];
+  const city = (rows: Row[]) =>
+    cityWith({
+      violations: rows,
+      requests311: (query) => (query.includes("sr_number") ? [{ ...place("6502 N NEWGARD AVE", ""), sr_number: "SR19-1", sr_type: "Building Violation", status: "Completed", created_date: "2019-06-01T00:00:00.000", closed_date: "2019-07-01T00:00:00.000" }] : []),
+      hearings: [{ ...place("6500 N NEWGARD AVE", ""), docket_number: "D1", hearing_date: "2020-09-01T00:00:00.000", violation_date: "2017-01-01T00:00:00.000", case_disposition: "Liable" }],
+    }, [linkedBuilding]);
+  const look = async (rows: Row[], ...typedAddresses: string[]) => {
+    const { context } = city(rows);
+    const found = await findBuilding(context, typedAddresses.map(address));
+    return { found, report: buildReport(found, await readRecords(context, found), data, today) };
+  };
+
+  it("brings in every address, whichever one is typed", async () => {
+    const all = ["1400 W Albion Ave", "6500 N Newgard Ave", "6502 N Newgard Ave"];
+    for (const one of all) {
+      const { found } = await look(violations, one);
+      assert.equal(shown(found)[0], one);
+      assert.deepEqual(shown(found).sort(), all);
+    }
+    assert.equal((await look(violations, "1402 W Albion Ave")).found.linked, null);
+  });
+
+  it("does not count records from before the present building as its own", async () => {
+    const { report } = await look(violations, "1400 W Albion Ave");
+    assert.equal(report.open, 1);
+    assert.equal(report.earlier.count, 2);
+    assert.deepEqual(report.latest, { date: "Feb 2, 2022", cited: 1, open: 1 });
+    assert.deepEqual([report.recent.length, report.older.length], [1, 0]);
+    assert.match(report.timeline.find(({ link }) => link.id === "SR19-1")?.what ?? "", /This was before the present building\.$/);
+    assert.doesNotMatch(report.timeline[0].what, /before the present building/);
+    // The hearing was later, but the violation was not.
+    assert.equal(report.hearings?.earlier, 1);
+    assert.equal(report.hearings?.entries[0].earlier, true);
+    assert.equal(report.linked?.permitDate, "May 1, 2020");
+  });
+
+  it("still shows old records when the present building has none", async () => {
+    const { report } = await look([row("2", "2017-01-01")], "1400 W Albion Ave");
+    assert.deepEqual([report.open, report.earlier.count, report.latest], [0, 1, null]);
+  });
+
+  it("does not use the permit date for another address the resident adds", async () => {
+    const { report } = await look([row("4", "2017-01-01", "1410 W ALBION AVE")], "1410 W Albion Ave", "1400 W Albion Ave");
+    assert.deepEqual([report.open, report.earlier.count], [1, 0]);
+  });
+
+  it("lists each address once, with a reason that names no one", () => {
+    const keys = data.linkedBuildings.flatMap(({ streets }) =>
+      streets.flatMap(({ numbers, ...rest }) => numbers.map((number) => addressKey({ number, ...rest }, aliases))));
+    assert.equal(new Set(keys).size, keys.length);
+    for (const { streets, why, permit } of data.linkedBuildings) {
+      assert.ok(streets.length > 1);
+      assert.match(permit.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.match(why, /^It is one .+\.$/);
+      assert.doesNotMatch(why, /owner|landlord|manage|\bLLC\b|\bInc\b/i);
+    }
   });
 });
 

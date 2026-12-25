@@ -4,8 +4,8 @@
  */
 import type { CityOpenData } from "../../cities/types";
 import { formatTimelineDate } from "../dateUtils";
-import { formatAddress, type StreetAddress } from "./address";
-import { ROW_LIMIT, type Building, type CityRows } from "./lookup";
+import { addressKey, formatAddress, type StreetAddress } from "./address";
+import { linkedAddresses, ROW_LIMIT, type Building, type CityRows } from "./lookup";
 
 export type RecordLink = { id: string; href: string };
 
@@ -19,28 +19,34 @@ export type OpenGroup = {
 
 export type TimelineEntry = { date: string; sortKey: string; what: string; link: RecordLink };
 
-export type HearingEntry = { date: string; docket: string; result: string; href: string };
+export type HearingEntry = { date: string; docket: string; result: string; href: string; earlier: boolean };
 
 export type CityReport = {
   /** First year on the detailed lists. The 311 table starts in December 2018. */
   sinceYear: number;
   addresses: string[];
+  /** Why addresses that the City doesn't join are on one page, and when the present building was permitted. */
+  linked: { why: string; permit: RecordLink; permitDate: string } | null;
+  /** Open violations, without the ones in `earlier`. */
   open: number;
   complied: number;
   noEntry: number;
   recent: OpenGroup[];
   older: OpenGroup[];
+  /** Still listed as open, but from before the permit for the present building. */
+  earlier: { count: number; groups: OpenGroup[] };
   latest: { date: string; cited: number; open: number } | null;
   /** `null`: the City's site did not answer, which is not the same as zero. */
   complaints: { count: number; latest: string } | null;
   timeline: TimelineEntry[];
-  hearings: { count: number; entries: HearingEntry[] } | null;
+  hearings: { count: number; earlier: number; entries: HearingEntry[] } | null;
   permits: { count: number; latest: string; latestType: string } | null;
   /** True when a table had more rows than the page reads. */
   cut: boolean;
 };
 
 const YEARS_SHOWN = 7;
+const EARLIER_NOTE = " This was before the present building.";
 
 const day = (value: string | undefined) => (value ?? "").slice(0, 10);
 export const showDate = (value: string | undefined) => formatTimelineDate(day(value));
@@ -131,7 +137,14 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
   const sinceYear = Math.max(2019, today.getFullYear() - YEARS_SHOWN);
   const since = `${sinceYear}-01-01`;
   const { violations, requests, hearings, permits } = rows;
-  const open = violations.filter((row) => row.violation_status === "OPEN");
+  const { linked } = building;
+  const linkedKeys = new Set(linked ? linkedAddresses(linked).map((address) => addressKey(address, data.streetAliases)) : []);
+  /** True for a record at a listed building from before the permit for what stands there now. */
+  const isEarlier = (row: CityRows["violations"][number], date: string | undefined) =>
+    linked !== null && day(date) !== "" && day(date) < linked.permit.date && linkedKeys.has(addressKey(streetNumber(row), data.streetAliases));
+  const allOpen = violations.filter((row) => row.violation_status === "OPEN");
+  const open = allOpen.filter((row) => !isEarlier(row, row.violation_date));
+  const earlierOpen = allOpen.filter((row) => isEarlier(row, row.violation_date));
 
   // Every violation belongs to one inspection. The City lists only inspections that found something.
   const inspections = new Map<string, CityRows["violations"]>();
@@ -140,7 +153,7 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
     inspections.set(key, [...(inspections.get(key) ?? []), row]);
   }
   const inspectionList = [...inspections.values()].sort((a, b) => day(b[0].violation_date).localeCompare(day(a[0].violation_date)));
-  const latest = inspectionList[0];
+  const latest = inspectionList.find(([row]) => !isEarlier(row, row.violation_date));
 
   const recentRequests = (requests ?? []).filter((row) => day(row.created_date) >= since);
   const timeline: TimelineEntry[] = [
@@ -150,7 +163,7 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
       return {
         date: showDate(row.created_date),
         sortKey: row.created_date ?? "",
-        what: `311 ${requestKind(row.sr_type)}, ${formatAddress(streetNumber(row))}. ${closed}${String(row.duplicate) === "true" ? " The City marked it as a duplicate." : ""}`,
+        what: `311 ${requestKind(row.sr_type)}, ${formatAddress(streetNumber(row))}. ${closed}${String(row.duplicate) === "true" ? " The City marked it as a duplicate." : ""}${isEarlier(row, row.created_date) ? EARLIER_NOTE : ""}`,
         link: { id: number, href: recordHref(data, "requests311", "sr_number,sr_type,street_address,status,created_date,closed_date", { sr_number: number }) },
       };
     }),
@@ -167,7 +180,7 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
           sortKey: `${day(row.violation_date)}T23:59`,
           what: `${inspectionKind(row.inspection_category)}${row.inspection_category === "COMPLAINT" ? ": inspection" : ""}, ${formatAddress(streetNumber(row))}. ${
             cited > 0 ? `${plural(cited, "violation")} cited.` : "The inspector could not get in."
-          }${result ? ` Listed as ${result}.` : ""}`,
+          }${result ? ` Listed as ${result}.` : ""}${isEarlier(row, row.violation_date) ? EARLIER_NOTE : ""}`,
           link: {
             id: number,
             href: recordHref(data, "violations", "id,violation_date,address,violation_status,violation_description,inspection_category,inspection_status", { inspection_number: number }),
@@ -185,11 +198,19 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
   return {
     sinceYear,
     addresses: building.addresses.map(({ address }) => formatAddress(address)),
+    linked: linked
+      ? {
+          why: linked.why,
+          permit: { id: linked.permit.id, href: recordHref(data, "permits", "permit_,permit_type,issue_date,street_number,street_direction,street_name", { permit_: linked.permit.id }) },
+          permitDate: showDate(linked.permit.date),
+        }
+      : null,
     open: open.length,
     complied: violations.filter((row) => row.violation_status === "COMPLIED").length,
     noEntry: violations.filter((row) => row.violation_status === "NO ENTRY").length,
     recent: groupOpen(open.filter((row) => day(row.violation_date) >= since), data),
     older: groupOpen(open.filter((row) => day(row.violation_date) < since), data),
+    earlier: { count: earlierOpen.length, groups: groupOpen(earlierOpen, data) },
     latest: latest
       ? {
           date: showDate(latest[0].violation_date),
@@ -202,8 +223,10 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
     hearings: hearings
       ? {
           count: dockets.size,
+          earlier: [...dockets.values()].filter(([row]) => isEarlier(row, row.violation_date || row.hearing_date)).length,
           entries: [...dockets.entries()].map(([docket, group]) => ({
             docket,
+            earlier: isEarlier(group[0], group[0].violation_date || group[0].hearing_date),
             date: showDate(group[0].hearing_date),
             result: [...new Set(group.map((row) => row.case_disposition).filter((value): value is string => Boolean(value)))]
               .map((value) => hearingResults[value] ?? value)

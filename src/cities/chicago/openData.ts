@@ -1,10 +1,12 @@
 import type { CityOpenData } from "../types";
+import { linkedBuildings } from "./linkedAddresses";
 import { violationWords } from "./violationWords";
 
 /*
  * Chicago's open data site. Building Violations has a `property_group` number that joins the
  * addresses of one property. Building Footprints has the address range of each outline, but is
- * missing many newer buildings. Neither one covers every building, so the page also asks.
+ * missing many newer buildings. Neither one covers every building, so linkedAddresses.ts lists the
+ * ones someone checked by hand, and the page also asks.
  */
 export const openData = {
   siteUrl: "https://data.cityofchicago.org",
@@ -32,5 +34,6 @@ export const openData = {
     ["LA CROSSE", "LACROSSE"],
     ["MONT CLARE", "MONTCLARE"],
   ],
+  linkedBuildings,
   violationWords,
 } satisfies CityOpenData;
