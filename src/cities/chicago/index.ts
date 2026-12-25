@@ -1,4 +1,5 @@
 import type { CityPack } from "../types";
+import { openData } from "./openData";
 
 /*
  * `category` is the City's own 311 request name, so residents can find it on 311.chicago.gov,
@@ -60,4 +61,5 @@ export const chicago = {
     summaryEsUrl: "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_ES-US.pdf",
     officialHosts: ["chicago.gov", "amlegal.com", "ilga.gov", "cookcountysheriffil.gov", "usgovcloudapi.net"],
   },
+  openData,
 } satisfies CityPack;

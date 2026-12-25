@@ -62,6 +62,7 @@ export type SiteSection = {
 export const SITE_SECTIONS: SiteSection[] = [
   { href: "/", label: "Notice builder", note: "Write a repair notice to management." },
   { href: "/rights", label: "Your rights", note: "A short printable guide to Chicago tenant rules." },
+  { href: "/city-records", label: "City records", note: "Look up violations and 311 complaints for any Chicago address." },
   { href: "/kit", label: "Start a group", note: "A flyer and checklist for your first meeting." },
 ];
 

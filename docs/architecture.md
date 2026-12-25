@@ -165,6 +165,20 @@ The builder gets only the building ids the cookie unlocks, never the key.
 
 `POST /api/buildings/canvass` saves one canvass for a building: date, households reached, and a count per issue (whole numbers 0 to 999, no count above households reached). `DELETE` removes one. Both are steward-only, rate limited, and audited. Residents see counts bucketed (`<3`).
 
+### City records
+
+`/city-records` shows the City's open data for one address. There is no key, no API route, and nothing is stored.
+
+1. The address stays after `#` in the page address, which browsers do not send to a server. `src/scripts/cityRecords.ts` runs in the browser and asks `data.cityofchicago.org` directly. So there is no route here to rate limit, and no lookup in this site's logs. The City's site sees the visitor's address lookup, and the page says so.
+2. `findStreet` checks the street against the City's street list, and asks when more than one street fits.
+3. `findBuilding` joins addresses by `property_group` on violations and by the address range of the building outline. It never joins a nearby address by distance alone. It lists those, and the resident decides.
+4. `readRecords` reads named columns only. Do not add the inspector's comments or id, hearing respondents, permit contacts, or permit work descriptions: they can name a person or an apartment. `tests/city-records.test.ts` fails if a query asks for them.
+5. A table that does not answer shows as "Not loaded", never as 0. If violations do not load, the page shows no result.
+
+The City's Data Terms of Use require its disclaimer on the page, word for word (`openData.disclaimer`). A test keeps it there.
+
+The page is about one building at a time. It has no list, ranking, or search by owner, and must not get one (AGENTS.md section 7).
+
 ### Translations
 
 Catalogs in `src/data/i18n/catalog.<lang>.json` store each string with `status` (`draft` or `reviewed`) and a hash of the English source. Residents see only `reviewed` text whose source hash still matches. `?preview=drafts` shows drafts with a banner and `noindex`. See `docs/translations.md`.
@@ -213,4 +227,4 @@ Each problem type has one file in `src/data/notice/issues/`. It sets the label, 
 
 ### Adding a city
 
-Copy `src/cities/chicago` to a new folder and fill in each part of `CityPack` (`src/cities/types.ts`): the 311 phone, portal and request lookup, the 311 request names for each problem type, the elected office lookup, and any rights links. Then pick the new pack in `src/cities/index.ts`. `tests/city-pack.test.ts` checks that every part is filled in and that no city web address is left outside `src/cities` and `src/data/rules`. Still Chicago-only and not in the pack yet: the law data in `src/data/rules/chicago`, the help lines in `help_resources.json`, and the letter wording (ward 1 to 50, Chicago Housing Authority).
+Copy `src/cities/chicago` to a new folder and fill in each part of `CityPack` (`src/cities/types.ts`): the 311 phone, portal and request lookup, the 311 request names for each problem type, the elected office lookup, any rights links, and the open data tables for City records. Then pick the new pack in `src/cities/index.ts`. `tests/city-pack.test.ts` checks that every part is filled in and that no city web address is left outside `src/cities` and `src/data/rules`. Still Chicago-only and not in the pack yet: the law data in `src/data/rules/chicago`, the help lines in `help_resources.json`, and the letter wording (ward 1 to 50, Chicago Housing Authority).

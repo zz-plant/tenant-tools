@@ -31,6 +31,8 @@ export const pageChecks: PageCheck[] = [
   { ...page("/"), includes: [...page("/").includes, "<astro-island"] },
   page("/rights"),
   page("/kit"),
+  // Only the page itself. The records come from the City's site, so an outage there is not a broken release.
+  page("/city-records"),
   page("/steward"),
   // A building page with no key: it must show the key panel, and never a building's records.
   page("/buildings/release-check"),
