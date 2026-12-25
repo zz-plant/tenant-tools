@@ -1,4 +1,4 @@
-import { issueOptions } from "../data/notice/issueOptions";
+import { allIssues } from "../data/notice/issueOptions";
 import type { IssueOption } from "../data/notice/types";
 
 const idiomPatterns = [
@@ -51,7 +51,7 @@ export const lintVerySimpleEnglish = (text: string): CopyLintResult => {
 
 /** Lints every Very simple English template: each issue, each stage (A, B, C). */
 export const lintSimpleNoticeTemplates = () =>
-  issueOptions.flatMap((issue) =>
+  allIssues.flatMap((issue) =>
     (Object.keys(issue.simple) as Array<keyof IssueOption["simple"]>).map((stage) => ({
       issueId: issue.id,
       stage,

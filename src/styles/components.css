@@ -358,6 +358,50 @@
   justify-self: start;
 }
 
+/* What to know before the notice: who to call in a lockout, or when a deposit is due. */
+.issue-guide {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  /* Keeps the title below the header that stays at the top of the screen. */
+  scroll-margin-top: 104px;
+}
+
+.issue-guide-urgent {
+  border-color: var(--issue-lockout);
+}
+
+.issue-guide h3,
+.issue-guide p {
+  margin: 0;
+}
+
+.help-list.issue-guide-calls {
+  padding: 0;
+  list-style: none;
+  gap: 12px;
+}
+
+.issue-guide-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.issue-guide-dates dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.issue-guide-dates dd {
+  margin: 0;
+  font-weight: 700;
+}
+
 /* The steward's "who to send notices to" card, beside the send buttons. */
 .send-to {
   display: grid;
@@ -400,12 +444,19 @@
 
 .notice-questions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
 .notice-question {
   display: grid;
   gap: 6px;
+}
+
+/* A long quick answer wraps on a narrow phone. */
+.notice-question .fact-tag {
+  white-space: normal;
+  text-align: left;
 }
 
 .quick-notice-top-row {

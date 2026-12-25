@@ -9,6 +9,7 @@ import {
   Tabs,
 } from "./ui";
 import {
+  allIssues,
   fieldDefinitions,
   issueFieldMap,
   issueOptions,
@@ -33,7 +34,9 @@ import {
   steps,
 } from "./noticeBuilder/constants";
 import { issueIcons } from "./noticeBuilder/issueIcons";
+import DepositGuideCard from "./noticeBuilder/DepositGuideCard";
 import DetailField from "./noticeBuilder/DetailField";
+import LockoutHelpCard from "./noticeBuilder/LockoutHelpCard";
 import NoticeQuestions from "./noticeBuilder/NoticeQuestions";
 import RecordPanel from "./noticeBuilder/RecordPanel";
 import SelectField from "./noticeBuilder/SelectField";
@@ -48,6 +51,7 @@ import {
   collectRuleCards,
   computeDaysOpen,
   createInitialFormState,
+  getCaseStartDate,
   getIssueGuidance,
   getNoticeBlanks,
   getNoticeQuestions,
@@ -215,7 +219,10 @@ const NoticeBuilder = ({
     [stepsLocked]
   );
   const canShowAfterBasics = isStep1Complete;
-  const selectedIssue = issueOptions.find((option) => option.id === formState.issue);
+  const selectedIssue = allIssues.find((option) => option.id === formState.issue);
+  // A lockout or a deposit is one household's problem. It gets a notice, and no record is saved.
+  const personal = selectedIssue?.personal;
+  const caseStartDate = getCaseStartDate(formState, selectedIssue);
   const noticeQuestions = useMemo(() => getNoticeQuestions(formState, selectedIssue), [formState, selectedIssue]);
   // A notice with a blank left in it, such as "on [DATE]", is not ready to copy or send.
   const hasNoticeBlanks = useMemo(
@@ -258,7 +265,7 @@ const NoticeBuilder = ({
       : "";
   const recordFactLabel = recordFactType === "final_notice_sent" ? "Final reminder sent" : "Follow-up notice sent";
   const canSaveLedger = Boolean(
-    formState.building && formState.issue && hasSaveAccess && (!recordContext || recordFactType)
+    formState.building && formState.issue && !personal && hasSaveAccess && (!recordContext || recordFactType)
   );
   const saveDisabledMessage = !formState.building || !formState.issue
     ? "To save, choose a building and a problem first."
@@ -415,9 +422,9 @@ const NoticeBuilder = ({
       setFormState((prev) => ({
         ...prev,
         building: urlBuilding && buildingOptions.some((b) => b.id === urlBuilding) ? urlBuilding : prev.building,
-        issue: urlIssue && issueOptions.some((opt) => opt.id === urlIssue) ? urlIssue : prev.issue,
+        issue: urlIssue && allIssues.some((opt) => opt.id === urlIssue) ? urlIssue : prev.issue,
       }));
-      if (urlIssue && issueOptions.some((opt) => opt.id === urlIssue)) {
+      if (urlIssue && allIssues.some((opt) => opt.id === urlIssue)) {
         setFoldBasics(true);
       }
     }
@@ -433,8 +440,8 @@ const NoticeBuilder = ({
   const noticeSubject = useMemo(() => {
     const issueName = formatIssueLabel(selectedIssue?.label || "Maintenance Issue");
     const bldg = formState.building || "Apartment";
-    return `Maintenance Notice: ${issueName} - ${bldg}`;
-  }, [selectedIssue?.label, formState.building]);
+    return personal ? `${personal.emailSubject} - ${bldg}` : `Maintenance Notice: ${issueName} - ${bldg}`;
+  }, [selectedIssue?.label, personal, formState.building]);
 
   const noticeEmailHref = useMemo(() => {
     if (!noticeText || !isNoticeReady) return "#";
@@ -449,19 +456,20 @@ const NoticeBuilder = ({
   const meaningItems = meaningMap[formState.stage as Stage] || meaningMap.A;
 
   const daysOpen = useMemo(
-    () => computeDaysOpen(formState.startDate, formState.today),
-    [formState.startDate, formState.today]
+    () => computeDaysOpen(caseStartDate, formState.today),
+    [caseStartDate, formState.today]
   );
 
   const nextSteps = useMemo(
     () =>
       buildNextSteps({
-        startDate: formState.startDate,
+        startDate: caseStartDate,
         today: formState.today,
         building: formState.building,
         issueLabel: selectedIssue?.label,
+        steps: personal?.steps,
       }),
-    [formState.startDate, formState.today, formState.building, selectedIssue?.label]
+    [caseStartDate, formState.today, formState.building, selectedIssue?.label, personal]
   );
 
   const visibleNextSteps = useMemo(() => getVisibleUnlockableSteps(nextSteps), [nextSteps]);
@@ -488,7 +496,7 @@ const NoticeBuilder = ({
       zoneLabel,
       statusLabel,
       stageLabel,
-      startDate: formState.startDate || "Not listed",
+      startDate: caseStartDate || "Not listed",
       reportDate: formState.today || formatDate(new Date()),
       daysOpen,
       impactCount,
@@ -504,6 +512,7 @@ const NoticeBuilder = ({
     formState,
     impactCount,
     issueFields,
+    caseStartDate,
     daysOpen,
     selectedIssue?.label,
     stageLabel,
@@ -751,7 +760,10 @@ const NoticeBuilder = ({
     { label: "Building", value: formState.building || "Choose a building" },
     { label: "Problem", value: selectedIssue ? formatIssueLabel(selectedIssue.label) : "Choose a problem" },
     { label: "Notice", value: stageLabel },
-    { label: "Started", value: formState.startDate ? formatTimelineDate(formState.startDate) : "Add a start date" },
+    {
+      label: personal?.dateLabel ?? "Started",
+      value: caseStartDate ? formatTimelineDate(caseStartDate) : personal ? "Add the date" : "Add a start date",
+    },
   ];
   // The language the notice is in, which is English when the chosen language is not reviewed.
   const noticeLanguageLabel =
@@ -792,7 +804,8 @@ const NoticeBuilder = ({
   const timelineEntries = useMemo(
     () =>
       getSubmissionTimelineEntries({
-        startDate: formState.startDate,
+        startDate: caseStartDate,
+        startLabel: personal?.dateLabel,
         reportDate: formState.today,
         firstMessageDate: formState.firstMessageDate,
         ticketDate: formState.ticketDate,
@@ -802,7 +815,8 @@ const NoticeBuilder = ({
     [
       formState.firstMessageDate,
       formState.issue,
-      formState.startDate,
+      caseStartDate,
+      personal,
       formState.stage,
       formState.ticketDate,
       formState.today,
@@ -827,6 +841,15 @@ const NoticeBuilder = ({
   const ruleCards = useMemo(
     () => collectRuleCards(formState.issue, formState.today),
     [formState.issue, formState.today]
+  );
+
+  const moreActions = (
+    <details className="more-actions">
+      <summary>More actions</summary>
+      <button className="link-button danger-link" type="button" onClick={handleReset}>
+        Clear form and start over
+      </button>
+    </details>
   );
 
   return (
@@ -943,7 +966,7 @@ const NoticeBuilder = ({
                             return;
                           }
                           setFormState((prev) => ({ ...prev, issue: value }));
-                          setScrollTarget(".quick-start-date");
+                          setScrollTarget(allIssues.some((issue) => issue.id === value && issue.personal) ? ".issue-guide" : ".quick-start-date");
                         }}
                         onClick={(event: React.MouseEvent<HTMLElement>) => {
                           // detail is 0 for a click from the keyboard. Only a tap or a mouse click folds.
@@ -954,7 +977,7 @@ const NoticeBuilder = ({
                         }}
                         required
                       >
-                        {issueOptions.map((option) => (
+                        {allIssues.map((option) => (
                           <RadioGroup.Item
                             key={option.id}
                             render={<div />}
@@ -996,7 +1019,17 @@ const NoticeBuilder = ({
                       </div>
                     )}
 
-                    {isStep1Complete && (
+                    {/* Shown even with no building chosen: someone who is locked out needs the phone numbers first. */}
+                    {formState.issue === "lockout" && <LockoutHelpCard />}
+                    {formState.issue === "deposit" && (
+                      <DepositGuideCard
+                        moveOutDate={formState.moveOutDate}
+                        today={formState.today}
+                        tips={personal?.tips ?? []}
+                      />
+                    )}
+
+                    {isStep1Complete && !personal && (
                       <div className="quick-start-date" role="region" aria-label="When problem started">
                         <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>
                           When did this problem start?
@@ -1106,7 +1139,8 @@ const NoticeBuilder = ({
                                     : "Notice ready to send"}
                             </span>
                             <span className="quick-notice-subtitle">
-                              {formState.building} • {formatIssueLabel(selectedIssue?.label || "")} • Started {formState.startDate ? formatTimelineDate(formState.startDate) : "today"}
+                              {formState.building} • {formatIssueLabel(selectedIssue?.label || "")}
+                              {!personal && ` • Started ${formState.startDate ? formatTimelineDate(formState.startDate) : "today"}`}
                             </span>
                             {!isNoticeReady && <span className="quick-notice-subtitle">Answer the questions above to finish it.</span>}
                           </div>
@@ -1137,7 +1171,7 @@ const NoticeBuilder = ({
                               type="button"
                               onClick={() => setCurrentStep(4)}
                             >
-                              {saveStatus === "saved" ? "Review →" : "Review & Save →"}
+                              {saveStatus === "saved" || personal ? "Review →" : "Review & Save →"}
                             </Button>
                           </div>
                         </div>
@@ -1161,7 +1195,12 @@ const NoticeBuilder = ({
                         </details>
 
                         {/* Saving comes right after the send buttons, so "I sent it" is on the same screen. */}
-                        {hasSaveAccess && !recordContext && saveStatus !== "saved" && (
+                        {personal && (
+                          <p className="helper">
+                            This notice isn't saved to your building's record, so neighbors won't see it. Keep your own copy.
+                          </p>
+                        )}
+                        {hasSaveAccess && !personal && !recordContext && saveStatus !== "saved" && (
                           <label className="checkbox-label quick-save-option">
                             <input
                               type="checkbox"
@@ -1229,6 +1268,7 @@ const NoticeBuilder = ({
                             <>
                               <p className="helper">You can skip these.</p>
                               <div className="optional-setup-body">
+                        {!personal && (
                         <label>
                           Where in the building (optional)
                           <SelectField
@@ -1240,6 +1280,7 @@ const NoticeBuilder = ({
                           />
                           <p className="helper">Just the general area, not your unit number.</p>
                         </label>
+                        )}
 
                         <fieldset className="stage-selector">
                           <legend>Notice stage</legend>
@@ -1339,6 +1380,17 @@ const NoticeBuilder = ({
                       <h3>Dates</h3>
                       <p className="helper">Make sure these are right.</p>
                     </div>
+                    {personal ? (
+                      <label>
+                        {personal.dateLabel}
+                        <Input
+                          className="input"
+                          type="date"
+                          value={formState[personal.dateField]}
+                          onChange={updateField(personal.dateField)}
+                        />
+                      </label>
+                    ) : (
                     <label>
                       Start date
                       <Input
@@ -1388,6 +1440,7 @@ const NoticeBuilder = ({
                         </div>
                       </div>
                     </label>
+                    )}
 
                     {(formState.stage === "B" || formState.stage === "C") && (
                       <label>
@@ -1544,12 +1597,16 @@ const NoticeBuilder = ({
                           <p className="summary-value">{selectedIssue?.label || "None selected"}</p>
                         </div>
                         <div className="summary-card">
-                          <p className="summary-label">Start date</p>
-                          <p className="summary-value">{formState.startDate ? formatTimelineDate(formState.startDate) : "Today"}</p>
+                          <p className="summary-label">{personal?.dateLabel ?? "Start date"}</p>
+                          <p className="summary-value">
+                            {caseStartDate ? formatTimelineDate(caseStartDate) : personal ? "Not given" : "Today"}
+                          </p>
                         </div>
                         <div className="summary-card">
-                          <p className="summary-label">Days open</p>
-                          <p className="summary-value">{daysOpen} day{daysOpen === 1 ? "" : "s"}</p>
+                          <p className="summary-label">{personal ? "Days since" : "Days open"}</p>
+                          <p className="summary-value">
+                            {personal && !caseStartDate ? "Not given" : `${daysOpen} day${daysOpen === 1 ? "" : "s"}`}
+                          </p>
                         </div>
                       </div>
 
@@ -1652,6 +1709,8 @@ const NoticeBuilder = ({
                     : changedSinceSave
                       ? "You've changed the notice since you saved it. The saved record still has the first version."
                       : "Saved to your building's record."
+                  : personal
+                    ? "This notice isn't saved to your building's record. Keep your own copy."
                   : recordContext
                     ? recordFactType
                       ? "After you send it, tap “I sent it” to add it to the record."
@@ -1810,6 +1869,17 @@ const NoticeBuilder = ({
                   </RadioGroup.Root>
                   <pre className="output output-summary">{exportSummary}</pre>
                   </details>
+                  {personal ? (
+                    <div className="submission-block">
+                      <div>
+                        <h3>Keep your own copy</h3>
+                        <p className="helper">
+                          This notice isn't saved on this site, because a record could show neighbors who it's about. Take a screenshot, or email it to yourself too.
+                        </p>
+                      </div>
+                      {moreActions}
+                    </div>
+                  ) : (
                   <div className="submission-block">
                     <div>
                       <h3>Save to your building's record (optional)</h3>
@@ -1956,13 +2026,9 @@ const NoticeBuilder = ({
                         </ul>
                       </div>
                     )}
-                    <details className="more-actions">
-                      <summary>More actions</summary>
-                      <button className="link-button danger-link" type="button" onClick={handleReset}>
-                        Clear form and start over
-                      </button>
-                    </details>
+                    {moreActions}
                   </div>
+                  )}
                 </>
               )}
             </div>
@@ -1997,6 +2063,7 @@ const NoticeBuilder = ({
           timelineEntries={previewTimelineEntries}
           visibleNextSteps={visibleNextSteps}
           impactCount={impactCount}
+          personal={Boolean(personal)}
           issueGuidance={issueGuidance}
           guidanceScript={guidanceScript}
           ruleCards={ruleCards}

@@ -1,0 +1,67 @@
+{
+  "jurisdiction": "Chicago, IL",
+  "rule_id": "chicago.lockout_help",
+  "last_reviewed": "2026-12-24",
+  "notes": "Help to get before writing a notice. The City page says to call 311 for a police report. The City flyer says 911 for an emergency and 311 otherwise. Law Center for Better Housing and Rentervention say to call 911 for a lockout. Illinois Legal Aid Online says 911 in an emergency, and the police or 311 when there is more time.",
+  "sources": [
+    {
+      "title": "Know Your Rights: Residential Tenant Lockout (City of Chicago)",
+      "url": "https://www.chicago.gov/city/en/depts/doh/provdrs/renters/svcs/lockout.html"
+    },
+    {
+      "title": "Experiencing a Lockout? flyer (City of Chicago)",
+      "url": "https://www.chicago.gov/content/dam/city/depts/doh/general/legal_assistance_lockouts_flyer2.pdf"
+    },
+    {
+      "title": "Options after a lockout (Rentervention)",
+      "url": "https://help.rentervention.com/article/344-understanding-lockout-options-after-a-lockout"
+    },
+    {
+      "title": "Lockout: utilities turned off (Rentervention)",
+      "url": "https://help.rentervention.com/article/107-lockout-utilities-turned-off"
+    },
+    {
+      "title": "Illegal evictions, lockouts (Law Center for Better Housing)",
+      "url": "https://www.lcbh.org/sites/default/files/resources/crrg-ch9-lockouts-English.pdf"
+    },
+    {
+      "title": "Lockouts (Illinois Legal Aid Online)",
+      "url": "https://www.illinoislegalaid.org/legal-information/lockouts"
+    },
+    {
+      "title": "Lockouts FAQ (Metropolitan Tenants Organization)",
+      "url": "https://www.tenants-rights.org/lockouts-faq/"
+    }
+  ],
+  "title": "Get help first",
+  "intro": "If you are locked out, or your landlord shut off your heat, water, gas, or electricity, call for help before you write.",
+  "calls": [
+    { "text": "You cannot get in, your landlord shut off a utility, or you are in danger:", "phone": "911" },
+    { "text": "It is not an emergency, such as a threat to lock you out. Ask to file a police report about a lockout:", "phone": "311" }
+  ],
+  "tips": [
+    "Say the word “lockout” when you call. You do not need a written lease to report one.",
+    "Have something that shows you live there, such as a utility bill or a rent receipt.",
+    "Ask for a police report. If an officer says they cannot help, ask for a supervisor."
+  ],
+  "groups_intro": "Free help from tenant groups. If you do not want to call the police, you can call them first:",
+  "groups": [
+    {
+      "name": "Metropolitan Tenants Organization hotline",
+      "description": "Monday to Friday, 1 PM to 5 PM.",
+      "phone": "773-292-4988"
+    },
+    {
+      "name": "Rentervention",
+      "description": "Free legal help for Chicago renters.",
+      "phone": "312-347-7600"
+    }
+  ],
+  "other_cases": [
+    "The landlord only said they will do it: the City counts a threat as a lockout too. You can report it and send the notice below.",
+    "The sheriff came with a court order: this is an eviction, not a lockout. Call legal aid the same day.",
+    "The utility company shut off the service: call the company.",
+    "Something broke, such as the boiler: choose that problem instead."
+  ],
+  "after": "After you call, send the written notice below. Keep a copy, so you have the date in writing."
+}

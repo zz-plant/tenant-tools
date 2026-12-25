@@ -64,11 +64,11 @@ The City's Spanish flyer about the Fair Notice ordinance uses "renta", "desalojo
 
 ## Current state (December 2026)
 
-- Spanish: 125 lines, 0 reviewed. Residents who open `/rights?lang=es` see English and a link to the City's official Spanish RLTO summary.
-- Rules guide: 82 lines drafted.
+- Spanish: 127 lines, 0 reviewed. Residents who open `/rights?lang=es` see English and a link to the City's official Spanish RLTO summary.
+- Rules guide: 84 lines drafted.
 - Notice builder note: 1 line drafted. Review it first. It tells a resident in Spanish why the notice is in English.
-- Notices: 42 lines, for 14 problems with 3 notices each. The drafts for the 12 problems in the menu follow the English of December 2026, line by line. The drafts for lockout and deposit are older and do not match the English. Update them before a reviewer reads them.
-- The Hindi and Polish notice drafts are older than the English of December 2026. Update them before a reviewer reads them.
+- Notices: 42 lines, for 14 problems with 3 notices each. The drafts follow the English of December 2026, line by line.
+- The Hindi and Polish drafts for lockout and deposit follow the English of December 2026. The other Hindi and Polish notice drafts are older. Update them before a reviewer reads them.
 - The Spanish drafts were written by AI. They are not shown to residents. A resident who chooses Spanish, Hindi, or Polish gets the English notice and a note that says so.
 - The notice drafts stay in `src/data/notice/issues/*.ts` so reviewers can start from them. The export puts each one in the `translation` column with status `draft`. When a reviewer marks a notice `reviewed`, residents see the catalog text, not the issue-file text.
 - The export does not mark a notice draft in an issue file as `needs_update` when the English changes. Compare those by hand.

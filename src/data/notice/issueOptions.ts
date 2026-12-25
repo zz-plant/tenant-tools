@@ -14,6 +14,7 @@ import { parkingIssue } from "./issues/parking";
 import { pestsIssue } from "./issues/pests";
 import { trashIssue } from "./issues/trash";
 
+/** Problems that can be saved to the building's record. */
 export const issueOptions = [
   heatIssue,
   leakIssue,
@@ -31,8 +32,11 @@ export const issueOptions = [
 
 export type IssueId = (typeof issueOptions)[number]["id"];
 
-/** Every problem type: the ones in the problem menu, then deposit and lockout, which have their own flows. */
-export const allIssues: readonly IssueOption[] = [...issueOptions, depositIssue, lockoutIssue];
+/**
+ * Every problem type, in the order of the problem menu. A lockout is first, so someone who is
+ * locked out finds it without scrolling. A lockout and a deposit are `personal`: they get a notice, not a record.
+ */
+export const allIssues: readonly IssueOption[] = [lockoutIssue, ...issueOptions, depositIssue];
 
 /** Short names for tight places such as filter tags. Records and notices keep the full label. */
 export const issueShortLabels: Record<string, string> = Object.fromEntries(

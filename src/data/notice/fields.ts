@@ -7,11 +7,12 @@ export const fieldDefinitions = {
   attachment: { label: "Evidence note (optional, private)", placeholder: "photo of ceiling leak" },
   eventDate: { label: "Event date", type: "date" },
   eventDates: { label: "Event date(s)", placeholder: "December 3 and December 10" },
+  /** No notice asks for it now. Older saved records can still have it. */
   eventDateTime: { label: "Event date/time", placeholder: "December 3, 9 PM" },
   moveOutDate: { label: "Move-out date", type: "date" },
   pestType: { label: "Pest type (roaches/rats/bedbugs)", placeholder: "ROACHES" },
   commonArea: { label: "Common area item", placeholder: "ELEVATOR" },
-  lockoutAction: { label: "Lockout or shutoff action", placeholder: "LOCK ME OUT" },
+  lockoutAction: { label: "What happened", placeholder: "the locks were changed" },
   issueDescription: { label: "Issue description (building-wide)", placeholder: "broken elevator" },
   cannotUse: { label: "What I cannot use", placeholder: "garage parking" },
   reason: { label: "Why I cannot use it", placeholder: "garage entrance blocked" },
