@@ -12,7 +12,6 @@ import { pestsIssue } from "../src/data/notice/issues/pests";
 import { buildNoticeText, createInitialFormState } from "../src/components/noticeBuilder/logic";
 import { lintVerySimpleEnglish } from "../src/lib/copyLint";
 
-// Every issue file, including ones the builder does not list yet (deposit, lockout).
 const allIssues = [
   heatIssue,
   leakIssue,

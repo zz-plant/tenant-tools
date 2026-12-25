@@ -2,6 +2,7 @@ import heatRuleData from "./rules/chicago/heat.json";
 import rltoProvisionsData from "./rules/chicago/rlto_provisions.json";
 import rltoSummaryData from "./rules/chicago/rlto_summary.json";
 import depositRatesData from "./rules/chicago/security_deposit_interest_rates.json";
+import lockoutHelpData from "./rules/chicago/lockout_help.json";
 import evictionRuleData from "./rules/cook/eviction_enforcement.json";
 import proposalsData from "./rules/proposals.json";
 import { formatDate, formatTimelineDate } from "../lib/dateUtils";
@@ -59,6 +60,8 @@ export type RuleVersion = {
   timing?: RuleTiming;
   /** Notice periods that depend on how long the tenant has lived in the unit (Fair Notice). */
   notice_tiers?: NoticeTier[];
+  /** Days after move-out for the itemized list and for the deposit. */
+  move_out_deadlines?: { itemized_list_days: number; return_days: number };
   source_ids: string[];
   /** Maintainer note: what to change in the app when this version becomes law. */
   app_impact?: string;
@@ -297,6 +300,39 @@ export const getProvisionInEffect = (provisionId: string, onDate: string = today
 
 /** The landlord entry rule in effect on `onDate`. */
 export const getEntryNoticeRule = (onDate: string = todayIso()) => getProvisionInEffect("entry_notice", onDate);
+
+export type DepositDeadlines = { itemizedListBy: string; returnBy: string };
+
+/** Last days for the itemized list and the deposit, by the rule in effect on the move-out date. */
+export const getDepositDeadlines = (moveOutDate: string): DepositDeadlines | null => {
+  if (!isoDatePattern.test(moveOutDate)) {
+    return null;
+  }
+  const provision = rltoProvisionPack.provisions.find((entry) => entry.id === "deposit_return");
+  const deadlines = provision ? selectVersionInEffect(provision, moveOutDate)?.move_out_deadlines : undefined;
+  return deadlines
+    ? {
+        itemizedListBy: addDaysIso(moveOutDate, deadlines.itemized_list_days),
+        returnBy: addDaysIso(moveOutDate, deadlines.return_days),
+      }
+    : null;
+};
+
+export type LockoutHelp = {
+  last_reviewed: string;
+  sources: RuleSource[];
+  title: string;
+  intro: string;
+  calls: Array<{ text: string; phone: string }>;
+  tips: string[];
+  groups_intro: string;
+  groups: Array<{ name: string; description: string; phone: string }>;
+  other_cases: string[];
+  after: string;
+};
+
+/** Who to call during a lockout or a shutoff, before writing a notice. */
+export const lockoutHelp: LockoutHelp = lockoutHelpData;
 
 /** Every RLTO provision in effect or passed on `onDate`, for the printable rights page. */
 export const getAllProvisionCards = (onDate: string = todayIso()): RuleCard[] =>

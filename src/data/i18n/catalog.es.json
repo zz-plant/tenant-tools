@@ -277,6 +277,12 @@
       "source_hash": "a89c45ab",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
+    "rule.deposit_return.detail.2": {
+      "text": "Esta regla no cubre viviendas en un edificio de seis unidades o menos donde vive el propietario. Pregunte a asistencia legal qué reglas se aplican allí.",
+      "status": "draft",
+      "source_hash": "295e1da9",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
     "rule.deposit_return.summary": {
       "text": "El propietario debe devolver el depósito, menos los descuentos permitidos, dentro de 45 días después de que usted se mude.",
       "status": "draft",
@@ -407,6 +413,12 @@
       "text": "El Departamento de Policía de Chicago hace cumplir esta regla.",
       "status": "draft",
       "source_hash": "4707745d",
+      "note": "Draft. Needs review by a fluent community reviewer."
+    },
+    "rule.lockout.detail.1": {
+      "text": "También cubre viviendas en un edificio de seis unidades o menos donde vive el propietario.",
+      "status": "draft",
+      "source_hash": "6a9d2988",
       "note": "Draft. Needs review by a fluent community reviewer."
     },
     "rule.lockout.summary": {

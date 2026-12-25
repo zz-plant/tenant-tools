@@ -12,12 +12,11 @@ import {
   type RuleProvisionPack,
   type RuleVersion,
 } from "../src/data/rules";
-import { issueOptions } from "../src/data/noticeData";
+import { allIssues } from "../src/data/noticeData";
 import { lintVerySimpleEnglish } from "../src/lib/copyLint";
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
-// Issue ids the builder lists, plus issue files it does not list yet.
-const knownIssueIds = new Set<string>([...issueOptions.map((issue) => issue.id), "deposit", "lockout"]);
+const knownIssueIds = new Set<string>(allIssues.map((issue) => issue.id));
 const allVersions = rltoProvisionPack.provisions.flatMap((provision) =>
   provision.versions.map((version) => ({ provision, version }))
 );

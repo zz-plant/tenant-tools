@@ -16,6 +16,8 @@ export type TaggedTimelineEntry = SubmissionTimelineEntry & { stop?: TimelineSto
 
 type SubmissionTimelineInput = {
   startDate?: string;
+  /** Replaces "Issue started" for a problem that starts on another kind of date, such as a move-out. */
+  startLabel?: string;
   reportDate?: string;
   firstMessageDate?: string;
   ticketDate?: string;
@@ -75,7 +77,7 @@ export const getFirstWrittenNoticeDate = (submission: SubmissionTimelineInput) =
 export const getTaggedTimelineEntries = (submission: SubmissionTimelineInput): TaggedTimelineEntry[] => {
   const entries: TaggedTimelineEntry[] = [];
 
-  pushTimelineEntry(entries, submission.startDate, "Issue started", { stop: "start" });
+  pushTimelineEntry(entries, submission.startDate, submission.startLabel ?? "Issue started", { stop: "start" });
 
   if (stageUsesFirstNoticeDate[submission.stage]) {
     pushTimelineEntry(entries, submission.firstMessageDate, "First notice sent", { stop: "notice" });

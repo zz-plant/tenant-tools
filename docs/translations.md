@@ -47,6 +47,6 @@ The import checks every row. If any row has a problem, nothing is changed and th
 
 ## Current state (October 2026)
 
-- Spanish rules guide: 78 lines drafted, 0 reviewed. Residents who open `/rights?lang=es` see English and a link to the City's official Spanish RLTO summary.
+- Spanish rules guide: 80 lines drafted, 0 reviewed. Residents who open `/rights?lang=es` see English and a link to the City's official Spanish RLTO summary.
 - Notice templates: 0 reviewed. The Spanish, Hindi, and Polish text in `src/data/notice/issues/*.ts` is an unreviewed draft. Part of it was drafted by AI in PR #158. It is not shown to residents. A resident who chooses Spanish, Hindi, or Polish gets the English notice and a note that says so. The note is in English until its own translation is reviewed.
 - The drafts stay in the issue files so reviewers can start from them. The export puts each one in the `translation` column with status `draft`. When a reviewer marks a notice `reviewed`, residents see the catalog text, not the issue-file text.

@@ -370,8 +370,13 @@
           "summary": "The landlord must return the deposit, minus allowed deductions, within 45 days after you move out.",
           "details": [
             "To deduct for damage, the landlord must send an itemized list within 30 days after you move out, with costs and receipts.",
-            "The landlord must pay interest each year if it holds the deposit more than six months."
+            "The landlord must pay interest each year if it holds the deposit more than six months.",
+            "This rule does not cover homes in a building with six or fewer units where the owner lives. Ask legal aid which rules apply there."
           ],
+          "move_out_deadlines": {
+            "itemized_list_days": 30,
+            "return_days": 45
+          },
           "source_ids": [
             "rlto_summary_en",
             "rlto_code"
@@ -389,6 +394,10 @@
             "If you ask in writing for missing deposit information, the landlord has two business days to send it.",
             "To deduct for damage, the landlord must send an itemized list within 30 days after you move out, with costs and receipts."
           ],
+          "move_out_deadlines": {
+            "itemized_list_days": 30,
+            "return_days": 45
+          },
           "source_ids": [
             "pro_text_introduced",
             "pro_page"
@@ -436,7 +445,8 @@
           "section": "RLTO 5-12-160",
           "summary": "A landlord may not change locks, remove doors, remove your things, or shut off heat, water, or power to make you leave.",
           "details": [
-            "The Chicago Police Department enforces this rule."
+            "The Chicago Police Department enforces this rule.",
+            "It also covers homes in a building with six or fewer units where the owner lives."
           ],
           "source_ids": [
             "rlto_summary_en",
