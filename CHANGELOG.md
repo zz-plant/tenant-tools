@@ -4,9 +4,6 @@
 
 ### Added
 
-- City records (`/city-records`): type any Chicago address and get the violations, 311 building complaints, hearings, and permits the City has on file, on a page to print or save. No key needed. It names no owner and leaves out inspectors' notes, because they can name an apartment. The browser asks the City's open data site directly, so the address never reaches Tenant Tools.
-- City records joins the addresses the City files for one building, using its property number and building outlines. When the City does not join them, as with some corner buildings, the page lists nearby addresses that have violations and asks the resident which ones are the same building.
-
 - Steward tools, "Add several buildings": paste up to 20 street addresses, one on each line, and get a key and resident link for each new building at once. A building that already has a key keeps its key. "Copy all keys and resident links" copies them in one step. Keys are shown only once.
 - Steward tools: a "Public menu" column. A steward can hide a building from the building menu on the notice builder home page, or show it again. The key does not change. A hidden building still shows for a device whose key opens it. Buildings added with "Add several buildings" are hidden unless the steward ticks "Show these buildings in the public building menu now".
 - Steward tools, "Compare buildings" (`/steward/compare`): one private page with counts for every building. Open problems, new in 30 days, oldest open, times asked, open with a 311 request, "Me too" on open problems, and fixed in 90 days. It lists problem types open in more than one building. Counts only: no record text, zones, ticket numbers, or photos. It does not say who owns or manages a building. Print or save as PDF.
@@ -21,6 +18,9 @@
 
 - After each release, the main pages are opened once. If one is broken, the last version goes back up. Saved records and photos are not touched.
 - Once a week, the site checks that its help links and the City's rule pages still open, and whether a rule page changed. Only the maintainer gets an email. The check never edits a rule.
+
+- City records (`/city-records`): type any Chicago address and get the violations, 311 building complaints, hearings, and permits the City has on file, on a page to print or save. No key needed. It names no owner and leaves out inspectors' notes, because they can name an apartment. The browser asks the City's open data site directly, so the address never reaches Tenant Tools.
+- City records joins the addresses the City files for one building, using its property number and building outlines. When the City does not join them, as with some corner buildings, the page lists nearby addresses that have violations and asks the resident which ones are the same building.
 
 ### Changed
 
