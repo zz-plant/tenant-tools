@@ -3357,3 +3357,233 @@ a.time-map-issue:hover {
 .share-summary > summary {
   font-weight: 600;
 }
+
+/* ==========================================================================
+   CITY RECORDS: look up one building, then print it
+   ========================================================================== */
+.city-records-page {
+  width: 100%;
+  max-width: 860px;
+}
+
+.city-records-form {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.city-records-form label {
+  font-weight: 600;
+}
+
+.city-records-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.city-records-search .input {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+.city-records-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.city-records-choices .button {
+  text-align: left;
+  white-space: normal;
+}
+
+.city-records-result {
+  display: grid;
+  gap: 14px;
+}
+
+.city-records-result > * {
+  margin: 0;
+}
+
+.city-records-result h2 {
+  margin: 0 0 6px;
+}
+
+/* Focus goes here after a lookup. It is not a control, so it has no ring. */
+.city-records-result h2:focus {
+  outline: none;
+}
+
+.city-records-result h3 {
+  margin: 10px 0 0;
+}
+
+.city-records-glance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: var(--rule);
+}
+
+.city-records-card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  font-size: var(--text-sm);
+  box-shadow: 1px 1px 0 0 var(--color-border-strong);
+}
+
+.city-records-card strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.city-records-table {
+  margin-top: 0;
+}
+
+.city-records-table th:first-child {
+  width: 32%;
+}
+
+.city-records-table ul,
+.city-records-limits ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.city-records-sub {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.city-records-short ul {
+  padding: 0;
+  list-style: none;
+}
+
+.city-records-short li {
+  display: inline;
+}
+
+.city-records-short li:not(:last-child)::after {
+  content: "; ";
+}
+
+/* Record numbers are for checking a line, not for reading. */
+.city-records-ids {
+  font-size: var(--text-xs);
+}
+
+.city-records-limits {
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+.city-records-terms {
+  margin: 20px 0 0;
+  font-size: var(--text-xs);
+}
+
+.city-records-print-only {
+  display: none;
+}
+
+@media print {
+  .city-records-print-only {
+    display: block;
+  }
+
+  .city-records,
+  .city-records p,
+  .city-records li,
+  .city-records .report-table td,
+  .city-records .report-table th {
+    font-size: 8.5pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .city-records-page {
+    max-width: none;
+  }
+
+  /* A grid that crosses pages overlaps its rows in Chrome. */
+  .city-records-result {
+    display: block;
+  }
+
+  .city-records-result > * {
+    margin-bottom: 5pt !important;
+  }
+
+  .city-records p {
+    max-width: none !important;
+  }
+
+  .city-records .city-records-table th:first-child {
+    width: 24%;
+  }
+
+  /* One line for the day, the inspection, and the address. */
+  .city-records-short .city-records-sub {
+    display: inline;
+    margin-left: 4pt;
+  }
+
+  .city-records-result h2 {
+    font-size: 17pt !important;
+  }
+
+  .city-records-result h3 {
+    margin-top: 4pt;
+    font-size: 11pt !important;
+    break-after: avoid;
+  }
+
+  .city-records .report-header {
+    padding-bottom: 4pt !important;
+  }
+
+  .city-records .report-table {
+    margin-top: 0 !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .city-records .report-table th,
+  .city-records .report-table td {
+    padding: 2pt 5pt !important;
+  }
+
+  .city-records-glance {
+    grid-template-columns: repeat(4, 1fr);
+    break-inside: avoid;
+  }
+
+  .city-records-card {
+    padding: 4pt 6pt;
+    font-size: 8pt;
+  }
+
+  .city-records-card strong {
+    font-size: 14pt;
+  }
+
+  .city-records-ids,
+  .city-records-sub {
+    font-size: 7.5pt !important;
+  }
+
+  .city-records-limits {
+    gap: 3pt;
+    break-inside: avoid;
+  }
+
+  .city-records a {
+    color: var(--color-ink-deep) !important;
+  }
+}

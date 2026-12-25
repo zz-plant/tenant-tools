@@ -17,6 +17,9 @@
 /src/lib/followUp.ts                    @zz-plant
 /src/pages/rights.astro                 @zz-plant
 /src/pages/kit.astro                    @zz-plant
+/src/pages/city-records.astro           @zz-plant
+/src/lib/cityRecords/                   @zz-plant
+/src/scripts/cityRecords.ts             @zz-plant
 
 # Anything sent to neighbors, the landlord, or the City
 /src/lib/noticeUtils.ts                 @zz-plant

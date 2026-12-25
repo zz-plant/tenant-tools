@@ -32,6 +32,7 @@ Design choices prioritize:
 - Print a short guide to Chicago tenant rules (`/rights`)
 - See what needs follow-up, log wins, and print a meeting report
 - Plan a group 311 day and write a meeting request to the alderperson
+- Look up the City's records for any Chicago address, and print them (`/city-records`). No key needed. The browser reads the City's open data site directly, so the address never reaches this site
 - Print a starter kit for a new building group (`/kit`)
 
 Stewards can also count a door-knocking canvass (counts only), rotate building keys, export a building's data, and wipe it in an emergency (`/steward`).
@@ -129,7 +130,7 @@ If Cloudflare builds are down and a fix cannot wait, the owner can set the "Test
 
 Production (`tenants.kanav.net`) deploys from Cloudflare Workers Builds. Each push to `main` runs `bun run check` (typecheck, tests, and the build), then `bun run release`. A failed check stops the deploy. Build logs are in the Cloudflare dashboard under the Worker's **Deployments** tab, and the result shows as a check on the commit in GitHub.
 
-`bun run release` (`scripts/release.ts`) deploys, then opens the home page, `/rights`, `/kit`, `/steward`, a locked building page, and `robots.txt`, with their styles and scripts. If a page that worked before the deploy is now broken, it puts the last version back and fails the build, so the commit on GitHub shows a red check. The change stays on `main` and needs a fix. A restore brings back code only. It does not change records or photos.
+`bun run release` (`scripts/release.ts`) deploys, then opens the home page, `/rights`, `/kit`, `/city-records`, `/steward`, a locked building page, and `robots.txt`, with their styles and scripts. If a page that worked before the deploy is now broken, it puts the last version back and fails the build, so the commit on GitHub shows a red check. The change stays on `main` and needs a fix. A restore brings back code only. It does not change records or photos.
 
 The Worker's deploy command in Cloudflare (**Settings → Builds**) must be `bun run check && bun run release`. The build command stays empty. `bun run release` alone does not test or build the site, so releases would fail. With `bun run deploy` there, releases are not checked.
 

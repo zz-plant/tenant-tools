@@ -13,6 +13,32 @@ export type Issue311Guidance = {
   nextStep: string;
 };
 
+/** The city's open data site (Socrata) and the tables the City records page reads (src/lib/cityRecords). */
+export type CityOpenData = {
+  /** Site address with no trailing slash. */
+  siteUrl: string;
+  /** Short name for links, like "data.cityofchicago.org". */
+  siteLabel: string;
+  /** Words the city requires on any page that uses its data, exactly as it wrote them. */
+  disclaimer: string;
+  termsUrl: string;
+  /** Table ids. */
+  tables: {
+    violations: string;
+    requests311: string;
+    hearings: string;
+    permits: string;
+    streets: string;
+    buildingOutlines: string;
+  };
+  /** The value of `owner_department` on 311 requests that go to the buildings department. */
+  buildingsDepartment: string;
+  /** Names the city uses for one street. Its tables do not agree with each other. */
+  streetAliases: readonly (readonly string[])[];
+  /** The city's short violation names in plain words, keyed by `violation_description`. */
+  violationWords: Readonly<Record<string, string>>;
+};
+
 export type CityPack = {
   id: string;
   name: string;
@@ -42,4 +68,5 @@ export type CityPack = {
     /** Sites that publish the rules themselves. The upkeep run compares their text (src/lib/upkeep). */
     officialHosts: readonly string[];
   };
+  openData: CityOpenData;
 };

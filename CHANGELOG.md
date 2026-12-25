@@ -22,6 +22,9 @@
 - After each release, the main pages are opened once. If one is broken, the last version goes back up. Saved records and photos are not touched.
 - Once a week, the site checks that its help links and the City's rule pages still open, and whether a rule page changed. Only the maintainer gets an email. The check never edits a rule.
 
+- City records (`/city-records`): type any Chicago address and get the violations, 311 building complaints, hearings, and permits the City has on file, on a page to print or save. No key needed. It names no owner and leaves out inspectors' notes, because they can name an apartment. The browser asks the City's open data site directly, so the address never reaches Tenant Tools.
+- City records joins the addresses the City files for one building, using its property number and building outlines. When the City does not join them, as with some corner buildings, the page lists nearby addresses that have violations and asks the resident which ones are the same building.
+
 ### Changed
 
 - Spanish drafts for reviewers: notices for the 12 problems in the menu follow today's English line by line, and doors, trash, parking, City work, and damage have a draft for the first time. The rules guide drafts use the words in the City's Spanish RLTO summary. Residents still see English until a fluent reviewer checks a line (AGENTS.md §14).

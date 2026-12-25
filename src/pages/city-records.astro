@@ -1,0 +1,71 @@
+---
+import "../styles/global.css";
+import { city } from "../cities";
+import SeoHead from "../components/SeoHead.astro";
+import AppHeader from "../components/AppHeader.astro";
+
+// Not prerendered, so it gets the security headers (docs/architecture.md, "Headers").
+export const prerender = false;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <SeoHead
+      title={`Look up a building's city records | Tenant Tools`}
+      description={`Violations, 311 building complaints, hearings, and permits on file for any ${city.name} address, on a page you can print.`}
+      canonicalPath="/city-records"
+      imagePath="/og/home.png"
+      imageAlt="Tenant Tools: look up a building's city records"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <AppHeader subtitle="City records by address" siteNav />
+    <div class="page">
+      <main class="city-records-page print-report" id="main">
+        <section class="panel report-sheet city-records">
+          <div class="no-print">
+            <h1>Look up a building's city records</h1>
+            <p class="helper">
+              Type a {city.name} address to see the violations, 311 building complaints, hearings, and permits the City has on file.
+            </p>
+            <form class="city-records-form" data-lookup-form autocomplete="off">
+              <label for="city-records-address">Street address</label>
+              <div class="city-records-search">
+                <input
+                  class="input"
+                  id="city-records-address"
+                  type="text"
+                  required
+                  maxlength="80"
+                  placeholder="1435 W Albion Ave"
+                  autocapitalize="words"
+                  spellcheck="false"
+                  aria-describedby="city-records-note"
+                />
+                <button class="button" type="submit">Look up</button>
+              </div>
+              <p class="helper" id="city-records-note">
+                Leave out the apartment number. Your browser sends the address to the City's open data site. We don't get it or save it.
+              </p>
+            </form>
+            <noscript>
+              <p class="helper">
+                This page needs JavaScript. You can also search the City's tables at <a href={city.openData.siteUrl}>{city.openData.siteLabel}</a>.
+              </p>
+            </noscript>
+          </div>
+          <div class="no-print city-records-status" data-lookup-status role="status"></div>
+          <div class="city-records-result" data-lookup-result></div>
+          <p class="helper city-records-terms">
+            {city.openData.disclaimer} <a href={city.openData.termsUrl} target="_blank" rel="noreferrer">City data terms</a>
+          </p>
+        </section>
+      </main>
+    </div>
+    <script>
+      import "../scripts/cityRecords";
+    </script>
+  </body>
+</html>

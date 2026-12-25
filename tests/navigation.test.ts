@@ -52,10 +52,10 @@ describe("currentSiteSection", () => {
     assert.equal(currentSiteSection("/buildings/2400%20W%20Wabansia"), undefined);
   });
 
-  it("lists the notice builder, the rights guide, and the group kit", () => {
+  it("lists the notice builder, the rights guide, city records, and the group kit", () => {
     assert.deepEqual(
       SITE_SECTIONS.map((section) => section.href),
-      ["/", "/rights", "/kit"]
+      ["/", "/rights", "/city-records", "/kit"]
     );
   });
 });
