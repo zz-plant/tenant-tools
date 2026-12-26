@@ -60,6 +60,16 @@ import {
   type IssueFieldKey,
 } from "./noticeBuilder/logic";
 import { getFirstWrittenNoticeDate, getSubmissionTimelineEntries } from "../lib/submissionTimeline";
+import {
+  SHARED_DEVICE_MEMORY_NOTE,
+  canSubmitWithoutPendingAttachment,
+  describeAttachmentState,
+  detectSaveDataHint,
+  formatAttachmentSize,
+  hasPendingAttachment,
+  shouldAutoLoadPreviews,
+  type PendingAttachment,
+} from "../lib/lowConnectivity";
 import type { Stage } from "./noticeBuilder/types";
 import type { BuilderNoticeContacts } from "../lib/noticeContacts";
 
@@ -133,7 +143,14 @@ const NoticeBuilder = ({
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState("");
   const [saveWarnings, setSaveWarnings] = useState<string[]>([]);
+  const [savedSubmissionId, setSavedSubmissionId] = useState("");
   const [submissionUrl, setSubmissionUrl] = useState("");
+  const [lightweightMode, setLightweightMode] = useState(false);
+  const [previewsRequested, setPreviewsRequested] = useState(false);
+  const [pendingPhotoFile, setPendingPhotoFile] = useState<File | null>(null);
+  const [pendingPhotoMeta, setPendingPhotoMeta] = useState<PendingAttachment | null>(null);
+  const [photoSafetyChecked, setPhotoSafetyChecked] = useState(false);
+  const [confirmSubmitWithoutPhoto, setConfirmSubmitWithoutPhoto] = useState(false);
   const [linkCopyLabel, setLinkCopyLabel] = useState("Copy resident link");
   const [repeatLabel, setRepeatLabel] = useState("Copy again with today's date");
   const [exportAudience, setExportAudience] = useState<ExportAudience>("inspector");
@@ -188,6 +205,18 @@ const NoticeBuilder = ({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [focusTarget]);
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && detectSaveDataHint(navigator)) {
+      setLightweightMode(true);
+    }
+    if (typeof document === "undefined") {
+      return;
+    }
+    // Keep form text and pending photo in memory across tab switches without writing to storage.
+    const onVisibilityChange = () => {};
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
   const { scheduleTimeout } = useTimedCallbacks();
   const stepProgress = Math.round((currentStep / steps.length) * 100);
   const currentStepInfo = steps[currentStep - 1];
@@ -557,7 +586,48 @@ const NoticeBuilder = ({
     scheduleTimeout("export-status", () => setExportStatusMessage(""), 2000);
   };
 
-  const handleLedgerSave = async () => {
+  const uploadPendingPhoto = async (submissionId: string, file: File) => {
+    const attempts = (pendingPhotoMeta?.attempts ?? 0) + 1;
+    setPendingPhotoMeta({
+      name: file.name,
+      sizeBytes: file.size,
+      state: "uploading",
+      attempts,
+    });
+    const headers: Record<string, string> = {
+      "Content-Type": file.type === "image/png" ? "image/png" : "image/jpeg",
+    };
+    if (normalizedBuildingKey) {
+      headers["x-building-key"] = normalizedBuildingKey;
+    }
+    const response = await fetch(`/api/submissions/${encodeURIComponent(submissionId)}/evidence`, {
+      method: "POST",
+      headers,
+      body: file,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = payload?.error || "The photo upload stopped. Your report text is still here. Try again or remove the photo.";
+      setPendingPhotoMeta({
+        name: file.name,
+        sizeBytes: file.size,
+        state: "failed",
+        attempts,
+        errorMessage: message,
+      });
+      throw new Error(message);
+    }
+    setPendingPhotoMeta({
+      name: file.name,
+      sizeBytes: file.size,
+      state: "uploaded",
+      attempts,
+    });
+    setPendingPhotoFile(null);
+    setConfirmSubmitWithoutPhoto(false);
+  };
+
+  const handleLedgerSave = async (options?: { skipPendingPhoto?: boolean }) => {
     if (!formState.building || !formState.issue) {
       setSaveStatus("error");
       setSaveError("Choose a building and a problem before you save.");
@@ -567,6 +637,19 @@ const NoticeBuilder = ({
       setSaveStatus("error");
       setSaveLabel("Save record");
       setSaveError("Add your building key before you save.");
+      return;
+    }
+
+    const hasPendingPhoto = hasPendingAttachment(pendingPhotoMeta) && Boolean(pendingPhotoFile);
+    const skipPendingPhoto = options?.skipPendingPhoto === true;
+    if (hasPendingPhoto && !skipPendingPhoto && !photoSafetyChecked) {
+      setSaveStatus("error");
+      setSaveError("Check the photo safety box before uploading, or choose to save without the photo.");
+      return;
+    }
+    if (hasPendingPhoto && skipPendingPhoto && !canSubmitWithoutPendingAttachment(pendingPhotoMeta, confirmSubmitWithoutPhoto)) {
+      setSaveStatus("error");
+      setSaveError("Confirm that you want to save the report without the pending photo.");
       return;
     }
 
@@ -616,51 +699,61 @@ const NoticeBuilder = ({
     );
 
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (normalizedBuildingKey) {
-        headers["x-building-key"] = normalizedBuildingKey;
-      }
-      const response = await fetch("/api/submissions", {
-        method: "POST",
-        headers,
-        // The Email and Text buttons switch to another app. keepalive lets the save finish.
-        keepalive: true,
-        body: JSON.stringify({
-          building: formState.building,
-          issue: formState.issue,
-          stage: formState.stage,
-          language: formState.language,
-          portfolio: formState.portfolio,
-          startDate: formState.startDate,
-          reportDate: formState.today,
-          reportCount: impactCount,
-          simpleEnglish: formState.simpleEnglish,
-          zone: formState.zone,
-          firstMessageDate: formState.firstMessageDate,
-          ticketDate: formState.ticketDate,
-          ticketNumber: formState.ticketNumber,
-          issueDetails,
-        }),
-      });
+      let targetSubmissionId = savedSubmissionId;
+      if (!targetSubmissionId) {
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (normalizedBuildingKey) {
+          headers["x-building-key"] = normalizedBuildingKey;
+        }
+        const response = await fetch("/api/submissions", {
+          method: "POST",
+          headers,
+          // The Email and Text buttons switch to another app. keepalive lets the save finish.
+          keepalive: true,
+          body: JSON.stringify({
+            building: formState.building,
+            issue: formState.issue,
+            stage: formState.stage,
+            language: formState.language,
+            portfolio: formState.portfolio,
+            startDate: formState.startDate,
+            reportDate: formState.today,
+            reportCount: impactCount,
+            simpleEnglish: formState.simpleEnglish,
+            zone: formState.zone,
+            firstMessageDate: formState.firstMessageDate,
+            ticketDate: formState.ticketDate,
+            ticketNumber: formState.ticketNumber,
+            issueDetails,
+          }),
+        });
 
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const details = Array.isArray(payload?.details)
-          ? payload.details.filter((item: unknown): item is string => typeof item === "string")
-          : [];
-        const detailText = details.length > 0 ? ` ${details.join(" ")}` : "";
-        throw new Error(`${payload?.error || "We couldn't save this record. Try again."}${detailText}`);
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const details = Array.isArray(payload?.details)
+            ? payload.details.filter((item: unknown): item is string => typeof item === "string")
+            : [];
+          const detailText = details.length > 0 ? ` ${details.join(" ")}` : "";
+          throw new Error(`${payload?.error || "We couldn't save this record. Try again."}${detailText}`);
+        }
+
+        targetSubmissionId = typeof payload.id === "string" ? payload.id : "";
+        setSavedSubmissionId(targetSubmissionId);
+        setSubmissionUrl(payload.url || "");
+        setSavedFingerprint(ledgerFingerprint);
+        setShareChecks({ names: false, units: false, contact: false });
+        setSaveWarnings(Array.isArray(payload?.warnings) ? payload.warnings.filter((item: unknown): item is string => typeof item === "string") : []);
       }
 
-      setSubmissionUrl(payload.url || "");
-      setSavedFingerprint(ledgerFingerprint);
-      setShareChecks({ names: false, units: false, contact: false });
-      setSaveWarnings(Array.isArray(payload?.warnings) ? payload.warnings.filter((item: unknown): item is string => typeof item === "string") : []);
+      if (hasPendingPhoto && !skipPendingPhoto && pendingPhotoFile && targetSubmissionId) {
+        await uploadPendingPhoto(targetSubmissionId, pendingPhotoFile);
+      }
+
       setSaveStatus("saved");
       setSaveLabel("Saved");
     } catch (error) {
       setSaveStatus("error");
-      setSaveLabel("Save record");
+      setSaveLabel(savedSubmissionId ? "Retry photo upload" : "Save record");
       setSaveError(error instanceof Error ? error.message : "We couldn't save this record. Try again.");
     }
   };
@@ -712,7 +805,12 @@ const NoticeBuilder = ({
     setSaveStatus("idle");
     setSaveError("");
     setSaveWarnings([]);
+    setSavedSubmissionId("");
     setSubmissionUrl("");
+    setPendingPhotoFile(null);
+    setPendingPhotoMeta(null);
+    setPhotoSafetyChecked(false);
+    setConfirmSubmitWithoutPhoto(false);
     setLinkCopyLabel("Copy resident link");
     setNoticeStatusMessage("");
     setExportStatusMessage("");
@@ -862,6 +960,21 @@ const NoticeBuilder = ({
               stepProgress={stepProgress}
               currentStepLabel={currentStepInfo.label}
             />
+            <div className="helper-card" role="note" aria-label="Connection and device privacy">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={lightweightMode}
+                  onChange={(event) => {
+                    const next = event.currentTarget.checked;
+                    setLightweightMode(next);
+                    setPreviewsRequested(!next);
+                  }}
+                />
+                Lightweight mode (skip optional previews until you ask)
+              </label>
+              <p className="helper">{SHARED_DEVICE_MEMORY_NOTE}</p>
+            </div>
             <Tabs.Root
               value={String(currentStep)}
               onValueChange={(val) => {
@@ -1217,7 +1330,7 @@ const NoticeBuilder = ({
                             <Button
                               className="button button-compact"
                               type="button"
-                              onClick={handleLedgerSave}
+                              onClick={() => void handleLedgerSave()}
                               disabled={!isNoticeReady || saveStatus === "saving"}
                             >
                               I sent it. Add “{recordFactLabel}” to the record
@@ -1787,19 +1900,32 @@ const NoticeBuilder = ({
             </div>
           </section>
           <section className="preview-section preview-duplicate">
-            <div className="notice-preview">
-              <div className="notice-preview-header">
-                <div>
-                  <p className="notice-preview-title">Send to management</p>
+            {shouldAutoLoadPreviews(lightweightMode, previewsRequested) ? (
+              <div className="notice-preview">
+                <div className="notice-preview-header">
+                  <div>
+                    <p className="notice-preview-title">Send to management</p>
+                  </div>
+                  <div className="notice-preview-tags">
+                    <span className="notice-tag">{selectedIssue?.label || "Issue"}</span>
+                    <span className="notice-tag">{stageLabel}</span>
+                    <span className="notice-tag">{noticeLanguageLabel}</span>
+                  </div>
                 </div>
-                <div className="notice-preview-tags">
-                  <span className="notice-tag">{selectedIssue?.label || "Issue"}</span>
-                  <span className="notice-tag">{stageLabel}</span>
-                  <span className="notice-tag">{noticeLanguageLabel}</span>
-                </div>
+                <pre className="output output-notice">{noticeText}</pre>
               </div>
-              <pre className="output output-notice">{noticeText}</pre>
-            </div>
+            ) : (
+              <div className="helper-card" role="note">
+                <p className="helper">Lightweight mode is on. The live notice preview stays hidden until you ask for it.</p>
+                <Button
+                  className="button button-secondary button-compact"
+                  type="button"
+                  onClick={() => setPreviewsRequested(true)}
+                >
+                  Show notice preview
+                </Button>
+              </div>
+            )}
           </section>
           <section className="preview-section">
             <div className="export-block">
@@ -1947,11 +2073,100 @@ const NoticeBuilder = ({
                         {canCopyPermalink ? "All checked. You can copy the record link." : "Check all three boxes to copy the record link."}
                       </p>
                     </div>
+                    <div className="helper-card" aria-label="Optional photo attachment">
+                      <label>
+                        Attach a private photo (optional, JPEG or PNG up to 5 MB)
+                        <input
+                          className="input"
+                          type="file"
+                          accept="image/jpeg,image/png"
+                          onChange={(event) => {
+                            const file = event.currentTarget.files?.[0] ?? null;
+                            setPendingPhotoFile(file);
+                            setConfirmSubmitWithoutPhoto(false);
+                            setPendingPhotoMeta(
+                              file
+                                ? {
+                                    name: file.name,
+                                    sizeBytes: file.size,
+                                    state: "selected",
+                                    attempts: 0,
+                                  }
+                                : null
+                            );
+                          }}
+                        />
+                      </label>
+                      {pendingPhotoMeta && (
+                        <>
+                          <p className="helper" role="status" aria-live="polite">
+                            {pendingPhotoMeta.name} ({formatAttachmentSize(pendingPhotoMeta.sizeBytes)}) — {describeAttachmentState(pendingPhotoMeta)}
+                          </p>
+                          <label className="checkbox-label">
+                            <input
+                              type="checkbox"
+                              checked={photoSafetyChecked}
+                              onChange={(event) => setPhotoSafetyChecked(event.currentTarget.checked)}
+                            />
+                            I checked the photo. It has no faces, names, mail labels, unit numbers, or leases.
+                          </label>
+                          <div className="share-actions">
+                            {pendingPhotoMeta.state === "failed" && (
+                              <Button
+                                className="button button-secondary button-compact"
+                                type="button"
+                                onClick={() => void handleLedgerSave()}
+                                disabled={saveStatus === "saving"}
+                              >
+                                Retry photo upload
+                              </Button>
+                            )}
+                            <Button
+                              className="button button-secondary button-compact"
+                              type="button"
+                              onClick={() => {
+                                setPendingPhotoFile(null);
+                                setPendingPhotoMeta(null);
+                                setConfirmSubmitWithoutPhoto(false);
+                                setSaveError("");
+                                if (savedSubmissionId) {
+                                  setSaveStatus("saved");
+                                  setSaveLabel("Saved");
+                                }
+                              }}
+                              disabled={saveStatus === "saving"}
+                            >
+                              Remove photo
+                            </Button>
+                          </div>
+                          {hasPendingAttachment(pendingPhotoMeta) && (
+                            <div className="quick-save-option">
+                              <label className="checkbox-label">
+                                <input
+                                  type="checkbox"
+                                  checked={confirmSubmitWithoutPhoto}
+                                  onChange={(event) => setConfirmSubmitWithoutPhoto(event.currentTarget.checked)}
+                                />
+                                Save this report without the pending photo.
+                              </label>
+                              <Button
+                                className="button button-secondary button-compact"
+                                type="button"
+                                onClick={() => void handleLedgerSave({ skipPendingPhoto: true })}
+                                disabled={!confirmSubmitWithoutPhoto || !canSaveLedger || saveStatus === "saving"}
+                              >
+                                Save report without photo
+                              </Button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                     <div className="submission-actions">
                       <Button
                         className="button button-secondary"
                         type="button"
-                        onClick={handleLedgerSave}
+                        onClick={() => void handleLedgerSave()}
                         disabled={!canSaveLedger || saveStatus === "saving" || saveStatus === "saved"}
                       >
                         {saveLabel}

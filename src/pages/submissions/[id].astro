@@ -442,6 +442,15 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             <p class="helper">Photo upload isn't turned on for this building. Keep your photos on your phone, with the date you took them.</p>
           ) : (
             <>
+              <div class="no-print">
+                <label class="checkbox-label">
+                  <input type="checkbox" data-evidence-lightweight />
+                  Lightweight mode (do not load photo previews until you ask)
+                </label>
+                <button class="button button-secondary button-compact" type="button" hidden data-evidence-load-previews>
+                  Load photo previews
+                </button>
+              </div>
               <div class="evidence-grid no-print" data-evidence-grid></div>
               {!mergedIntoUrl && (
                 <form class="evidence-form no-print" data-evidence-form>
@@ -449,6 +458,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                     <p class="evidence-warning-title">Before you upload</p>
                     <p>Do not upload photos with faces, mail labels, unit numbers, leases, or anything with your name.</p>
                     <p>We remove location and camera details.</p>
+                    <p>Selected photos stay on this page while it is open. They are not saved on this device and are cleared if you close or reload this page.</p>
                   </div>
                   <label class="checkbox-label">
                     <input type="checkbox" data-evidence-confirm />
@@ -458,7 +468,12 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                     Photo (JPEG or PNG, up to 5 MB)
                     <input class="input" type="file" accept="image/jpeg,image/png" data-evidence-file />
                   </label>
-                  <button class="button" type="submit" disabled data-evidence-submit>Upload photo</button>
+                  <p class="helper" hidden data-evidence-meta role="status" aria-live="polite"></p>
+                  <div class="share-actions">
+                    <button class="button" type="submit" disabled data-evidence-submit>Upload photo</button>
+                    <button class="button button-secondary" type="button" hidden data-evidence-retry>Retry upload</button>
+                    <button class="button button-secondary" type="button" hidden data-evidence-remove>Remove photo</button>
+                  </div>
                   <p class="helper" data-evidence-status role="status" aria-live="polite"></p>
                 </form>
               )}
