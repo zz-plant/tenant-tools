@@ -1,13 +1,13 @@
-# Tenant Tools — Vision
+# Tenant Tools: vision
 
 **Shared issue tracking for tenants.**
 
-Tenant Tools is a lightweight web app that helps residents log building issues, quietly coordinate with neighbors, and generate clear written notices that create timelines and records.
+Tenant Tools is a small web app. Residents use it to log building issues, coordinate quietly with neighbors, and write clear notices that leave a dated record.
 
 It is designed for:
 - first-time renters
 - immigrants / ESL tenants
-- residents under stress who need structure more than expression
+- residents under stress who need a form to fill in more than a place to write
 
 ---
 
@@ -24,13 +24,13 @@ Tenant Tools helps residents:
 - Send follow-ups without rewriting messages
 - Export summaries for inspectors or legal aid
 
-The tool focuses on **facts, dates, repetition, and aggregation**.
+It records facts and dates, and shows when an issue repeats or affects several residents.
 
 ---
 
 ## What this tool does *not* do
 
-By design, Tenant Tools does **not**:
+Tenant Tools deliberately does **not**:
 
 - Host discussions or comment threads
 - Allow long free-text complaints
@@ -38,23 +38,21 @@ By design, Tenant Tools does **not**:
 - Require users to know legal language
 - Replace legal advice or tenant organizations
 
-Constraints are intentional.
-
 ---
 
 ## Core design principles
 
 - **Structure over tone**  
-  Users should not have to “sound official.” The app provides the structure.
+  Users should not have to “sound official.” The app lays the notice out for them.
 
 - **Facts only, by default**  
-  Emotional language is valid but weakens records. The UI limits it.
+  Being upset is fair, but emotional language weakens a record, so the UI limits it.
 
 - **Aggregation over escalation**  
   Patterns matter more than severity. “Me too” is a primary action.
 
-- **Time matters**  
-  The interface makes duration visible and unlocks next steps based on time.
+- **Time**  
+  The app shows how long an issue has been open, and offers the next step when enough time has passed.
 
 - **Safety first**  
   Participation is anonymous by default. Sharing is controlled.
@@ -78,12 +76,12 @@ These rules are **configuration**, not hard-coded assumptions.
 
 ## High-level data model
 
-- **Building** — address, visibility mode
-- **Issue** — type, start date, status
-- **Report** — individual participation (“me too”)
-- **Evidence** — photos/videos attached to issues
-- **Session** — anonymous, building-scoped identity
-- **Steward role** — light review + export
+- **Building**: address, visibility mode
+- **Issue**: type, start date, status
+- **Report**: individual participation (“me too”)
+- **Evidence**: photos/videos attached to issues
+- **Session**: anonymous, building-scoped identity
+- **Steward role**: light review + export
 
 No names.  
 No landlord access.  
@@ -111,16 +109,12 @@ Public mode is opt-in and constrained to reduce risk.
 ## Intended use
 
 Tenant Tools is meant to:
-- reduce confusion
-- reduce isolation
-- reduce self-sabotage
-- make timelines visible
+- make the next step clear
+- show residents when neighbors have the same problem
+- keep people from hurting their own case
+- show how long a problem has gone on
 
-It is not meant to:
-- shame
-- threaten
-- perform outrage
-- replace collective organizing
+It is not meant to shame, threaten, stir up outrage, or replace collective organizing.
 
 ---
 
@@ -128,10 +122,9 @@ It is not meant to:
 
 If you contribute:
 
-- Prefer clarity over cleverness
-- Prefer boring over expressive
-- Prefer safety over exposure
-- Optimize for tired users on bad days
+- Choose clear over clever, and boring over expressive
+- When safety and exposure conflict, choose safety
+- Write for tired people on bad days
 
 Features that increase risk for vulnerable users will be rejected.
 
