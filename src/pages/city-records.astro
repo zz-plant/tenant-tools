@@ -24,38 +24,45 @@ export const prerender = false;
     <AppHeader subtitle="City records by address" siteNav />
     <div class="page">
       <main class="city-records-page print-report" id="main">
-        <section class="panel report-sheet city-records">
-          <div class="no-print">
+        <section class="panel report-sheet city-records" data-city-records>
+          <div class="no-print" data-lookup-start>
             <h1>Look up a building's city records</h1>
             <p class="helper">
-              Type a {city.name} address to see the violations, 311 building complaints, hearings, and permits the City has on file.
+              Type a {city.name} address to see its open violations, 311 building complaints, hearings, and permits.
             </p>
-            <form class="city-records-form" data-lookup-form autocomplete="off">
-              <label for="city-records-address">Street address</label>
-              <div class="city-records-search">
-                <input
-                  class="input"
-                  id="city-records-address"
-                  type="text"
-                  required
-                  maxlength="80"
-                  placeholder="1435 W Albion Ave"
-                  autocapitalize="words"
-                  spellcheck="false"
-                  aria-describedby="city-records-note"
-                />
-                <button class="button" type="submit">Look up</button>
-              </div>
-              <p class="helper" id="city-records-note">
-                Leave out the apartment number. Your browser sends the address to the City's open data site. We don't get it or save it.
-              </p>
-            </form>
-            <noscript>
-              <p class="helper">
-                This page needs JavaScript. You can also search the City's tables at <a href={city.openData.siteUrl}>{city.openData.siteLabel}</a>.
-              </p>
-            </noscript>
           </div>
+          <form class="no-print city-records-form" data-lookup-form autocomplete="off" novalidate>
+            <label for="city-records-address">Street address</label>
+            <div class="city-records-search">
+              <input
+                class="input"
+                id="city-records-address"
+                type="text"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="city-records-suggestions"
+                aria-autocomplete="list"
+                aria-describedby="city-records-problem city-records-note"
+                maxlength="80"
+                placeholder="1435 W Albion Ave"
+                autocapitalize="words"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="search"
+              />
+              <button class="button" type="submit" data-lookup-button>Look up</button>
+              <ul class="city-records-suggestions" id="city-records-suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
+            </div>
+            <p class="submission-error" id="city-records-problem" data-lookup-problem role="alert"></p>
+            <p class="helper" id="city-records-note" data-lookup-note>
+              Leave out the apartment number. Your browser sends the address to the City's open data site. We don't get it or save it.
+            </p>
+          </form>
+          <noscript>
+            <p class="helper">
+              This page needs JavaScript. You can also search the City's tables at <a href={city.openData.siteUrl}>{city.openData.siteLabel}</a>.
+            </p>
+          </noscript>
           <div class="no-print city-records-status" data-lookup-status role="status"></div>
           <div class="city-records-result" data-lookup-result></div>
           <p class="helper city-records-terms">

@@ -1,5 +1,6 @@
 import type { CityOpenData } from "../types";
 import { linkedBuildings } from "./linkedAddresses";
+import { otherTopic, violationTopics } from "./violationTopics";
 import { violationWords } from "./violationWords";
 
 /*
@@ -36,4 +37,6 @@ export const openData = {
   ],
   linkedBuildings,
   violationWords,
+  violationTopics,
+  otherTopic,
 } satisfies CityOpenData;

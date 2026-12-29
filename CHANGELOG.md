@@ -28,6 +28,10 @@
 
 ### Changed
 
+- City records: the page suggests addresses while a resident types, so "1435 alb" is enough. It reads the City's street list once and matches it in the browser, so no half-typed address is sent. "Albion 1435", "Apt 2, 1435 W Albion" and a one-letter mistake work too.
+- City records: the answer is the first thing on the page: how many violations are open, how recent they are, and what they are about (heat, fire safety, pests and so on). Older violations, 311 complaints, inspections, and hearings open with a tap. Everything still prints.
+- City records: record numbers are off the screen until a resident asks for them. They are always on the printed page.
+- City records: on a phone, each violation takes the full width, and the date is above it.
 - Spanish drafts for reviewers: notices for the 12 problems in the menu follow today's English line by line, and doors, trash, parking, City work, and damage have a draft for the first time. The rules guide drafts use the words in the City's Spanish RLTO summary. Residents still see English until a fluent reviewer checks a line (AGENTS.md §14).
 - Wording on the home page, building page, canvass page, maps, status messages, and link preview images sounds more natural. Lines name the person who acts instead of the page or the record. The copy checklist says how.
 - Wording across the site is plainer: the home page, the notice builder, the group kit, the building and record pages, help text, and error messages. Lines that only described the page, repeated a point, or sounded like advertising are gone or rewritten.

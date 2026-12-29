@@ -15,6 +15,7 @@
  */
 import type { CityOpenData, LinkedBuilding } from "../../cities/types";
 import { addressKey, nameVariants, type StreetAddress, type TypedAddress } from "./address";
+import { editDistance, type StreetRange } from "./suggest";
 
 export type CityFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -75,14 +76,22 @@ export type StreetMatch =
   | { kind: "choose"; choices: StreetAddress[] }
   | { kind: "none"; similar: StreetAddress[] };
 
+const streetColumns = "direction, street, suffix, min(min_address) as low, max(max_address) as high";
+/** Ramps, service roads, and expressways have no homes. */
+const noHomes = new Set(["ER", "XR", "SR", "EXPY", "TOLL"]);
+
+/** Every street in the city, about 28 KB over the network. The suggestions use it (suggest.ts). */
+export const readStreets = async (context: LookupContext): Promise<StreetRange[]> =>
+  (await readRows(context, "streets", `select ${streetColumns} group by direction, street, suffix limit ${ROW_LIMIT}`))
+    .filter((row) => text(row.direction) && text(row.street) && !noHomes.has(text(row.suffix)))
+    .map((row) => ({ direction: text(row.direction), name: text(row.street), type: text(row.suffix), low: Number(row.low), high: Number(row.high) }));
+
 export const findStreet = async (context: LookupContext, typed: TypedAddress): Promise<StreetMatch> => {
   const { data } = context;
-  const columns = "direction, street, suffix, min(min_address) as low, max(max_address) as high";
   const read = async (where: string) => {
-    const rows = await readRows(context, "streets", `select ${columns} where ${where} group by direction, street, suffix limit 60`);
+    const rows = await readRows(context, "streets", `select ${streetColumns} where ${where} group by direction, street, suffix limit 60`);
     return rows
-      // Ramps and service roads (ER, XR, SR) have no homes.
-      .filter((row) => !["ER", "XR", "SR"].includes(text(row.suffix)))
+      .filter((row) => !noHomes.has(text(row.suffix)))
       .map((row) => ({
         address: { number: typed.number, direction: text(row.direction), name: text(row.street), type: text(row.suffix) },
         inRange: Number(row.low) <= typed.number && typed.number <= Number(row.high),
@@ -92,7 +101,11 @@ export const findStreet = async (context: LookupContext, typed: TypedAddress): P
   if (streets.length === 0) {
     const start = typed.name.slice(0, 4);
     const similar = start.length >= 3 ? await read(`starts_with(street, ${quote(start)})`) : [];
-    return { kind: "none", similar: similar.filter(({ inRange }) => inRange).slice(0, NEARBY_MAX).map(({ address }) => address) };
+    const close = similar
+      .filter(({ inRange }) => inRange)
+      .map(({ address }) => address)
+      .sort((a, b) => editDistance(a.name, typed.name) - editDistance(b.name, typed.name));
+    return { kind: "none", similar: close.slice(0, NEARBY_MAX) };
   }
   // Each step narrows the list only if something is left. A wrong "Ave" must not hide the street.
   const narrow = (entries: typeof streets, keep: (entry: (typeof streets)[number]) => boolean) => {

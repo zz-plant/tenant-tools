@@ -48,6 +48,10 @@ export type CityOpenData = {
   linkedBuildings: readonly LinkedBuilding[];
   /** The city's short violation names in plain words, keyed by `violation_description`. */
   violationWords: Readonly<Record<string, string>>;
+  /** The same names sorted by subject, in the order the page lists the subjects. */
+  violationTopics: ReadonlyArray<{ topic: string; names: readonly string[] }>;
+  /** The subject for a name that is in no list. */
+  otherTopic: string;
 };
 
 export type CityPack = {

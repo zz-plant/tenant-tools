@@ -24,7 +24,7 @@ export type AddressProblem = "no-number" | "no-street";
 
 const directions: Record<string, string> = { N: "N", NORTH: "N", S: "S", SOUTH: "S", E: "E", EAST: "E", W: "W", WEST: "W" };
 
-const streetTypes: Record<string, string> = {
+export const streetTypes: Record<string, string> = {
   AVENUE: "AVE", AVE: "AVE", AV: "AVE",
   BOULEVARD: "BLVD", BLVD: "BLVD",
   COURT: "CT", CT: "CT",
@@ -52,19 +52,27 @@ const withOrdinal = (word: string) => {
   return `${value}${suffix}`;
 };
 
+/** "Albion 1435" and "Apt 2, 1435 W Albion" hold a whole address in another order. Puts the number first. */
+const numberFirst = (text: string) => {
+  const whole = text.replace(/^(?:APT|APARTMENT|UNIT|STE|SUITE|FL|FLOOR|RM|ROOM)\s+\S+\s+(?=\d)/, "");
+  const last = /^([A-Z].*?[A-Z.]) (\d{1,5})$/.exec(whole);
+  // "W 63" and "Avenue 5" may be a street with no building number yet.
+  return last && !/^(?:[NSEW]|NORTH|SOUTH|EAST|WEST|AVENUE)$/.test(last[1]) ? `${last[2]} ${last[1]}` : whole;
+};
+
 /** Reads "1435 W. Albion Avenue, Apt 2, Chicago IL 60626". The apartment is dropped. */
 export const parseAddress = (input: string): { ok: true; address: TypedAddress } | { ok: false; problem: AddressProblem } => {
-  const text = input
-    .toUpperCase()
-    .replace(/[’`]/g, "'")
-    .split(/[,\n]/)[0]
+  const lines = input.toUpperCase().replace(/[’`]/g, "'").split(/[,\n]/).map((line) => line.trim()).filter(Boolean);
+  // "Apt 2, 1435 W Albion Ave" starts with the apartment. Every other address starts with the street.
+  const street = lines.find((line) => !/^(?:APT|APARTMENT|UNIT|STE|SUITE|FL|FLOOR|RM|ROOM)\b\.?\s*\S+$/.test(line)) ?? "";
+  const text = numberFirst(street
     .replace(/#.*$/, "")
     .replace(/[^A-Z0-9'\- ]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/\s(?:APT|APARTMENT|UNIT|STE|SUITE|FL|FLOOR|RM|ROOM|BSMT|BASEMENT)\b.*$/, "")
     .replace(/\s(?:CHICAGO\s+(?:IL|ILLINOIS)|IL|ILLINOIS)(?:\s+\d{5}(?:-\d{4})?)?$/, "")
-    .replace(/(\s(?:AVENUE|AVE|STREET|ST|BLVD|BOULEVARD|DR|DRIVE|PL|PLACE|RD|ROAD|CT|COURT|PKWY|PARKWAY|TER|TERRACE))\s+CHICAGO$/, "$1");
+    .replace(/(\s(?:AVENUE|AVE|STREET|ST|BLVD|BOULEVARD|DR|DRIVE|PL|PLACE|RD|ROAD|CT|COURT|PKWY|PARKWAY|TER|TERRACE))\s+CHICAGO$/, "$1"));
   // "1435-1441 W Albion" and "1435A W Albion" both start at 1435.
   const numberMatch = /^(\d{1,5})(?:-\d{1,5}|[A-Z])?\s+(.+)$/.exec(text);
   if (!numberMatch) {

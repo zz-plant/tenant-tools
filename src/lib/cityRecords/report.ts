@@ -21,6 +21,8 @@ export type TimelineEntry = { date: string; sortKey: string; what: string; link:
 
 export type HearingEntry = { date: string; docket: string; result: string; href: string; earlier: boolean };
 
+export type TopicCount = { topic: string; count: number };
+
 export type CityReport = {
   /** First year on the detailed lists. The 311 table starts in December 2018. */
   sinceYear: number;
@@ -31,6 +33,10 @@ export type CityReport = {
   open: number;
   complied: number;
   noEntry: number;
+  /** Day of the newest open violation, or "" when none is open. */
+  newestOpen: string;
+  /** What the open violations are about. The ones since `sinceYear`, or the older ones when there are no newer ones. */
+  topics: TopicCount[];
   recent: OpenGroup[];
   older: OpenGroup[];
   /** Still listed as open, but from before the permit for the present building. */
@@ -56,6 +62,15 @@ const sentence = (value: string) => (value ? value.charAt(0).toUpperCase() + val
 export const violationWords = (description: string | undefined, data: CityOpenData) => {
   const name = (description ?? "").trim();
   return data.violationWords[name] ?? sentence(name.replace(/\s+/g, " "));
+};
+
+/** Counts by subject, in the city pack's order. A name in no list is counted last. */
+export const countTopics = (rows: ReadonlyArray<{ violation_description?: string }>, data: CityOpenData): TopicCount[] => {
+  const topicOf = (row: { violation_description?: string }) =>
+    data.violationTopics.find(({ names }) => names.includes((row.violation_description ?? "").trim()))?.topic ?? data.otherTopic;
+  return [...data.violationTopics.map(({ topic }) => topic), data.otherTopic]
+    .map((topic) => ({ topic, count: rows.filter((row) => topicOf(row) === topic).length }))
+    .filter(({ count }) => count > 0);
 };
 
 const inspectionKinds: Record<string, string> = {
@@ -146,6 +161,9 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
   const open = allOpen.filter((row) => !isEarlier(row, row.violation_date));
   const earlierOpen = allOpen.filter((row) => isEarlier(row, row.violation_date));
 
+  const recentOpen = open.filter((row) => day(row.violation_date) >= since);
+  const olderOpen = open.filter((row) => day(row.violation_date) < since);
+
   // Every violation belongs to one inspection. The City lists only inspections that found something.
   const inspections = new Map<string, CityRows["violations"]>();
   for (const row of violations) {
@@ -208,8 +226,10 @@ export const buildReport = (building: Building, rows: CityRows, data: CityOpenDa
     open: open.length,
     complied: violations.filter((row) => row.violation_status === "COMPLIED").length,
     noEntry: violations.filter((row) => row.violation_status === "NO ENTRY").length,
-    recent: groupOpen(open.filter((row) => day(row.violation_date) >= since), data),
-    older: groupOpen(open.filter((row) => day(row.violation_date) < since), data),
+    newestOpen: showDate(open.map((row) => day(row.violation_date)).sort().at(-1)),
+    topics: countTopics(recentOpen.length > 0 ? recentOpen : olderOpen, data),
+    recent: groupOpen(recentOpen, data),
+    older: groupOpen(olderOpen, data),
     earlier: { count: earlierOpen.length, groups: groupOpen(earlierOpen, data) },
     latest: latest
       ? {
