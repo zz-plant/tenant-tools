@@ -376,6 +376,17 @@
   gap: 6px;
 }
 
+.apartment-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 11rem);
+  align-items: center;
+  gap: 12px;
+}
+
+.apartment-row + .helper {
+  margin: 0;
+}
+
 /* A long quick answer wraps on a narrow phone. */
 .notice-question .fact-tag {
   white-space: normal;

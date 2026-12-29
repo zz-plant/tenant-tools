@@ -39,7 +39,7 @@ Stewards can also count a door-knocking canvass (counts only), rotate building k
 
 ## What contributors must protect
 
-- No names, emails, phone numbers, or unit numbers by default
+- No names, emails, phone numbers, or unit numbers by default. The optional apartment box in the notice builder is never saved
 - No public evidence access
 - No public write paths
 - No comments/chat/reactions

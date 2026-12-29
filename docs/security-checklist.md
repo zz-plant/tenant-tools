@@ -31,6 +31,7 @@ Use this list before release and for high-risk PRs.
 - [ ] Public mode is read-only.
 - [ ] Small counts are bucketed or suppressed.
 - [ ] Unit hints and precise locations are hidden.
+- [ ] The apartment box in the notice builder still goes only into the notice text. No request, record, summary, calendar link, or browser storage has it.
 - [ ] Resident free-text is removed or replaced with curated tags.
 - [ ] Disclaimer is present: “Resident-reported. Not verified.”
 

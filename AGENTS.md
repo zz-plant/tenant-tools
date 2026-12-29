@@ -78,7 +78,7 @@ When designing or implementing anything, assume:
 ### 3.1 Data we should NOT collect (default)
 - full names
 - emails or phone numbers
-- precise unit numbers (publicly visible)
+- precise unit numbers. One exception: the notice builder has an optional apartment box. What a resident types there stays in their browser and goes only into the notice they send. Never save it, log it, put it in a link to this site, or add it to `FormState`, which records are saved from.
 - employment details, immigration status, ID documents
 - long narrative descriptions
 

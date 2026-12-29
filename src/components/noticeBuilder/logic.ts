@@ -6,6 +6,7 @@ import { fill311Script, fillTemplate, noticeUnlockDays } from "../../lib/noticeU
 import { noticeBuilderStrings } from "../../data/i18n/strings";
 import { createTranslator, resolveNoticeTemplate } from "../../lib/i18n/translate";
 import { parseAddress } from "../../lib/cityRecords/address";
+import { detectSensitiveContent } from "../../lib/validation";
 
 /*
  * Pure logic for the notice builder. No React here, so every function can be unit tested.
@@ -149,6 +150,32 @@ const dropLine = (template: string, placeholder: string) =>
     .filter((line) => !line.includes(`[${placeholder}]`))
     .join("\n");
 
+/** Longest apartment a notice carries, such as "3B" or "2nd floor rear". */
+export const apartmentLimit = 20;
+
+/** "3b", "#3B", and "apt. 3B" become "Apt 3B". Words such as "2nd floor" or "Unit 3" stay as typed. */
+export const formatApartment = (value: string) => {
+  const typed = value.replace(/[[\]\s]+/g, " ").trim().slice(0, apartmentLimit);
+  const number = typed.replace(/^(?:(?:apartment|apt)\b\.?|#)[\s#]*/i, "").trim();
+  if (!number) {
+    return "";
+  }
+  const isWords = number === typed && (/^[a-z]{3,}/i.test(number) || /^\d+(?:st|nd|rd|th)\b/i.test(number));
+  return isWords ? number : `Apt ${/^(?=.*\d)[a-z\d-]+$|^[a-z]{1,2}$/i.test(number) ? number.toUpperCase() : number}`;
+};
+
+/**
+ * Whether the notice has a place for an apartment. A whole-building message comes from every resident,
+ * and an address typed as "1435 W Albion Ave Apt 3" already has one.
+ */
+export const canAddApartment = (state: FormState, issue: IssueOption | undefined) => {
+  if (!issue || issue.id === "building" || detectSensitiveContent(state.building).includes("unit")) {
+    return false;
+  }
+  const { template, language } = chooseNoticeTemplate(state, issue);
+  return language === "en" || template.includes("[ADDRESS]");
+};
+
 /** The template and its answers. A placeholder with no answer yet has an empty value. */
 const prepareNotice = (state: FormState, issue: IssueOption, now: Date) => {
   const choice = chooseNoticeTemplate(state, issue);
@@ -237,12 +264,31 @@ export const getNoticeBlanks = (state: FormState, issue: IssueOption | undefined
   return findPlaceholders(template).filter((placeholder) => !values[placeholder]);
 };
 
-/** Notice text. A placeholder with no answer yet stays in [BRACKETS], and getNoticeBlanks lists it. */
-export const buildNoticeText = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()) => {
+/**
+ * Notice text. A placeholder with no answer yet stays in [BRACKETS], and getNoticeBlanks lists it.
+ * `apartment` is a separate argument, not part of FormState, because FormState is what records are
+ * saved from. An apartment number is never saved (AGENTS.md §3.1).
+ */
+export const buildNoticeText = (
+  state: FormState,
+  issue: IssueOption | undefined,
+  now: Date = new Date(),
+  apartment: string = ""
+) => {
   if (!issue) {
     return "";
   }
-  const { template, values } = prepareNotice(state, issue, now);
+  const prepared = prepareNotice(state, issue, now);
+  const { values } = prepared;
+  let { template } = prepared;
+  const door = canAddApartment(state, issue) ? formatApartment(apartment) : "";
+  if (door && values.ADDRESS) {
+    values.ADDRESS = `${values.ADDRESS}, ${door}`;
+    // Some notices, such as the standard follow-ups, do not say where the resident lives.
+    if (!template.includes("[ADDRESS]")) {
+      template = `I live at [ADDRESS].\n${template}`;
+    }
+  }
   const filled = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
   return withLeaseQuote(fillTemplate(template, filled), state);
 };
