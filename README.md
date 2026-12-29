@@ -4,6 +4,12 @@
 
 Tenant Tools is a privacy-first web app for tenant buildings. Residents can log repair issues, join existing issues with “me too,” and generate neutral notices without needing legal language.
 
+**[Open tenants.kanav.net](https://tenants.kanav.net)**. There is nothing to install and no account.
+
+<a href="https://tenants.kanav.net"><img src="docs/images/heat-notice.gif" alt="Writing a repair notice on Tenant Tools. A renter types a sample address, taps Heat not working, and a four-line notice appears with buttons to text it, email it or copy it. Tapping 3 days ago changes the date in the notice." width="640"></a>
+
+<sub>Tap the problem, check the date, send it from your own phone. The address here is made up, and what you type isn't saved.</sub>
+
 ## Product boundaries (non-negotiable)
 
 Tenant Tools is intentionally limited.
@@ -34,6 +40,12 @@ Design choices prioritize:
 - Plan a group 311 day and write a meeting request to the alderperson
 - Look up the City's records for any Chicago address, and print them (`/city-records`). No key needed. The browser reads the City's open data site directly, so the address never reaches this site
 - Print a starter kit for a new building group (`/kit`)
+
+### Look up any Chicago building
+
+<a href="https://tenants.kanav.net/city-records"><img src="docs/images/city-hall-records.png" alt="City records for 121 N La Salle St, Chicago City Hall, with three numbered marks. 1: 69 open violations. 2: a note that the City can list a violation as open after the repair is done. 3: a button to write a notice for this building. Also shown: 10 building complaints to 311 since 2019, no hearings, and 186 permits." width="640"></a>
+
+<sub>Chicago City Hall, looked up on December 29, 2026. <b>1</b> What the City still lists as open. <b>2</b> What that count can't tell you. <b>3</b> Go straight to a notice with the address filled in. City of Chicago data, changed for display.</sub>
 
 Stewards can also count a door-knocking canvass (counts only), rotate building keys, export a building's data, and wipe it in an emergency (`/steward`).
 
