@@ -375,7 +375,10 @@ The home h1 and the record h1 carry the sign painter's drop shade (see Elevation
 - **State:** selected tags fill Enamel Black. Issue filter chips carry a 10px enamel square before the label; the selected filter fills with the issue's enamel and the square turns to issue ink.
 
 ### Issue Tiles (notice builder)
-A 2px-bordered option with a 40px icon tile in the issue's enamel. Icons are 24px SVG line glyphs in one 2px stroke, drawn in the current text colour and hidden from screen readers. Selecting a tile fills it with the enamel and inverts the icon tile.
+A 2px-bordered button with an icon tile in the issue's enamel (40px, 34px on phones) and a short name. Two columns on phones, so all 14 fit on about one screen. Icons are 24px SVG line glyphs in one 2px stroke, drawn in the current text colour and hidden from screen readers. A tap opens the notice. When a resident comes back to the list, the tile they chose is filled with the enamel.
+
+### Notice Page (notice builder)
+One view at a time: the problem list, the notice, or one optional part (dates, facts, save, what happens next). The notice view runs in reading order: the problem, the questions it needs, the notice text, then Text, Email, and Copy. A blank in the notice is a grey mark, not yellow. While an answer is missing, one button names the next question and goes to it. There are no numbered steps and no disabled send buttons. Each view adds a Back entry, so the phone's Back button returns to the last view.
 
 ### Inputs / Fields
 - **Style:** Board White, 2px Hover Rule border, 3px radius, padding 10px 12px, minimum height 48px, system font.
@@ -384,7 +387,7 @@ A 2px-bordered option with a 40px icon tile in the issue's enamel. Icons are 24p
 
 ### Navigation
 - **Top bar:** an Enamel Black sign bar (pure black in dark mode, with a 1px rule). Brand mark is a light 30px tile with the double-T glyph; the name is in block caps at 1.2rem with a small sub-line. A back link and badges use tracked caps. "Quick exit" is always visible: a light 3px-radius plate with black block caps, 40px tall. On phones the back link is the arrow alone, in a 44px square. The public pages (home, rights guide, group kit, steward, not found) also carry three page links in tracked caps, muted bar ink; the current one is full-strength with a 3px bar under it (`aria-current="page"`). They never take a plate, so Quick exit stays the strongest mark. Below 900px they move to a second row under the name and Quick exit.
-- **Building links:** on the home page each saved building is a small street sign with a right arrow that nudges 3px on hover.
+- **Building links:** on the home page of a device with a key, each saved building is a small street sign under the line "See your building's problems", with a right arrow that nudges 3px on hover. A device with no key finds the building in the list under the notice builder.
 - **Tool list:** each row is the whole link, a 1.3rem block-caps name, a one-line note, and a right arrow, separated by 1px rules.
 
 ### Help Lists

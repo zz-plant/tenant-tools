@@ -791,19 +791,6 @@ label {
   gap: 8px;
 }
 
-.plain-meaning {
-  display: grid;
-  gap: 10px;
-}
-
-.meaning-list {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--color-text-secondary);
-  line-height: 1.5;
-  font-size: var(--text-sm);
-}
-
 /* ==========================================================================
    FOOTER
    ========================================================================== */
@@ -845,7 +832,6 @@ label {
     justify-content: space-between;
   }
 
-  .output-header,
   .export-header,
   .next-step-row,
   .similar-issue-list li {
@@ -853,7 +839,6 @@ label {
     align-items: flex-start;
   }
 
-  .output-actions,
   .export-actions,
   .submission-actions,
   .similar-issue-actions,
@@ -863,7 +848,6 @@ label {
     width: 100%;
   }
 
-  .output-actions .button,
   .export-actions .button,
   .submission-actions .button,
   .similar-issue-actions .button,

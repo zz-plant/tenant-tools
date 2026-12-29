@@ -5,6 +5,7 @@ import { addDays, formatCalendarDate, formatDate, formatTimelineDate, getCurrent
 import { fill311Script, fillTemplate, noticeUnlockDays } from "../../lib/noticeUtils";
 import { noticeBuilderStrings } from "../../data/i18n/strings";
 import { createTranslator, resolveNoticeTemplate } from "../../lib/i18n/translate";
+import { parseAddress } from "../../lib/cityRecords/address";
 
 /*
  * Pure logic for the notice builder. No React here, so every function can be unit tested.
@@ -91,6 +92,12 @@ export const chooseNoticeTemplate = (state: FormState, issue: IssueOption): Noti
   }
   return { template: issue.notices[state.stage]?.en || issue.notices.A.en, language: "en", simpleEnglish: false, withheld };
 };
+
+/** Languages other than English that have a reviewed translation of this notice. */
+export const getAvailableLanguages = (state: FormState, issue: IssueOption | undefined): string[] =>
+  issue
+    ? ["es", "hi", "pl"].filter((language) => resolveNoticeTemplate(issue.id, state.stage, language, issue.notices[state.stage]?.en) !== null)
+    : [];
 
 /** Note shown when `withheld` is true. In the chosen language only when the note itself is reviewed. */
 export const getWithheldNoticeNote = (language: string) => {
@@ -203,6 +210,23 @@ export type NoticeQuestion = NoticeFact;
 /** The questions this notice needs answers to. Answered ones stay in the list. */
 export const getNoticeQuestions = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()): NoticeQuestion[] =>
   issue ? prepareNotice(state, issue, now).questions : [];
+
+/** The first question that still needs an answer, for the button that takes the resident to it. */
+export const getFirstUnanswered = (state: FormState, questions: readonly NoticeQuestion[]) =>
+  questions.find(({ field, unknownField }) => !textOf(state[field]) && !(unknownField && state[unknownField]));
+
+/** The menu building at this address, if there is one. "2400 W Wabansia Ave" is "2400 W Wabansia" in the menu. */
+export const findListedBuilding = (address: string, buildings: ReadonlyArray<{ id: string }>) => {
+  const typed = parseAddress(address);
+  return buildings.find(({ id }) => {
+    const listed = parseAddress(id);
+    if (!typed.ok || !listed.ok) {
+      return id.toLowerCase() === address.trim().toLowerCase();
+    }
+    const [a, b] = [typed.address, listed.address];
+    return a.number === b.number && a.name === b.name && a.direction === b.direction && (!a.type || !b.type || a.type === b.type);
+  })?.id;
+};
 
 /** Placeholders with no answer yet. A notice can be copied or sent only when this is empty. */
 export const getNoticeBlanks = (state: FormState, issue: IssueOption | undefined, now: Date = new Date()): string[] => {

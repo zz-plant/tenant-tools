@@ -48,6 +48,14 @@
 - Every key-protected page (the building list, its 311, letter, meeting, export, canvass and contacts pages, the record page, steward tools and "Compare buildings") now uses one shared layout and one key check. Pages look and work the same. A new key-protected page gets the key panel, the "no search engines" tag and the key check from the layout, so it cannot show records by mistake.
 - Chicago's 311 links, 311 request names, ward lookup link and Spanish RLTO summary link now come from one city pack (`src/cities/chicago`). Before, they were written into seven pages and helpers. The site looks and works the same. A test checks that no City web address is left outside the pack and the law data.
 - Each problem type (heat, leaks, pests and the rest) now sets its short label, form fields, rent warning and canvass counter in its own file. Before, these were in four other lists. The site looks and works the same. A test checks that every problem type has its icon and color.
+- Home page: the problem list is on the first phone screen. Before, a resident scrolled past an introduction and a settings box to reach it. Links to the building page, rights guide, City records, and group kit are under the list.
+- Notice builder: one page in place of four steps. A tap on a problem shows the questions it needs, the notice itself, and Text, Email, and Copy. Dates, facts, a lease quote, saving, and what happens next are optional parts a resident can open. The phone's Back button goes from a part to the notice, and every answer stays.
+- Notice builder: while an answer is missing, one button names the next question and goes to it. Before, the send buttons were greyed out.
+- Notice builder: "Another address in Chicago" writes a notice for a building that is not in the menu. The address goes in the notice and is not saved.
+- Notice builder: "Another day" picks any start date. Before, a day more than a week ago was in step 2.
+- Notice builder: after a resident sends or copies the notice, the page says to take a screenshot and gives the day to follow up. If a browser blocks copying, the page selects the notice text.
+- Notice builder: a language button shows only when that notice has a reviewed translation. The full language list is under "Already wrote to them?".
+- Notice builder: lightweight mode and the note about shared phones are under "Slow connection or shared phone?" on the notice page. Both work as before.
 - The app code no longer names any building or management company. The building the notice builder picks first, and the building the home page links to for a device with no key, now come from a new deploy setting, `DEFAULT_BUILDINGS`. Without it, the notice builder picks the first building in the menu. The main management company id is now `main`. Records saved with the old id still show "Main management company".
 
 ### Fixed

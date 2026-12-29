@@ -8,10 +8,6 @@ import type { NextStep } from "./logic";
 import { city } from "../../cities";
 
 type RecordPanelProps = {
-  canShowAfterBasics: boolean;
-  /** Phones show this panel only on the last step, so the steps above stay short. */
-  hideOnPhone?: boolean;
-  onGoToStep1: () => void;
   timelineEntries: SubmissionTimelineEntry[];
   visibleNextSteps: NextStep[];
   impactCount: number;
@@ -22,11 +18,8 @@ type RecordPanelProps = {
   ruleCards: RuleCard[];
 };
 
-/** "Record and next steps": timeline, unlockable next steps, report count, and public info links. */
+/** "What happens next": timeline, unlockable next steps, report count, and public info links. */
 const RecordPanel = ({
-  canShowAfterBasics,
-  hideOnPhone = false,
-  onGoToStep1,
   timelineEntries,
   visibleNextSteps,
   impactCount,
@@ -38,20 +31,8 @@ const RecordPanel = ({
   const [scriptCopyLabel, setScriptCopyLabel] = useState("Copy 311 script");
 
   return (
-    <section className={`panel panel-highlight record-panel${!canShowAfterBasics || hideOnPhone ? " record-panel-mobile-hidden" : ""}`} id="record">
-    <div>
-      <h2>Record and next steps</h2>
-      <p className="helper">What to do after you send the notice.</p>
-    </div>
-    {!canShowAfterBasics ? (
-      <div className="record-locked">
-        <p className="helper">Finish step 1 to see this section.</p>
-        <Button className="button button-secondary" type="button" onClick={onGoToStep1}>
-          Go to step 1
-        </Button>
-      </div>
-    ) : (
-      <>
+    <section className="record-panel" id="record">
+      <h2 id="builder-title" tabIndex={-1}>What happens next</h2>
         <div>
           <h3>{personal ? "Timeline" : "Issue timeline"}</h3>
           {timelineEntries.length > 0 ? (
@@ -243,8 +224,6 @@ const RecordPanel = ({
             </div>
           </details>
         </div>
-      </>
-    )}
   </section>
 );
 };

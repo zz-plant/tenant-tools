@@ -15,7 +15,7 @@ export const lockoutIssue: IssueOption = {
         label: "Get help first",
         unlockDay: 0,
         calendarLabel: "Get help with a lockout",
-        detail: "Call 911 or 311, and a tenant hotline. The phone numbers are in step 1.",
+        detail: "Call 911 or 311, and a tenant hotline. The phone numbers are above the notice.",
       },
       {
         label: "Send the first notice",

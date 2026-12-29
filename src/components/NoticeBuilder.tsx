@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Checkbox,
@@ -6,7 +6,6 @@ import {
   Radio,
   RadioGroup as BaseRadioGroup,
   Switch,
-  Tabs,
 } from "./ui";
 import {
   allIssues,
@@ -17,6 +16,7 @@ import {
   stages,
   zoneOptions,
 } from "../data/noticeData";
+import { city } from "../cities";
 import { getPreferredBuilding, type BuildingOption } from "../data/buildings";
 import { portfolioOptions } from "../data/portfolioOptions";
 import { getNoticeMilestone, heatMinimumLines, heatSeasonLabel, isInHeatSeason } from "../data/rules";
@@ -30,17 +30,16 @@ import {
   evidenceSafetySummary,
   exportAudienceOptions,
   exportStatusOptions,
+  problemTileLabels,
   stageOptions,
-  steps,
 } from "./noticeBuilder/constants";
 import { issueIcons } from "./noticeBuilder/issueIcons";
-import DepositGuideCard from "./noticeBuilder/DepositGuideCard";
+import DepositGuideCard, { DepositDates } from "./noticeBuilder/DepositGuideCard";
 import DetailField from "./noticeBuilder/DetailField";
 import LockoutHelpCard from "./noticeBuilder/LockoutHelpCard";
 import NoticeQuestions from "./noticeBuilder/NoticeQuestions";
 import RecordPanel from "./noticeBuilder/RecordPanel";
 import SelectField from "./noticeBuilder/SelectField";
-import StepProgressHeader from "./noticeBuilder/StepProgressHeader";
 import {
   buildGuidanceScript,
   buildNextSteps,
@@ -50,6 +49,9 @@ import {
   collectIssueDetails,
   collectRuleCards,
   computeDaysOpen,
+  findListedBuilding,
+  getAvailableLanguages,
+  getFirstUnanswered,
   createInitialFormState,
   getCaseStartDate,
   getIssueGuidance,
@@ -70,7 +72,7 @@ import {
   shouldAutoLoadPreviews,
   type PendingAttachment,
 } from "../lib/lowConnectivity";
-import type { Stage } from "./noticeBuilder/types";
+import type { BuilderView, Stage } from "./noticeBuilder/types";
 import type { BuilderNoticeContacts } from "../lib/noticeContacts";
 
 
@@ -98,6 +100,13 @@ const WithheldNoticeNote = ({ note }: { note: { text: string; lang: string } | n
       {note.text}
     </p>
   ) : null;
+
+/** Marks each blank, such as [LOCATION], so the resident sees what the notice still needs. */
+const markBlanks = (text: string) =>
+  text.split(/(\[[A-Z][A-Z /-]*\])/).map((part, index) => (index % 2 === 1 ? <mark key={index}>{part}</mark> : part));
+
+/** The menu choice for a building that has no record here. */
+const otherBuildingId = "__other__";
 
 const RadioGroup = {
   Root: BaseRadioGroup,
@@ -130,14 +139,24 @@ const NoticeBuilder = ({
     createInitialFormState(new Date(), defaultBuilding)
   );
   const buildingSelectOptions = useMemo(
-    () => buildingOptions.map((building) => ({ id: building.id, label: building.id })),
+    () => [
+      ...buildingOptions.map((building) => ({ id: building.id, label: building.id })),
+      { id: otherBuildingId, label: `Another address in ${city.name}` },
+    ],
     [buildingOptions]
   );
   const [buildingKey, setBuildingKey] = useState("");
-  const [currentStep, setCurrentStep] = useState(1);
-  const [plainMeaningVisible, setPlainMeaningVisible] = useState(false);
+  // One thing on the screen at a time: the problem list, the notice, or one of the optional parts.
+  const [view, setView] = useState<BuilderView>("pick");
+  // The view the page opened with. The phone's Back button ends there.
+  const firstView = useRef<BuilderView>("pick");
+  // A building that is not in the menu. Its address goes in the notice, and nothing can be saved.
+  const [otherBuilding, setOtherBuilding] = useState(buildingOptions.length === 0);
+  const [showStartDate, setShowStartDate] = useState(false);
+  const [wasSent, setWasSent] = useState(false);
+  const noticeTextRef = useRef<HTMLPreElement>(null);
   const [impactCount] = useState(1);
-  const [copyLabel, setCopyLabel] = useState("Copy notice text");
+  const [copyLabel, setCopyLabel] = useState("Copy");
   const [summaryCopyLabel, setSummaryCopyLabel] = useState("Copy inspector summary");
   const [saveLabel, setSaveLabel] = useState("Save record");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -158,11 +177,6 @@ const NoticeBuilder = ({
   const [exportStatusMessage, setExportStatusMessage] = useState("");
   const [linkStatusMessage, setLinkStatusMessage] = useState("");
   const [shareChecks, setShareChecks] = useState({ names: false, units: false, contact: false });
-  const [showOptionalSetup, setShowOptionalSetup] = useState(false);
-  // After the building and problem are chosen, they fold to one line so the send buttons are
-  // near the top. A keyboard choice does not fold the grid: arrow keys change the choice, and
-  // folding would take focus away. "Done" folds it.
-  const [foldBasics, setFoldBasics] = useState(false);
   // Copy, Email, and Text also save the notice, so residents do not need a separate save step.
   const [addToLedger, setAddToLedger] = useState(true);
   // Set when the builder was opened from a saved record ("Send a follow-up"). Saving then adds a
@@ -179,32 +193,38 @@ const NoticeBuilder = ({
   // What a new record saved. There is no edit path for records, so later changes are not saved:
   // the builder says so instead of showing "Saved" for details the ledger does not have.
   const [savedFingerprint, setSavedFingerprint] = useState("");
-  // After a choice, bring the next question into view so residents do not hunt for it on a phone.
-  const [scrollTarget, setScrollTarget] = useState("");
-  useEffect(() => {
-    if (!scrollTarget || typeof window === "undefined") {
-      return;
+  /** Changes the view and adds a Back entry, so Back returns to the last view and keeps every answer. */
+  const showView = (next: BuilderView) => {
+    window.history.pushState({ builderView: next }, "", window.location.href);
+    setView(next);
+  };
+  const openFirst = (first: BuilderView) => {
+    firstView.current = first;
+    setView(first);
+  };
+  const backToNotice = () => {
+    if ((window.history.state as { builderView?: string } | null)?.builderView === view) {
+      window.history.back();
+    } else {
+      setView("notice");
     }
-    const frame = window.requestAnimationFrame(() => {
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      document.querySelector(scrollTarget)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-      setScrollTarget("");
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [scrollTarget]);
-  // "Change" and "Done" swap the building and problem between one line and the full list. Focus
-  // moves with them, so keyboard and screen reader users do not lose their place.
-  const [focusTarget, setFocusTarget] = useState("");
+  };
   useEffect(() => {
-    if (!focusTarget || typeof window === "undefined") {
-      return;
+    const onPopState = (event: PopStateEvent) => {
+      setView((event.state as { builderView?: BuilderView } | null)?.builderView ?? firstView.current);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  // A new view starts at its top, and its heading takes focus so a screen reader says where it is.
+  const shownView = useRef<BuilderView | null>(null);
+  useEffect(() => {
+    if (shownView.current !== null && shownView.current !== view) {
+      document.querySelector("#builder")?.scrollIntoView({ block: "start" });
+      document.querySelector<HTMLElement>("#builder-title")?.focus({ preventScroll: true });
     }
-    const frame = window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(focusTarget)?.focus({ preventScroll: true });
-      setFocusTarget("");
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [focusTarget]);
+    shownView.current = view;
+  }, [view]);
   useEffect(() => {
     if (typeof navigator !== "undefined" && detectSaveDataHint(navigator)) {
       setLightweightMode(true);
@@ -218,36 +238,8 @@ const NoticeBuilder = ({
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
   const { scheduleTimeout } = useTimedCallbacks();
-  const stepProgress = Math.round((currentStep / steps.length) * 100);
-  const currentStepInfo = steps[currentStep - 1];
-
-  const missingBasics = useMemo(() => {
-    const missing: string[] = [];
-    if (!formState.building) {
-      missing.push("a building");
-    }
-    if (!formState.issue) {
-      missing.push("a problem");
-    }
-    return missing;
-  }, [formState.building, formState.issue]);
-
-  const isStep1Complete = Boolean(formState.building && formState.issue);
-  const basicsFolded = isStep1Complete && foldBasics;
-  // A cleared form starts open again, so a later keyboard choice does not fold the list.
-  useEffect(() => {
-    if (!isStep1Complete) {
-      setFoldBasics(false);
-    }
-  }, [isStep1Complete]);
+  const hasBasics = Boolean(formState.building.trim() && formState.issue);
   const sendTo = noticeContacts[formState.building] ?? null;
-  const showLockedStepPlaceholder = !isStep1Complete;
-  const stepsLocked = !isStep1Complete;
-  const visibleBuilderSteps = useMemo(
-    () => (stepsLocked ? steps.filter((step) => step.id <= 2) : steps),
-    [stepsLocked]
-  );
-  const canShowAfterBasics = isStep1Complete;
   const selectedIssue = allIssues.find((option) => option.id === formState.issue);
   // A lockout or a deposit is one household's problem. It gets a notice, and no record is saved.
   const personal = selectedIssue?.personal;
@@ -258,24 +250,15 @@ const NoticeBuilder = ({
     () => getNoticeBlanks(formState, selectedIssue).length > 0,
     [formState, selectedIssue]
   );
-  const isNoticeReady = isStep1Complete && !hasNoticeBlanks;
-  const noticeReadinessTitle = isNoticeReady
-    ? "Notice ready"
-    : isStep1Complete
-      ? "Not ready to send yet"
-      : "Choose a building and a problem";
-  const copyDisabledReason = isNoticeReady
-    ? ""
-    : isStep1Complete
-      ? "Answer the questions in step 1 to finish your notice."
-      : `Choose ${missingBasics.join(" and ")} to copy the notice.`;
+  const isNoticeReady = hasBasics && !hasNoticeBlanks;
+  const nextQuestion = getFirstUnanswered(formState, noticeQuestions);
   const normalizedBuildingKey = buildingKey.trim();
   // The middleware stores the key from a resident link in an httpOnly cookie, and same-origin
   // fetches send it. Residents who opened a key link do not need to paste the key again.
   const hasResidentSession = Boolean(
     formState.building && (residentBuildings.includes("*") || residentBuildings.includes(formState.building))
   );
-  const hasSaveAccess = Boolean(normalizedBuildingKey) || hasResidentSession;
+  const hasSaveAccess = !otherBuilding && (Boolean(normalizedBuildingKey) || hasResidentSession);
   // In record mode a follow-up or final reminder is added to the saved record as a dated fact, but
   // only for a step that is unlocked for that record. A later step shows when it unlocks instead.
   const stageRank: Record<string, number> = { A: 0, B: 1, C: 2 };
@@ -437,8 +420,7 @@ const NoticeBuilder = ({
             unlockDate,
           });
           setSaveLabel("Add to the record");
-          setFoldBasics(true);
-          setScrollTarget(".quick-notice-banner");
+          openFirst("notice");
         })
         .catch(() => {
           setRecordNote("We couldn't open the saved record, so saving here makes a new one.");
@@ -454,8 +436,17 @@ const NoticeBuilder = ({
         issue: urlIssue && allIssues.some((opt) => opt.id === urlIssue) ? urlIssue : prev.issue,
       }));
       if (urlIssue && allIssues.some((opt) => opt.id === urlIssue)) {
-        setFoldBasics(true);
+        openFirst("notice");
       }
+    }
+    // "Write a notice" on the City records page. The address is after "#", so it never reaches the server.
+    const address = new URLSearchParams(window.location.hash.slice(1)).get("address")?.trim().slice(0, 80);
+    if (address) {
+      window.history.replaceState(null, "", window.location.pathname);
+      const listed = findListedBuilding(address, buildingOptions);
+      setOtherBuilding(!listed);
+      setFormState((prev) => ({ ...prev, building: listed ?? address }));
+      document.querySelector("#builder")?.scrollIntoView({ block: "start" });
     }
   }, [buildingOptions]);
 
@@ -555,12 +546,22 @@ const NoticeBuilder = ({
     if (!noticeText || !isNoticeReady) {
       return;
     }
-    await navigator.clipboard.writeText(noticeText);
+    try {
+      await navigator.clipboard.writeText(noticeText);
+    } catch {
+      // Some apps open links in a browser that cannot copy. Select the text, so one more tap copies it.
+      const selection = window.getSelection();
+      if (selection && noticeTextRef.current) {
+        selection.selectAllChildren(noticeTextRef.current);
+      }
+      setNoticeStatusMessage("Your browser didn't allow the copy. The notice is selected: press and hold it, then choose Copy.");
+      return;
+    }
     saveOnSend();
-    setCopyLabel("Copied!");
-    setNoticeStatusMessage("Notice copied.");
-    scheduleTimeout("copy-label", () => setCopyLabel("Copy notice text"), 1500);
-    scheduleTimeout("notice-status", () => setNoticeStatusMessage(""), 2000);
+    setWasSent(true);
+    setCopyLabel("Copied");
+    setNoticeStatusMessage("Copied. Paste it into your message or the resident portal.");
+    scheduleTimeout("copy-label", () => setCopyLabel("Copy"), 1500);
   };
 
   const handleSummaryCopy = async () => {
@@ -774,6 +775,7 @@ const NoticeBuilder = ({
       return;
     }
     saveOnSend();
+    setWasSent(true);
   };
 
   const handleCopyLink = async () => {
@@ -796,10 +798,12 @@ const NoticeBuilder = ({
     if (!confirmed) {
       return;
     }
-    setFormState(createInitialFormState(new Date()));
-    setCurrentStep(1);
-    setPlainMeaningVisible(false);
-    setCopyLabel("Copy notice text");
+    setFormState(createInitialFormState(new Date(), defaultBuilding));
+    setOtherBuilding(buildingOptions.length === 0);
+    setShowStartDate(false);
+    setWasSent(false);
+    setView("pick");
+    setCopyLabel("Copy");
     setSummaryCopyLabel("Copy inspector summary");
     setSaveLabel("Save record");
     setSaveStatus("idle");
@@ -845,31 +849,26 @@ const NoticeBuilder = ({
     scheduleTimeout("notice-status", () => setNoticeStatusMessage(""), 2000);
   };
 
-  const handleQuickStartDate = (daysAgo: number) => {
+  const daysAgoDate = (daysAgo: number) => {
     const target = new Date();
     target.setDate(target.getDate() - daysAgo);
-    setFormState((prev) => ({
-      ...prev,
-      startDate: formatDate(target),
-    }));
+    return formatDate(target);
   };
 
-  const summaryItems = [
-    { label: "Building", value: formState.building || "Choose a building" },
-    { label: "Problem", value: selectedIssue ? formatIssueLabel(selectedIssue.label) : "Choose a problem" },
-    { label: "Notice", value: stageLabel },
-    {
-      label: personal?.dateLabel ?? "Started",
-      value: caseStartDate ? formatTimelineDate(caseStartDate) : personal ? "Add the date" : "Add a start date",
-    },
+  const quickStartDays = [
+    { days: 0, label: "Today" },
+    { days: 1, label: "Yesterday" },
+    { days: 3, label: "3 days ago" },
+    { days: 7, label: "1 week ago" },
   ];
-  // The language the notice is in, which is English when the chosen language is not reviewed.
-  const noticeLanguageLabel =
-    noticeChoice && noticeChoice.language !== "en"
-      ? noticeChoice.language.toUpperCase()
-      : noticeChoice?.simpleEnglish
-        ? "Very simple English"
-        : "English";
+  const isQuickStartDate = quickStartDays.some(({ days }) => formState.startDate === daysAgoDate(days));
+
+  const handleQuickStartDate = (daysAgo: number) => {
+    setFormState((prev) => ({
+      ...prev,
+      startDate: daysAgoDate(daysAgo),
+    }));
+  };
 
   // The same details that are saved, so the list never shows a field from another problem.
   const detailSummaryItems = collectIssueDetails(formState, issueFields);
@@ -941,1354 +940,1049 @@ const NoticeBuilder = ({
     [formState.issue, formState.today]
   );
 
+  // When to write again if nothing changes. For a first notice it counts from today, when the notice goes out.
+  const nextStep =
+    formState.stage !== "A"
+      ? undefined
+      : personal?.dateField === "moveOutDate"
+        ? nextSteps.find((step) => !step.unlocked && step.reminderDate)
+        : buildNextSteps({
+            startDate: formState.today,
+            today: formState.today,
+            building: formState.building,
+            issueLabel: selectedIssue?.label,
+            steps: personal?.steps,
+          }).find((step) => !step.unlocked);
+  const languages = getAvailableLanguages(formState, selectedIssue);
+
+  const chooseProblem = (issueId: string) => {
+    setFormState((prev) => ({ ...prev, issue: issueId }));
+    if (issueId !== formState.issue) {
+      setWasSent(false);
+    }
+    showView("notice");
+  };
+
+  const goToNextQuestion = () => {
+    const target = formState.building.trim()
+      ? nextQuestion ? `#notice-${nextQuestion.field}` : "#notice-ready-title"
+      : "#other-building-notice";
+    const field = document.querySelector<HTMLElement>(target);
+    (field?.closest(".notice-question") ?? field)?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+  };
+
   const moreActions = (
     <details className="more-actions">
       <summary>More actions</summary>
+      <button className="link-button" type="button" onClick={handleRepeatNotice} disabled={!isNoticeReady}>
+        {repeatLabel}
+      </button>
       <button className="link-button danger-link" type="button" onClick={handleReset}>
         Clear form and start over
       </button>
     </details>
   );
 
+  const otherBuildingField = (id: string) => (
+    <div className="notice-question">
+      <label htmlFor={id}>What is your building's address?</label>
+      <Input
+        id={id}
+        className="input"
+        type="text"
+        value={formState.building}
+        onChange={(event) => {
+          const { value } = event.currentTarget;
+          setFormState((prev) => ({ ...prev, building: value }));
+        }}
+        placeholder="1435 W Albion Ave"
+        maxLength={80}
+        autoComplete="off"
+        aria-describedby={`${id}-note`}
+      />
+      <p className="helper" id={`${id}-note`}>
+        This goes in your notice. We don't save it.
+      </p>
+    </div>
+  );
+
+  const backButton = (
+    <button type="button" className="button button-secondary button-compact builder-back" onClick={backToNotice}>
+      ← Back to your notice
+    </button>
+  );
+
+  const moreRows: Array<{ view: BuilderView; name: string; note: string }> = [
+    {
+      view: "dates",
+      name: "Already wrote to them?",
+      note: "Make this a follow-up, or change the dates and the wording.",
+    },
+    { view: "facts", name: "Add facts", note: "Details, a photo note, or a line from your lease." },
+    {
+      view: "save",
+      name: personal || otherBuilding ? "Make a summary" : "Save it or make a summary",
+      note: personal || otherBuilding ? "For an inspector or legal aid." : "For your neighbors, an inspector, or legal aid.",
+    },
+    { view: "next", name: "What happens next", note: "When to follow up, what to tell 311, and who can help." },
+  ];
+
   return (
     <div className="notice-builder-container">
-      <div className="layout">
-        <section className="panel" id="builder">
-            <StepProgressHeader
-              currentStep={currentStep}
-              totalSteps={steps.length}
-              stepProgress={stepProgress}
-              currentStepLabel={currentStepInfo.label}
-            />
-            <div className="helper-card" role="note" aria-label="Connection and device privacy">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={lightweightMode}
-                  onChange={(event) => {
-                    const next = event.currentTarget.checked;
-                    setLightweightMode(next);
-                    setPreviewsRequested(!next);
-                  }}
-                />
-                Lightweight mode (skip optional previews until you ask)
-              </label>
-              <p className="helper">{SHARED_DEVICE_MEMORY_NOTE}</p>
+      <section className="panel builder" id="builder" aria-labelledby="builder-title">
+        {view === "pick" && (
+          <>
+            <h2 id="builder-title" tabIndex={-1}>What is the problem?</h2>
+            <div className="builder-building">
+              <span aria-hidden="true">Building</span>
+              <SelectField
+                value={otherBuilding ? otherBuildingId : formState.building || null}
+                onValueChange={(value) => {
+                  setOtherBuilding(value === otherBuildingId);
+                  setFormState((prev) => ({
+                    ...prev,
+                    building: value === otherBuildingId ? "" : value ?? "",
+                    portfolio: value ? "main" : prev.portfolio,
+                  }));
+                }}
+                options={buildingSelectOptions}
+                ariaLabel="Building"
+                placeholder="Select building"
+                required
+              />
             </div>
-            <Tabs.Root
-              value={String(currentStep)}
-              onValueChange={(val) => {
-                const nextStep = Number(val);
-                if (!isNaN(nextStep) && (nextStep === 1 || isStep1Complete)) {
-                  setCurrentStep(nextStep);
-                }
-              }}
-            >
-              <Tabs.List className="step-nav" aria-label="Notice builder steps">
-                {visibleBuilderSteps.map((step) => {
-                  const isLocked = stepsLocked && step.id > 1;
-                  return (
-                    <Tabs.Tab
-                      key={step.id}
-                      value={String(step.id)}
-                      disabled={isLocked}
-                      onClick={() => {
-                        if (!isLocked) {
-                          setCurrentStep(step.id);
-                        }
-                      }}
-                      className={`step-button ${currentStep === step.id ? "active" : ""}${isLocked ? " disabled" : ""}`}
-                      aria-current={currentStep === step.id ? "step" : undefined}
-                      title={isLocked ? "Finish step 1 first" : `Go to Step ${step.id}: ${step.label}`}
-                    >
-                      <div className="step-button-top">
-                        <span className="step-number-circle" aria-hidden="true">
-                          {currentStep > step.id ? "✓" : step.id}
-                        </span>
-                        <span className="step-title">{step.title}</span>
-                      </div>
-                      <span className="step-label">{step.label}</span>
-                      {step.requirement === "Optional" && <span className="step-requirement">Optional</span>}
-                    </Tabs.Tab>
-                  );
-                })}
-              </Tabs.List>
-              {stepsLocked && <p className="helper">Choose a building and a problem to open the next steps.</p>}
-              {/* Enter in a field must not submit this form. A submit reloads the page and loses the draft. */}
-              <form className="form-grid" onSubmit={(event) => event.preventDefault()}>
-                <Tabs.Panel value="1">
-                  <div className="form-section">
-                    <div className="form-section-header">
-                      <h3>Building and problem</h3>
-                    </div>
-                    {basicsFolded ? (
-                      <div className="basics-summary" data-issue={formState.issue}>
-                        <span className="issue-icon" aria-hidden="true">{issueIcons[formState.issue]}</span>
-                        <p className="basics-summary-text">
-                          <strong>{formatIssueLabel(selectedIssue?.label || "")}</strong>
-                          <span>{formState.building}</span>
-                        </p>
-                        {recordContext ? (
-                          // A record's notice keeps the record's building and problem. A different
-                          // problem is a new notice.
-                          <a className="link-button" href="/#builder">Write a different notice</a>
-                        ) : (
+            {otherBuilding && otherBuildingField("other-building")}
+            <ul className="issue-grid">
+              {allIssues.map((option) => (
+                <li key={option.id}>
+                  <button
+                    type="button"
+                    className="issue-option-card"
+                    data-issue={option.id}
+                    aria-current={formState.issue === option.id ? "true" : undefined}
+                    onClick={() => chooseProblem(option.id)}
+                  >
+                    <span className="issue-icon" aria-hidden="true">{issueIcons[option.id]}</span>
+                    <span className="issue-label">{problemTileLabels[option.id] ?? formatIssueLabel(option.label)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {/* Enter in a field must not submit this form. A submit reloads the page and loses the draft. */}
+        {view !== "pick" && (
+        <form className="form-grid" onSubmit={(event) => event.preventDefault()}>
+          {view === "notice" && (
+            <>
+              <div className="basics-summary" data-issue={formState.issue}>
+                <span className="issue-icon" aria-hidden="true">{issueIcons[formState.issue]}</span>
+                <div className="basics-summary-text">
+                  <h2 id="builder-title" tabIndex={-1}>{formatIssueLabel(selectedIssue?.label || "")}</h2>
+                  <span>{formState.building.trim() || "Add your building's address below"}</span>
+                </div>
+                {recordContext ? (
+                  // A record's notice keeps the record's building and problem. A different
+                  // problem is a new notice.
+                  <a className="link-button" href="/#builder">New notice</a>
+                ) : (
+                  <button
+                    type="button"
+                    className="link-button"
+                    aria-label="Change the building or the problem"
+                    onClick={() => showView("pick")}
+                  >
+                    Change
+                  </button>
+                )}
+              </div>
+
+              {/* Someone who is locked out needs the phone numbers before anything else. */}
+              {formState.issue === "lockout" && (
+                <>
+                  <button type="button" className="link-button skip-to-notice" onClick={goToNextQuestion}>
+                    Already called? Go to the notice
+                  </button>
+                  <LockoutHelpCard />
+                </>
+              )}
+
+              <div className="notice-questions">
+                {otherBuilding && otherBuildingField("other-building-notice")}
+                {!personal && (
+                  <div className="notice-question" role="group" aria-label="When did this problem start?">
+                    <span className="question-label" aria-hidden="true">When did this problem start?</span>
+                    <div className="fact-tag-row">
+                      {quickStartDays.map(({ days, label }) => {
+                        const isChosen = !showStartDate && formState.startDate === daysAgoDate(days);
+                        return (
                           <button
+                            key={days}
                             type="button"
-                            className="link-button"
-                            aria-label="Change the building or the problem"
+                            className={`fact-tag ${isChosen ? "fact-tag-included" : ""}`}
+                            aria-pressed={isChosen}
                             onClick={() => {
-                              setFoldBasics(false);
-                              setFocusTarget('.issue-option-card[aria-checked="true"]');
+                              setShowStartDate(false);
+                              handleQuickStartDate(days);
                             }}
                           >
-                            Change
+                            {label}
                           </button>
-                        )}
-                      </div>
-                    ) : (
-                    <>
-                    <label>
-                      Building
-                      <SelectField
-                        value={formState.building || null}
-                        onValueChange={(value) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            building: value ?? "",
-                            portfolio: value ? "main" : prev.portfolio,
-                          }))
-                        }
-                        options={buildingSelectOptions}
-                        ariaLabel="Building"
-                        placeholder="Select building"
-                        required
-                      />
-                    </label>
-
-                    <div className="issue-gallery">
-                      <div>
-                        <h3 id="issue-gallery-title">What is the problem?</h3>
-                      </div>
-                      <RadioGroup.Root
-                        className="issue-grid"
-                        aria-labelledby="issue-gallery-title"
-                        value={formState.issue}
-                        onValueChange={(value) => {
-                          if (typeof value !== "string") {
-                            return;
-                          }
-                          setFormState((prev) => ({ ...prev, issue: value }));
-                          setScrollTarget(allIssues.some((issue) => issue.id === value && issue.personal) ? ".issue-guide" : ".quick-start-date");
-                        }}
-                        onClick={(event: React.MouseEvent<HTMLElement>) => {
-                          // detail is 0 for a click from the keyboard. Only a tap or a mouse click folds.
-                          if (event.detail > 0 && (event.target as HTMLElement).closest(".issue-option-card")) {
-                            setFoldBasics(true);
-                            setFocusTarget(".basics-summary .link-button");
-                          }
-                        }}
-                        required
-                      >
-                        {allIssues.map((option) => (
-                          <RadioGroup.Item
-                            key={option.id}
-                            render={<div />}
-                            className={`issue-option-card ${formState.issue === option.id ? "active" : ""}`}
-                            data-issue={option.id}
-                            value={option.id}
-                            aria-label={formatIssueLabel(option.label)}
-                          >
-                            <div className="issue-icon">{issueIcons[option.id]}</div>
-                            <p className="issue-label">{formatIssueLabel(option.label)}</p>
-                          </RadioGroup.Item>
-                        ))}
-                      </RadioGroup.Root>
-                    </div>
-                    {isStep1Complete && (
-                      <Button
-                        className="button button-secondary button-compact basics-done"
+                        );
+                      })}
+                      <button
                         type="button"
-                        onClick={() => {
-                          setFoldBasics(true);
-                          setFocusTarget(".basics-summary .link-button");
-                        }}
+                        className={`fact-tag ${showStartDate || !isQuickStartDate ? "fact-tag-included" : ""}`}
+                        aria-pressed={showStartDate || !isQuickStartDate}
+                        onClick={() => setShowStartDate(true)}
                       >
-                        Done
-                      </Button>
-                    )}
-                    </>
-                    )}
-
-                    {formState.issue === "heat" && (
-                      <div className="helper-card" role="note" style={{ marginTop: "12px" }}>
-                        <p className="helper">
-                          <strong>Chicago heat rule ({heatSeasonLabel}):</strong>{" "}
-                          {isInHeatSeason(formState.today || undefined)
-                            ? "It's heat season now."
-                            : "It's not heat season now."}{" "}
-                          {heatMinimumLines.join(" ")}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Shown even with no building chosen: someone who is locked out needs the phone numbers first. */}
-                    {formState.issue === "lockout" && <LockoutHelpCard />}
-                    {formState.issue === "deposit" && (
-                      <DepositGuideCard
-                        moveOutDate={formState.moveOutDate}
-                        today={formState.today}
-                        tips={personal?.tips ?? []}
-                      />
-                    )}
-
-                    {isStep1Complete && !personal && (
-                      <div className="quick-start-date" role="region" aria-label="When problem started">
-                        <label style={{ fontSize: "0.85rem", fontWeight: 600 }}>
-                          When did this problem start?
-                        </label>
-                        <div className="fact-tag-row">
-                          <button
-                            type="button"
-                            className={`fact-tag ${formState.startDate === formatDate(new Date()) ? "fact-tag-included" : ""}`}
-                            onClick={() => handleQuickStartDate(0)}
-                          >
-                            Today
-                          </button>
-                          <button
-                            type="button"
-                            className={`fact-tag ${(() => {
-                              const d = new Date();
-                              d.setDate(d.getDate() - 1);
-                              return formState.startDate === formatDate(d) ? "fact-tag-included" : "";
-                            })()}`}
-                            onClick={() => handleQuickStartDate(1)}
-                          >
-                            Yesterday
-                          </button>
-                          <button
-                            type="button"
-                            className={`fact-tag ${(() => {
-                              const d = new Date();
-                              d.setDate(d.getDate() - 3);
-                              return formState.startDate === formatDate(d) ? "fact-tag-included" : "";
-                            })()}`}
-                            onClick={() => handleQuickStartDate(3)}
-                          >
-                            3 days ago
-                          </button>
-                          <button
-                            type="button"
-                            className={`fact-tag ${(() => {
-                              const d = new Date();
-                              d.setDate(d.getDate() - 7);
-                              return formState.startDate === formatDate(d) ? "fact-tag-included" : "";
-                            })()}`}
-                            onClick={() => handleQuickStartDate(7)}
-                          >
-                            1 week ago
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {isStep1Complete && (
-                      <div className="quick-notice-banner" role="region" aria-label="Quick notice actions">
-                        {/* The language comes before the send buttons, so the notice is in the right language when it is copied. */}
-                        <div className="fact-tags">
-                          <div className="fact-tag-row" role="group" aria-label="Notice language">
-                            <span className="helper" style={{ alignSelf: "center", marginRight: "4px" }}>Notice language:</span>
-                            <button
-                              type="button"
-                              className={`fact-tag ${formState.language === "en" && formState.simpleEnglish ? "fact-tag-included" : ""}`}
-                              aria-pressed={formState.language === "en" && formState.simpleEnglish}
-                              onClick={() => setFormState((prev) => ({ ...prev, language: "en", simpleEnglish: true }))}
-                            >
-                              Simple English
-                            </button>
-                            <button
-                              type="button"
-                              className={`fact-tag ${formState.language === "en" && !formState.simpleEnglish ? "fact-tag-included" : ""}`}
-                              aria-pressed={formState.language === "en" && !formState.simpleEnglish}
-                              onClick={() => setFormState((prev) => ({ ...prev, language: "en", simpleEnglish: false }))}
-                            >
-                              Standard English
-                            </button>
-                            <button
-                              type="button"
-                              className={`fact-tag ${formState.language === "es" ? "fact-tag-included" : ""}`}
-                              aria-pressed={formState.language === "es"}
-                              onClick={() => setFormState((prev) => ({ ...prev, language: "es", simpleEnglish: false }))}
-                            >
-                              Español
-                            </button>
-                            <button
-                              type="button"
-                              className={`fact-tag ${formState.language === "pl" ? "fact-tag-included" : ""}`}
-                              aria-pressed={formState.language === "pl"}
-                              onClick={() => setFormState((prev) => ({ ...prev, language: "pl", simpleEnglish: false }))}
-                            >
-                              Polski
-                            </button>
-                          </div>
-                        </div>
-                        <WithheldNoticeNote note={withheldNote} />
-                        <NoticeQuestions
-                          idPrefix="quick"
-                          questions={noticeQuestions}
-                          state={formState}
-                          onChange={setFormState}
-                          onTagClick={handleTagClick}
-                        />
-                        <div className="quick-notice-top-row">
-                          <div className="quick-notice-info">
-                            <span className="quick-notice-title" role="status" aria-live="polite">
-                              {!isNoticeReady
-                                ? "Not ready to send yet"
-                                : recordContext && formState.stage === "C"
-                                  ? "Final reminder ready to send"
-                                  : recordContext && formState.stage === "B"
-                                    ? "Follow-up ready to send"
-                                    : "Notice ready to send"}
-                            </span>
-                            <span className="quick-notice-subtitle">
-                              {formState.building} • {formatIssueLabel(selectedIssue?.label || "")}
-                              {!personal && ` • Started ${formState.startDate ? formatTimelineDate(formState.startDate) : "today"}`}
-                            </span>
-                            {!isNoticeReady && <span className="quick-notice-subtitle">Answer the questions above to finish it.</span>}
-                          </div>
-                          <div className="quick-notice-actions">
-                            <Button className="button button-compact" type="button" onClick={handleCopy} disabled={!isNoticeReady}>
-                              {copyLabel}
-                            </Button>
-                            <a
-                              className="button button-secondary button-compact"
-                              href={noticeEmailHref}
-                              aria-disabled={!isNoticeReady}
-                              onClick={handleSendLink}
-                              title="Open your email app with the notice filled in"
-                            >
-                              Email
-                            </a>
-                            <a
-                              className="button button-secondary button-compact"
-                              href={noticeSmsHref}
-                              aria-disabled={!isNoticeReady}
-                              onClick={handleSendLink}
-                              title="Open your text message app with the notice filled in"
-                            >
-                              Text
-                            </a>
-                            <Button
-                              className="button button-secondary button-compact"
-                              type="button"
-                              onClick={() => setCurrentStep(4)}
-                            >
-                              {saveStatus === "saved" || personal ? "Review →" : "Review & Save →"}
-                            </Button>
-                          </div>
-                        </div>
-
-                        {sendTo && (
-                          <div className="send-to" role="note" aria-label="Where to send it">
-                            <p className="helper"><strong>Send it to</strong> (saved by a steward on {formatTimelineDate(sendTo.updatedAt)}. Check it against your lease.)</p>
-                            <ul className="send-to-list">
-                              {sendTo.lines.map((line) => (
-                                <li key={line.label}>
-                                  <span>{line.label}:</span> {line.value}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        <details className="quick-notice-text">
-                          <summary>{isNoticeReady ? "See the notice" : "See the notice so far"}</summary>
-                          <pre className="output-notice">{noticeText}</pre>
-                        </details>
-
-                        {/* Saving comes right after the send buttons, so "I sent it" is on the same screen. */}
-                        {personal && (
-                          <p className="helper">
-                            This notice isn't saved to your building's record, so neighbors won't see it. Keep your own copy.
-                          </p>
-                        )}
-                        {hasSaveAccess && !personal && !recordContext && saveStatus !== "saved" && (
-                          <label className="checkbox-label quick-save-option">
-                            <input
-                              type="checkbox"
-                              checked={addToLedger}
-                              onChange={(event) => setAddToLedger(event.currentTarget.checked)}
-                            />
-                            Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name.
-                          </label>
-                        )}
-                        {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
-                        {hasSaveAccess && recordContext && recordFactType && saveStatus !== "saved" && (
-                          <div className="quick-save-option">
-                            <p className="helper">After you send it, tap the button below.</p>
-                            <Button
-                              className="button button-compact"
-                              type="button"
-                              onClick={() => void handleLedgerSave()}
-                              disabled={!isNoticeReady || saveStatus === "saving"}
-                            >
-                              I sent it. Add “{recordFactLabel}” to the record
-                            </Button>
-                          </div>
-                        )}
-                        {saveStatus === "saving" && <p className="helper" role="status">Saving…</p>}
-                        {saveStatus === "saved" && submissionUrl && (
-                          <p className="helper" role="status">
-                            {recordContext
-                              ? `Added “${recordFactLabel}” to the record.`
-                              : changedSinceSave
-                                ? "You've changed the notice since you saved it. The saved record still has the first version."
-                                : "Saved to your building's record."}{" "}
-                            <a href={submissionUrl}>Open the record</a>
-                          </p>
-                        )}
-                        {saveStatus === "error" && saveError && (
-                          <p className="submission-error" role="alert">{saveError}</p>
-                        )}
-
-                        <p className="helper">
-                          Email and Text open your own app with the notice filled in. Nothing is sent until you press send.
-                        </p>
-                        {recordNote && <p className="helper" role="status">{recordNote}</p>}
-                        {recordContext && (
-                          <p className="helper">
-                            For the <a href={recordContext.url}>saved record</a>
-                            {recordContext.startDate ? ` that started ${formatTimelineDate(recordContext.startDate)}` : ""}, with the
-                            dates already filled in.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    {isStep1Complete ? (
-                      <>
-                        <div className="optional-setup">
-                          <button
-                            className="link-button"
-                            type="button"
-                            onClick={() => setShowOptionalSetup((prev) => !prev)}
-                            aria-expanded={showOptionalSetup}
-                          >
-                            {showOptionalSetup ? "Hide extra options" : "Show extra options"}
-                          </button>
-                          {showOptionalSetup && (
-                            <>
-                              <p className="helper">You can skip these.</p>
-                              <div className="optional-setup-body">
-                        {!personal && (
-                        <label>
-                          Where in the building (optional)
-                          <SelectField
-                            value={formState.zone || null}
-                            onValueChange={updateSelect("zone")}
-                            options={zoneOptions}
-                            ariaLabel="Where in the building"
-                            placeholder="Choose an area"
-                          />
-                          <p className="helper">Just the general area, not your unit number.</p>
-                        </label>
-                        )}
-
-                        <fieldset className="stage-selector">
-                          <legend>Notice stage</legend>
-                          <RadioGroup.Root
-                            className="stage-options"
-                            aria-label="Notice stage"
-                            value={formState.stage}
-                            onValueChange={(value) => {
-                              if (typeof value === "string") {
-                                setFormState((prev) => ({ ...prev, stage: value as Stage }));
-                              }
-                            }}
-                          >
-                            {stageOptions.map((option) => (
-                              <RadioGroup.Item
-                                key={option.id}
-                                value={option.id}
-                                render={<div />}
-                                className={`preset-card ${formState.stage === option.id ? "active" : ""}`}
-                              >
-                                <span className="preset-radio" aria-hidden="true">
-                                  <span className="preset-radio-outer">
-                                    <span className="preset-radio-indicator" />
-                                  </span>
-                                </span>
-                                <div>
-                                  <p className="preset-title">{option.label}</p>
-                                  <p className="helper">{option.description}</p>
-                                </div>
-                              </RadioGroup.Item>
-                            ))}
-                          </RadioGroup.Root>
-                        </fieldset>
-                              </div>
-                            </>
-                          )}
-                        </div>
-
-                      </>
-                    ) : null}
-
-                  </div>
-                </Tabs.Panel>
-
-                <Tabs.Panel value="2">
-                  {showLockedStepPlaceholder ? (
-                    <section className="locked-panel" aria-label="Step 2 locked">
-                      <h3>Step 2 is locked</h3>
-                      <p className="helper">Choose a building and a problem in step 1 first.</p>
-                    </section>
-                  ) : (
-                    <>
-                  <div className="form-section">
-                    <div className="form-section-header">
-                      <h3>Language and reading level</h3>
+                        Another day
+                      </button>
                     </div>
-                    <label>
-                      Language
-                      <SelectField
-                        value={formState.language}
-                        onValueChange={updateSelect("language")}
-                        options={languageOptions}
-                        ariaLabel="Language"
-                        placeholder="Select language"
-                        required
-                      />
-                    </label>
-                    <WithheldNoticeNote note={withheldNote} />
-
-                    <div className="checkbox-row">
-                      <label className="checkbox-label">
-                        <Checkbox.Root
-                          checked={formState.simpleEnglish}
-                          onCheckedChange={updateChecked("simpleEnglish")}
-                          className="checkbox-root"
-                        >
-                          <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
-                        </Checkbox.Root>
-                        Very simple English
-                      </label>
-                      <label className="checkbox-label">
-                        <Switch.Root
-                          checked={formState.autoDates}
-                          onCheckedChange={updateChecked("autoDates")}
-                          className="switch-root"
-                        >
-                          <Switch.Thumb className="switch-thumb" />
-                        </Switch.Root>
-                        Include dates automatically
-                      </label>
-                    </div>
-                  </div>
-
-
-                  <div className="form-section">
-                    <div className="form-section-header">
-                      <h3>Dates</h3>
-                      <p className="helper">Make sure these are right.</p>
-                    </div>
-                    {personal ? (
-                      <label>
-                        {personal.dateLabel}
-                        <Input
-                          className="input"
-                          type="date"
-                          value={formState[personal.dateField]}
-                          onChange={updateField(personal.dateField)}
-                        />
-                      </label>
-                    ) : (
-                    <label>
-                      Start date
+                    {(showStartDate || !isQuickStartDate) && (
                       <Input
                         className="input"
                         type="date"
+                        aria-label="Day the problem started"
                         value={formState.startDate}
+                        max={formatDate(new Date())}
                         onChange={updateField("startDate")}
                       />
-                      <div className="fact-tags" aria-label="Quick start date choices">
-                        <p className="helper">Or choose:</p>
-                        <div className="fact-tag-row">
-                          <button
-                            type="button"
-                            className={`fact-tag ${formState.startDate === formatDate(new Date()) ? "fact-tag-included" : ""}`}
-                            onClick={() => handleQuickStartDate(0)}
-                          >
-                            Today
-                          </button>
-                          <button
-                            type="button"
-                            className="fact-tag"
-                            onClick={() => handleQuickStartDate(1)}
-                          >
-                            Yesterday
-                          </button>
-                          <button
-                            type="button"
-                            className="fact-tag"
-                            onClick={() => handleQuickStartDate(3)}
-                          >
-                            3 days ago
-                          </button>
-                          <button
-                            type="button"
-                            className="fact-tag"
-                            onClick={() => handleQuickStartDate(7)}
-                          >
-                            1 week ago
-                          </button>
-                          <button
-                            type="button"
-                            className="fact-tag"
-                            onClick={() => handleQuickStartDate(14)}
-                          >
-                            2 weeks ago
-                          </button>
-                        </div>
+                    )}
+                  </div>
+                )}
+                <NoticeQuestions
+                  idPrefix="notice"
+                  questions={noticeQuestions}
+                  state={formState}
+                  onChange={setFormState}
+                  onTagClick={handleTagClick}
+                />
+              </div>
+
+              {formState.issue === "deposit" && (
+                <DepositDates moveOutDate={formState.moveOutDate} />
+              )}
+
+              {/* A language button shows only when this notice has a reviewed translation (AGENTS.md §14). */}
+              {languages.length > 0 && (
+                <div className="notice-question" role="group" aria-label="Notice language">
+                  <span className="question-label" aria-hidden="true">Notice language</span>
+                  <div className="fact-tag-row">
+                    {[{ id: "en", label: "English" }, ...languageOptions.filter(({ id }) => languages.includes(id))].map(({ id, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        lang={id}
+                        className={`fact-tag ${formState.language === id ? "fact-tag-included" : ""}`}
+                        aria-pressed={formState.language === id}
+                        onClick={() => setFormState((prev) => ({ ...prev, language: id }))}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <section className="notice-ready" aria-labelledby="notice-ready-title">
+                <h3 id="notice-ready-title" role="status" aria-live="polite">
+                  {!isNoticeReady
+                    ? "Your notice so far"
+                    : recordContext && formState.stage === "C"
+                      ? "Final reminder ready to send"
+                      : recordContext && formState.stage === "B"
+                        ? "Follow-up ready to send"
+                        : "Your notice is ready"}
+                </h3>
+                <WithheldNoticeNote note={withheldNote} />
+                {shouldAutoLoadPreviews(lightweightMode, previewsRequested) ? (
+                  <pre className="output-notice" ref={noticeTextRef}>{markBlanks(noticeText.trim())}</pre>
+                ) : (
+                  <Button
+                    className="button button-secondary button-compact"
+                    type="button"
+                    onClick={() => setPreviewsRequested(true)}
+                  >
+                    Show the notice
+                  </Button>
+                )}
+                {isNoticeReady ? (
+                  <div className="send-actions" role="group" aria-label="Send your notice">
+                    <a className="button" href={noticeSmsHref} onClick={handleSendLink}>Text it</a>
+                    <a className="button" href={noticeEmailHref} onClick={handleSendLink}>Email it</a>
+                    <Button className="button button-secondary" type="button" onClick={handleCopy}>{copyLabel}</Button>
+                  </div>
+                ) : (
+                  <Button className="button" type="button" onClick={goToNextQuestion}>
+                    {!formState.building.trim() ? "Add your building's address" : nextQuestion ? `Answer: ${nextQuestion.question}` : "Answer the questions above"}
+                  </Button>
+                )}
+                <p className="helper" role="status" aria-live="polite">
+                  {noticeStatusMessage || (isNoticeReady ? "Text and Email open your own app with the notice filled in. You choose who gets it, and you press send." : "")}
+                </p>
+                {sendTo && (
+                  <div className="send-to" role="note" aria-label="Where to send it">
+                    <p className="helper"><strong>Send it to</strong> (saved by a steward on {formatTimelineDate(sendTo.updatedAt)}. Check it against your lease.)</p>
+                    <ul className="send-to-list">
+                      {sendTo.lines.map((line) => (
+                        <li key={line.label}>
+                          <span>{line.label}:</span> {line.value}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {personal && (
+                  <p className="helper">
+                    This notice isn't saved to your building's record, so neighbors won't see it. Keep your own copy.
+                  </p>
+                )}
+                {hasSaveAccess && !personal && !recordContext && saveStatus !== "saved" && (
+                  <label className="checkbox-label quick-save-option">
+                    <input
+                      type="checkbox"
+                      checked={addToLedger}
+                      onChange={(event) => setAddToLedger(event.currentTarget.checked)}
+                    />
+                    Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name.
+                  </label>
+                )}
+                {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
+                {hasSaveAccess && recordContext && recordFactType && saveStatus !== "saved" && (
+                  <div className="quick-save-option">
+                    <p className="helper">After you send it, tap the button below.</p>
+                    <Button
+                      className="button button-compact"
+                      type="button"
+                      onClick={() => void handleLedgerSave()}
+                      disabled={!isNoticeReady || saveStatus === "saving"}
+                    >
+                      I sent it. Add “{recordFactLabel}” to the record
+                    </Button>
+                  </div>
+                )}
+                {saveStatus === "saving" && <p className="helper" role="status">Saving…</p>}
+                {saveStatus === "saved" && submissionUrl && (
+                  <p className="helper" role="status">
+                    {recordContext
+                      ? `Added “${recordFactLabel}” to the record.`
+                      : changedSinceSave
+                        ? "You've changed the notice since you saved it. The saved record still has the first version."
+                        : "Saved to your building's record."}{" "}
+                    <a href={submissionUrl}>Open the record</a>
+                  </p>
+                )}
+                {saveStatus === "error" && saveError && (
+                  <p className="submission-error" role="alert">{saveError}</p>
+                )}
+                {recordNote && <p className="helper" role="status">{recordNote}</p>}
+                {recordContext && (
+                  <p className="helper">
+                    For the <a href={recordContext.url}>saved record</a>
+                    {recordContext.startDate ? ` that started ${formatTimelineDate(recordContext.startDate)}` : ""}, with the
+                    dates already filled in.
+                  </p>
+                )}
+              </section>
+
+              {wasSent && (
+                <section className="after-send" aria-labelledby="after-send-title">
+                  <h3 id="after-send-title">After you send it</h3>
+                  <p>
+                    Take a screenshot, so you have the words and the date.
+                    {nextStep && ` If nothing has changed by ${formatTimelineDate(nextStep.reminderDate)}, come back and send a follow-up.`}
+                  </p>
+                  {nextStep?.calendarLink && (
+                    <a className="button button-secondary button-compact" href={nextStep.calendarLink} target="_blank" rel="noreferrer">
+                      Remind me in Google Calendar
+                    </a>
+                  )}
+                </section>
+              )}
+
+              {formState.issue === "heat" && (
+                <p className="helper heat-rule" role="note">
+                  <strong>Chicago heat rule ({heatSeasonLabel}):</strong>{" "}
+                  {isInHeatSeason(formState.today || undefined) ? "It's heat season now." : "It's not heat season now."}{" "}
+                  {heatMinimumLines.join(" ")}
+                </p>
+              )}
+              {formState.issue === "deposit" && (
+                <DepositGuideCard today={formState.today} tips={personal?.tips ?? []} />
+              )}
+
+              <section aria-labelledby="notice-more-title">
+                <h3 id="notice-more-title">Change it or add to it</h3>
+                <ul className="tool-list builder-more">
+                  {moreRows.map((row) => (
+                    <li key={row.view}>
+                      <button type="button" onClick={() => showView(row.view)}>
+                        <span className="tool-name">{row.name}</span>
+                        <span className="tool-note">{row.note}</span>
+                        <svg className="tool-arrow" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                          <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="square" />
+                        </svg>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <details className="helper-card">
+                <summary>What does this notice say?</summary>
+                <div className="helper-card-body">
+                  <ul className="helper-list">
+                    {meaningItems.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+              <details className="helper-card">
+                <summary>Slow connection or shared phone?</summary>
+                <div className="helper-card-body">
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={lightweightMode}
+                      onChange={(event) => {
+                        const next = event.currentTarget.checked;
+                        setLightweightMode(next);
+                        setPreviewsRequested(!next);
+                      }}
+                    />
+                    Lightweight mode (skip optional previews until you ask)
+                  </label>
+                  <p>{SHARED_DEVICE_MEMORY_NOTE}</p>
+                </div>
+              </details>
+            </>
+          )}
+
+          {view === "dates" && (
+            <>
+              {backButton}
+              <h2 id="builder-title" tabIndex={-1}>Follow-up, dates, and wording</h2>
+              <fieldset className="stage-selector">
+                <legend>Which notice is this?</legend>
+                <RadioGroup.Root
+                  className="stage-options"
+                  aria-label="Which notice is this?"
+                  value={formState.stage}
+                  onValueChange={(value) => {
+                    if (typeof value === "string") {
+                      setFormState((prev) => ({ ...prev, stage: value as Stage }));
+                    }
+                  }}
+                >
+                  {stageOptions.map((option) => (
+                    <RadioGroup.Item
+                      key={option.id}
+                      value={option.id}
+                      render={<div />}
+                      className={`preset-card ${formState.stage === option.id ? "active" : ""}`}
+                    >
+                      <span className="preset-radio" aria-hidden="true">
+                        <span className="preset-radio-outer">
+                          <span className="preset-radio-indicator" />
+                        </span>
+                      </span>
+                      <div>
+                        <p className="preset-title">{option.label}</p>
+                        <p className="helper">{option.description}</p>
                       </div>
-                    </label>
-                    )}
+                    </RadioGroup.Item>
+                  ))}
+                </RadioGroup.Root>
+              </fieldset>
+              <div className="form-section">
+                <div className="form-section-header">
+                  <h3>Wording</h3>
+                </div>
+                <label>
+                  Language
+                  <SelectField
+                    value={formState.language}
+                    onValueChange={updateSelect("language")}
+                    options={languageOptions}
+                    ariaLabel="Language"
+                    placeholder="Select language"
+                    required
+                  />
+                </label>
+                <WithheldNoticeNote note={withheldNote} />
 
-                    {(formState.stage === "B" || formState.stage === "C") && (
-                      <label>
-                        First message date (for follow-ups)
-                        <Input
-                          className="input"
-                          type="date"
-                          value={formState.firstMessageDate}
-                          onChange={updateField("firstMessageDate")}
-                        />
-                      </label>
-                    )}
+                <div className="checkbox-row">
+                  <label className="checkbox-label">
+                    <Checkbox.Root
+                      checked={formState.simpleEnglish}
+                      onCheckedChange={updateChecked("simpleEnglish")}
+                      className="checkbox-root"
+                    >
+                      <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
+                    </Checkbox.Root>
+                    Very simple English
+                  </label>
+                  <label className="checkbox-label">
+                    <Switch.Root
+                      checked={formState.autoDates}
+                      onCheckedChange={updateChecked("autoDates")}
+                      className="switch-root"
+                    >
+                      <Switch.Thumb className="switch-thumb" />
+                    </Switch.Root>
+                    Include dates automatically
+                  </label>
+                </div>
+              </div>
 
+
+              <div className="form-section">
+                <div className="form-section-header">
+                  <h3>Dates</h3>
+                  <p className="helper">Make sure these are right.</p>
+                </div>
+                {personal ? (
+                  <label>
+                    {personal.dateLabel}
+                    <Input
+                      className="input"
+                      type="date"
+                      value={formState[personal.dateField]}
+                      onChange={updateField(personal.dateField)}
+                    />
+                  </label>
+                ) : (
+                <label>
+                  Start date
+                  <Input
+                    className="input"
+                    type="date"
+                    value={formState.startDate}
+                    onChange={updateField("startDate")}
+                  />
+                  <div className="fact-tags" aria-label="Quick start date choices">
+                    <p className="helper">Or choose:</p>
+                    <div className="fact-tag-row">
+                      <button
+                        type="button"
+                        className={`fact-tag ${formState.startDate === formatDate(new Date()) ? "fact-tag-included" : ""}`}
+                        onClick={() => handleQuickStartDate(0)}
+                      >
+                        Today
+                      </button>
+                      <button
+                        type="button"
+                        className="fact-tag"
+                        onClick={() => handleQuickStartDate(1)}
+                      >
+                        Yesterday
+                      </button>
+                      <button
+                        type="button"
+                        className="fact-tag"
+                        onClick={() => handleQuickStartDate(3)}
+                      >
+                        3 days ago
+                      </button>
+                      <button
+                        type="button"
+                        className="fact-tag"
+                        onClick={() => handleQuickStartDate(7)}
+                      >
+                        1 week ago
+                      </button>
+                      <button
+                        type="button"
+                        className="fact-tag"
+                        onClick={() => handleQuickStartDate(14)}
+                      >
+                        2 weeks ago
+                      </button>
+                    </div>
+                  </div>
+                </label>
+                )}
+
+                {(formState.stage === "B" || formState.stage === "C") && (
+                  <label>
+                    First message date (for follow-ups)
+                    <Input
+                      className="input"
+                      type="date"
+                      value={formState.firstMessageDate}
+                      onChange={updateField("firstMessageDate")}
+                    />
+                  </label>
+                )}
+
+                <label>
+                  Today
+                  <Input
+                    className="input"
+                    type="date"
+                    value={formState.today}
+                    onChange={updateField("today")}
+                    disabled={formState.autoDates}
+                  />
+                </label>
+              </div>
+              {backButton}
+            </>
+          )}
+
+          {view === "facts" && (
+            <>
+              {backButton}
+              <h2 id="builder-title" tabIndex={-1}>Add facts</h2>
+              {!personal && (
+              <label>
+                Where in the building (optional)
+                <SelectField
+                  value={formState.zone || null}
+                  onValueChange={updateSelect("zone")}
+                  options={zoneOptions}
+                  ariaLabel="Where in the building"
+                  placeholder="Choose an area"
+                />
+                <p className="helper">Just the general area, not your unit number.</p>
+              </label>
+              )}
+              <p className="helper">
+                {isNoticeReady ? "This part is optional. " : ""}
+                {evidenceSafetySummary}
+              </p>
+              {issueFields.length === 0 && (
+                <p className="helper">Choose a problem first.</p>
+              )}
+              {issueFields.length > 0 && (
+                <>
+                  <div className="form-section">
+                    <div className="form-section-header">
+                      <h3>Issue facts</h3>
+                      <p className="helper">Keep these short.</p>
+                    </div>
+                    {issueFields.filter((fieldKey) => fieldKey !== "attachment").length > 0 ? (
+                      issueFields.filter((fieldKey) => fieldKey !== "attachment").map((fieldKey) =>
+                        renderDetailField(fieldKey as keyof typeof fieldDefinitions)
+                      )
+                    ) : (
+                      <p className="helper">Nothing else is needed for this problem.</p>
+                    )}
+                  </div>
+                  <div className="form-section">
+                    <div className="form-section-header">
+                      <h3>Your lease</h3>
+                      <p className="helper">
+                        If your lease covers this problem, you can quote it. Copy the section number and the exact words, and make sure they're from the same part.
+                      </p>
+                    </div>
                     <label>
-                      Today
-                      <Input
+                      Section number
+                      <input
                         className="input"
-                        type="date"
-                        value={formState.today}
-                        onChange={updateField("today")}
-                        disabled={formState.autoDates}
+                        type="text"
+                        inputMode="text"
+                        maxLength={12}
+                        value={formState.leaseSection}
+                        onChange={(event) => setFormState((prev) => ({ ...prev, leaseSection: event.target.value }))}
+                        placeholder="7"
                       />
                     </label>
-                  </div>
-                    </>
-                  )}
-
-                </Tabs.Panel>
-
-                <Tabs.Panel value="3">
-                  {showLockedStepPlaceholder ? (
-                    <section className="locked-panel" aria-label="Step 3 locked">
-                      <h3>Step 3 is locked</h3>
-                      <p className="helper">Choose a building and a problem in step 1 first.</p>
-                    </section>
-                  ) : (
-                    <>
-                      <p className="helper">
-                        {isNoticeReady ? "This part is optional. " : ""}
-                        {evidenceSafetySummary}
+                    <label>
+                      The exact words
+                      <textarea
+                        className="input"
+                        rows={3}
+                        maxLength={leaseQuoteLimit}
+                        value={formState.leaseQuote}
+                        onChange={(event) => setFormState((prev) => ({ ...prev, leaseQuote: event.target.value }))}
+                        placeholder="Copy one or two sentences from your lease."
+                      />
+                    </label>
+                    <label className="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={formState.leaseChecked}
+                        onChange={(event) => setFormState((prev) => ({ ...prev, leaseChecked: event.target.checked }))}
+                      />
+                      The section number and the words come from the same part of my lease.
+                    </label>
+                    {formState.leaseSection.trim() && formState.leaseQuote.trim() && !formState.leaseChecked && (
+                      <p className="helper" role="status">Check the box to add the quote to your notice.</p>
+                    )}
+                    {rentCreditIssues.has(formState.issue) && (
+                      <p className="helper-card helper-note" role="note">
+                        Paying less rent can lead to an eviction case. Talk to a tenant group or legal aid before you pay less.
                       </p>
-                      {issueFields.length === 0 && (
-                        <p className="helper">Choose a problem first.</p>
-                      )}
-                      {issueFields.length > 0 && (
-                        <>
-                          <div className="form-section">
-                            <div className="form-section-header">
-                              <h3>Issue facts</h3>
-                              <p className="helper">Keep these short.</p>
-                            </div>
-                            {issueFields.filter((fieldKey) => fieldKey !== "attachment").length > 0 ? (
-                              issueFields.filter((fieldKey) => fieldKey !== "attachment").map((fieldKey) =>
-                                renderDetailField(fieldKey as keyof typeof fieldDefinitions)
-                              )
-                            ) : (
-                              <p className="helper">Nothing else is needed for this problem.</p>
-                            )}
-                          </div>
-                          <div className="form-section">
-                            <div className="form-section-header">
-                              <h3>Your lease</h3>
-                              <p className="helper">
-                                If your lease covers this problem, you can quote it. Copy the section number and the exact words, and make sure they're from the same part.
-                              </p>
-                            </div>
-                            <label>
-                              Section number
-                              <input
-                                className="input"
-                                type="text"
-                                inputMode="text"
-                                maxLength={12}
-                                value={formState.leaseSection}
-                                onChange={(event) => setFormState((prev) => ({ ...prev, leaseSection: event.target.value }))}
-                                placeholder="7"
-                              />
-                            </label>
-                            <label>
-                              The exact words
-                              <textarea
-                                className="input"
-                                rows={3}
-                                maxLength={leaseQuoteLimit}
-                                value={formState.leaseQuote}
-                                onChange={(event) => setFormState((prev) => ({ ...prev, leaseQuote: event.target.value }))}
-                                placeholder="Copy one or two sentences from your lease."
-                              />
-                            </label>
-                            <label className="checkbox-label">
-                              <input
-                                type="checkbox"
-                                checked={formState.leaseChecked}
-                                onChange={(event) => setFormState((prev) => ({ ...prev, leaseChecked: event.target.checked }))}
-                              />
-                              The section number and the words come from the same part of my lease.
-                            </label>
-                            {formState.leaseSection.trim() && formState.leaseQuote.trim() && !formState.leaseChecked && (
-                              <p className="helper" role="status">Check the box to add the quote to your notice.</p>
-                            )}
-                            {rentCreditIssues.has(formState.issue) && (
-                              <p className="helper-card helper-note" role="note">
-                                Paying less rent can lead to an eviction case. Talk to a tenant group or legal aid before you pay less.
-                              </p>
-                            )}
-                          </div>
-                          {issueFields.filter((fieldKey) => fieldKey === "attachment").length > 0 && (
-                            <div className="form-section">
-                              <div className="form-section-header">
-                                <h3>Evidence note</h3>
-                              </div>
-                              {issueFields
-                                .filter((fieldKey) => fieldKey === "attachment")
-                                .map((fieldKey) => renderDetailField(fieldKey as keyof typeof fieldDefinitions))}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                </Tabs.Panel>
-
-                <Tabs.Panel value="4">
-                  {showLockedStepPlaceholder ? (
-                    <section className="locked-panel" aria-label="Step 4 locked">
-                      <h3>Step 4 is locked</h3>
-                      <p className="helper">Choose a building and a problem in step 1 first.</p>
-                    </section>
-                  ) : (
+                    )}
+                  </div>
+                  {issueFields.filter((fieldKey) => fieldKey === "attachment").length > 0 && (
                     <div className="form-section">
                       <div className="form-section-header">
-                        <h3>Review and send notice</h3>
-                        <p className="helper">
-                          {isNoticeReady
-                            ? "Read the notice, then send it to your landlord or property manager."
-                            : "Answer these questions to finish your notice."}
-                        </p>
+                        <h3>Evidence note</h3>
                       </div>
-                      <NoticeQuestions
-                        idPrefix="review"
-                        questions={noticeQuestions}
-                        state={formState}
-                        onChange={setFormState}
-                        onTagClick={handleTagClick}
-                      />
-
-                      <div className="summary-grid">
-                        <div className="summary-card">
-                          <p className="summary-label">Building</p>
-                          <p className="summary-value">{formState.building || "None selected"}</p>
-                        </div>
-                        <div className="summary-card">
-                          <p className="summary-label">Issue</p>
-                          <p className="summary-value">{selectedIssue?.label || "None selected"}</p>
-                        </div>
-                        <div className="summary-card">
-                          <p className="summary-label">{personal?.dateLabel ?? "Start date"}</p>
-                          <p className="summary-value">
-                            {caseStartDate ? formatTimelineDate(caseStartDate) : personal ? "Not given" : "Today"}
-                          </p>
-                        </div>
-                        <div className="summary-card">
-                          <p className="summary-label">{personal ? "Days since" : "Days open"}</p>
-                          <p className="summary-value">
-                            {personal && !caseStartDate ? "Not given" : `${daysOpen} day${daysOpen === 1 ? "" : "s"}`}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="output-actions">
-                        <Button
-                          className="button"
-                          type="button"
-                          onClick={handleCopy}
-                          disabled={!isNoticeReady}
-                        >
-                          {copyLabel}
-                        </Button>
-                        <a
-                          className="button button-secondary"
-                          href={noticeEmailHref}
-                          aria-disabled={!isNoticeReady}
-                          onClick={handleSendLink}
-                        >
-                          Email notice
-                        </a>
-                        <a
-                          className="button button-secondary"
-                          href={noticeSmsHref}
-                          aria-disabled={!isNoticeReady}
-                          onClick={handleSendLink}
-                        >
-                          Text notice
-                        </a>
-                        <Button
-                          className="button button-secondary"
-                          type="button"
-                          onClick={handleRepeatNotice}
-                          disabled={!isNoticeReady}
-                        >
-                          {repeatLabel}
-                        </Button>
-                      </div>
-
-                      {noticeStatusMessage && (
-                        <p className="submission-note" role="status" aria-live="polite">
-                          {noticeStatusMessage}
-                        </p>
-                      )}
-
-                      <WithheldNoticeNote note={withheldNote} />
-                      <label>
-                        {isNoticeReady ? "Notice text" : "Notice so far"}
-                        <pre className="output-notice">{noticeText}</pre>
-                      </label>
-
-                      <div className="helper-card">
-                        <p className="helper">
-                          You send this yourself, by email, text message, or the resident portal. Take a screenshot and write down the date you sent it.
-                        </p>
-                      </div>
+                      {issueFields
+                        .filter((fieldKey) => fieldKey === "attachment")
+                        .map((fieldKey) => renderDetailField(fieldKey as keyof typeof fieldDefinitions))}
                     </div>
-                  )}
-                </Tabs.Panel>
-              </form>
-            </Tabs.Root>
-
-            <div className="step-controls">
-              {currentStep > 1 && (
-                <Button
-                  className="button button-secondary"
-                  type="button"
-                  onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
-                >
-                  Back
-                </Button>
-              )}
-              <Button
-                className="button"
-                type="button"
-                onClick={() => setCurrentStep((prev) => Math.min(steps.length, prev + 1))}
-                disabled={currentStep === steps.length || (currentStep === 1 && !isStep1Complete)}
-              >
-                {currentStep === 1
-                  ? !formState.building
-                    ? "Choose a building to continue"
-                    : !formState.issue
-                      ? "Choose a problem to continue"
-                      : "Continue to details (Step 2) →"
-                  : currentStep === 2
-                    ? "Continue to facts (Step 3) →"
-                    : currentStep === 3
-                      ? "Review notice & copy (Step 4) →"
-                      : isNoticeReady
-                        ? "Notice ready"
-                        : "Notice not ready yet"}
-              </Button>
-            </div>
-            {isStep1Complete && (
-              <p className="helper" role="status" aria-live="polite">
-                {!isNoticeReady && saveStatus !== "saved"
-                  ? "Your notice isn't finished. Some questions still need an answer."
-                  : saveStatus === "saved"
-                  ? recordContext
-                    ? "Added to the record."
-                    : changedSinceSave
-                      ? "You've changed the notice since you saved it. The saved record still has the first version."
-                      : "Saved to your building's record."
-                  : personal
-                    ? "This notice isn't saved to your building's record. Keep your own copy."
-                  : recordContext
-                    ? recordFactType
-                      ? "After you send it, tap “I sent it” to add it to the record."
-                      : recordLockNote || "This notice won't be added to the record."
-                    : addToLedger && canSaveLedger
-                      ? "When you copy, email, or text this, it's also saved to your building's record."
-                      : hasSaveAccess
-                        ? "If you want to save this to your building's record, you can do that in step 4."
-                        : "You can send the notice now. To save it to your building's record too, get the building key from a neighbor or steward."}
-              </p>
-            )}
-          </section>
-          <aside className={`panel panel-highlight preview-panel${!canShowAfterBasics || currentStep < 4 ? " preview-panel-mobile-hidden" : ""}`} id="preview">
-            <div className="output-header preview-duplicate">
-              <h2>Your notice</h2>
-              {canShowAfterBasics && (
-                <div className="output-actions">
-                  <Button className="button" type="button" onClick={handleCopy} disabled={!isNoticeReady}>
-                    {copyLabel}
-                  </Button>
-                  <a
-                    className="button button-secondary"
-                    href={noticeEmailHref}
-                    aria-disabled={!isNoticeReady}
-                    onClick={handleSendLink}
-                    title="Open your email app with the notice filled in"
-                  >
-                    Email
-                  </a>
-                  <a
-                    className="button button-secondary"
-                    href={noticeSmsHref}
-                    aria-disabled={!isNoticeReady}
-                    onClick={handleSendLink}
-                    title="Open your text message app with the notice filled in"
-                  >
-                    Text
-                  </a>
-                  <Button className="button button-secondary" type="button" onClick={handleRepeatNotice} disabled={!isNoticeReady}>
-                    {repeatLabel}
-                  </Button>
-                </div>
-              )}
-            </div>
-            {!canShowAfterBasics ? (
-              <section className="preview-section">
-                <div className="notice-status needs">
-                  <p className="notice-status-title">No notice yet</p>
-                  <p className="helper">Choose a building and a problem in step 1 to see your notice here.</p>
-                </div>
-              </section>
-            ) : (
-              <>
-                {copyDisabledReason && <p className="helper action-hint">{copyDisabledReason}</p>}
-                <p className="helper preview-duplicate" role="status" aria-live="polite">
-                  {noticeStatusMessage}
-                </p>
-                <section className="preview-section preview-duplicate">
-                  <div className={`notice-status ${isNoticeReady ? "ready" : "needs"}`}>
-                    <p className="notice-status-title">{noticeReadinessTitle}</p>
-                  </div>
-                </section>
-          <section className="preview-section preview-duplicate">
-            <div className="summary-header">
-              <h3>Notice summary</h3>
-            </div>
-            <div className="summary-grid">
-              {summaryItems.map((item) => (
-                <div key={item.label} className="summary-card">
-                  <p className="summary-label">{item.label}</p>
-                  <p className="summary-value">{item.value}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-          <section className="preview-section preview-duplicate">
-            {shouldAutoLoadPreviews(lightweightMode, previewsRequested) ? (
-              <div className="notice-preview">
-                <div className="notice-preview-header">
-                  <div>
-                    <p className="notice-preview-title">Send to management</p>
-                  </div>
-                  <div className="notice-preview-tags">
-                    <span className="notice-tag">{selectedIssue?.label || "Issue"}</span>
-                    <span className="notice-tag">{stageLabel}</span>
-                    <span className="notice-tag">{noticeLanguageLabel}</span>
-                  </div>
-                </div>
-                <pre className="output output-notice">{noticeText}</pre>
-              </div>
-            ) : (
-              <div className="helper-card" role="note">
-                <p className="helper">Lightweight mode is on. The live notice preview stays hidden until you ask for it.</p>
-                <Button
-                  className="button button-secondary button-compact"
-                  type="button"
-                  onClick={() => setPreviewsRequested(true)}
-                >
-                  Show notice preview
-                </Button>
-              </div>
-            )}
-          </section>
-          <section className="preview-section">
-            <div className="export-block">
-              {!canShowAfterBasics ? (
-                <p className="helper">Finish step 1 to save or export this.</p>
-              ) : (
-                <>
-                  <details className="helper-card share-summary">
-                  <summary>Share a summary with an inspector or legal aid (optional)</summary>
-                  <div className="export-header">
-                    <div>
-                      <p className="helper">Who is it for? {selectedAudience.description}</p>
-                    </div>
-                    <div className="export-actions">
-                      <Button className="button button-secondary" type="button" onClick={handleSummaryCopy}>
-                        {summaryCopyLabel}
-                      </Button>
-                      <Button className="button button-secondary" type="button" onClick={handleSummaryDownload}>
-                        Download .txt
-                      </Button>
-                    </div>
-                  </div>
-                  <p className="helper" role="status" aria-live="polite">
-                    {exportStatusMessage}
-                  </p>
-                  <div className="export-status">
-                    <label>
-                      Issue status
-                      <SelectField
-                        value={formState.exportStatus}
-                        onValueChange={updateSelect("exportStatus")}
-                        options={exportStatusOptions}
-                        ariaLabel="Issue status"
-                        placeholder="Select status"
-                        required
-                      />
-                    </label>
-                  </div>
-                  <RadioGroup.Root
-                    className="export-presets"
-                    aria-label="Export audience"
-                    value={exportAudience}
-                    onValueChange={(value) => {
-                      if (typeof value === "string") {
-                        setExportAudience(value as ExportAudience);
-                      }
-                    }}
-                  >
-                    {exportAudienceOptions.map((option) => (
-                      <RadioGroup.Item
-                        key={option.id}
-                        value={option.id}
-                        render={<div />}
-                        className={`preset-card ${exportAudience === option.id ? "active" : ""}`}
-                      >
-                        <span className="preset-radio" aria-hidden="true">
-                          <span className="preset-radio-outer">
-                            <span className="preset-radio-indicator" />
-                          </span>
-                        </span>
-                        <div>
-                          <p className="preset-title">{option.label}</p>
-                          <p className="helper">{option.description}</p>
-                        </div>
-                      </RadioGroup.Item>
-                    ))}
-                  </RadioGroup.Root>
-                  <pre className="output output-summary">{exportSummary}</pre>
-                  </details>
-                  {personal ? (
-                    <div className="submission-block">
-                      <div>
-                        <h3>Keep your own copy</h3>
-                        <p className="helper">
-                          This notice isn't saved on this site, because a record could show neighbors who it's about. Take a screenshot, or email it to yourself too.
-                        </p>
-                      </div>
-                      {moreActions}
-                    </div>
-                  ) : (
-                  <div className="submission-block">
-                    <div>
-                      <h3>Save to your building's record (optional)</h3>
-                      <p className="helper">
-                        Neighbors with the building key will see this problem and can tap “Me too”. Nothing goes to management, and your name is never saved.
-                      </p>
-                      {hasResidentSession ? (
-                        <ResidentSessionNote />
-                      ) : (
-                        <>
-                          <p className="helper">
-                            Get the building key from a neighbor or steward, and keep it private. You don't need it to send the notice.
-                          </p>
-                          <label>
-                            Building key
-                            <Input
-                              className="input"
-                              type="password"
-                              value={buildingKey}
-                              onChange={handleBuildingKeyInput}
-                              placeholder="Paste the building key"
-                              autoComplete="off"
-                              spellCheck={false}
-                            />
-                          </label>
-                        </>
-                      )}
-                      {saveDisabledMessage ? (
-                        <p className="helper">{saveDisabledMessage}</p>
-                      ) : null}
-                    </div>
-                    <div className="share-checklist-inline" aria-label="Privacy checks before sharing">
-                      <p className="helper">Read the notice once more before you share the record link.</p>
-                      <label className="checkbox-label">
-                        <Checkbox.Root
-                          checked={shareChecks.names}
-                          onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, names: checked === true }))}
-                          className="checkbox-root"
-                        >
-                          <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
-                        </Checkbox.Root>
-                        I removed names.
-                      </label>
-                      <label className="checkbox-label">
-                        <Checkbox.Root
-                          checked={shareChecks.units}
-                          onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, units: checked === true }))}
-                          className="checkbox-root"
-                        >
-                          <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
-                        </Checkbox.Root>
-                        I removed unit numbers.
-                      </label>
-                      <label className="checkbox-label">
-                        <Checkbox.Root
-                          checked={shareChecks.contact}
-                          onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, contact: checked === true }))}
-                          className="checkbox-root"
-                        >
-                          <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
-                        </Checkbox.Root>
-                        I removed phone numbers and email addresses.
-                      </label>
-                      <p className="helper" role="status" aria-live="polite">
-                        {canCopyPermalink ? "All checked. You can copy the record link." : "Check all three boxes to copy the record link."}
-                      </p>
-                    </div>
-                    <div className="helper-card" aria-label="Optional photo attachment">
-                      <label>
-                        Attach a private photo (optional, JPEG or PNG up to 5 MB)
-                        <input
-                          className="input"
-                          type="file"
-                          accept="image/jpeg,image/png"
-                          onChange={(event) => {
-                            const file = event.currentTarget.files?.[0] ?? null;
-                            setPendingPhotoFile(file);
-                            setConfirmSubmitWithoutPhoto(false);
-                            setPendingPhotoMeta(
-                              file
-                                ? {
-                                    name: file.name,
-                                    sizeBytes: file.size,
-                                    state: "selected",
-                                    attempts: 0,
-                                  }
-                                : null
-                            );
-                          }}
-                        />
-                      </label>
-                      {pendingPhotoMeta && (
-                        <>
-                          <p className="helper" role="status" aria-live="polite">
-                            {pendingPhotoMeta.name} ({formatAttachmentSize(pendingPhotoMeta.sizeBytes)}) — {describeAttachmentState(pendingPhotoMeta)}
-                          </p>
-                          <label className="checkbox-label">
-                            <input
-                              type="checkbox"
-                              checked={photoSafetyChecked}
-                              onChange={(event) => setPhotoSafetyChecked(event.currentTarget.checked)}
-                            />
-                            I checked the photo. It has no faces, names, mail labels, unit numbers, or leases.
-                          </label>
-                          <div className="share-actions">
-                            {pendingPhotoMeta.state === "failed" && (
-                              <Button
-                                className="button button-secondary button-compact"
-                                type="button"
-                                onClick={() => void handleLedgerSave()}
-                                disabled={saveStatus === "saving"}
-                              >
-                                Retry photo upload
-                              </Button>
-                            )}
-                            <Button
-                              className="button button-secondary button-compact"
-                              type="button"
-                              onClick={() => {
-                                setPendingPhotoFile(null);
-                                setPendingPhotoMeta(null);
-                                setConfirmSubmitWithoutPhoto(false);
-                                setSaveError("");
-                                if (savedSubmissionId) {
-                                  setSaveStatus("saved");
-                                  setSaveLabel("Saved");
-                                }
-                              }}
-                              disabled={saveStatus === "saving"}
-                            >
-                              Remove photo
-                            </Button>
-                          </div>
-                          {hasPendingAttachment(pendingPhotoMeta) && (
-                            <div className="quick-save-option">
-                              <label className="checkbox-label">
-                                <input
-                                  type="checkbox"
-                                  checked={confirmSubmitWithoutPhoto}
-                                  onChange={(event) => setConfirmSubmitWithoutPhoto(event.currentTarget.checked)}
-                                />
-                                Save this report without the pending photo.
-                              </label>
-                              <Button
-                                className="button button-secondary button-compact"
-                                type="button"
-                                onClick={() => void handleLedgerSave({ skipPendingPhoto: true })}
-                                disabled={!confirmSubmitWithoutPhoto || !canSaveLedger || saveStatus === "saving"}
-                              >
-                                Save report without photo
-                              </Button>
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                    <div className="submission-actions">
-                      <Button
-                        className="button button-secondary"
-                        type="button"
-                        onClick={() => void handleLedgerSave()}
-                        disabled={!canSaveLedger || saveStatus === "saving" || saveStatus === "saved"}
-                      >
-                        {saveLabel}
-                      </Button>
-                      {submissionUrl && (
-                        <Button
-                          className="button button-secondary"
-                          type="button"
-                          onClick={handleCopyLink}
-                          disabled={!canCopyPermalink}
-                          aria-disabled={!canCopyPermalink}
-                          title={canCopyPermalink ? "Copy the record link" : "Check all three boxes to copy the record link"}
-                          aria-describedby={!canCopyPermalink ? "copy-link-requirements" : undefined}
-                        >
-                          {linkCopyLabel}
-                        </Button>
-                      )}
-                    </div>
-                    {submissionUrl && !canCopyPermalink && (
-                      <p className="helper" id="copy-link-requirements" role="status" aria-live="polite">Check all three boxes above to copy the record link.</p>
-                    )}
-                    {saveStatus === "saved" && submissionUrl && (
-                      <p className="submission-note" role="status" aria-live="polite">
-                        Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The building key isn't in the link, so neighbors will need it to see the record.
-                      </p>
-                    )}
-                    {saveStatus === "error" && (
-                      <p className="submission-error" role="alert">
-                        {saveError || "We couldn't save the record, but your notice is still here. You can send it now and try saving again later."}
-                      </p>
-                    )}
-                    {saveStatus === "saved" && saveWarnings.length > 0 && (
-                      <div className="export-block" role="status" aria-live="polite">
-                        <p className="helper">Saved. Check these before you share the record link:</p>
-                        <ul className="helper-list">
-                          {saveWarnings.map((warning) => (
-                            <li key={warning}>{warning}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    <div className="privacy-strip" aria-live="polite">
-                      <p className={`privacy-chip ${privacyStatus.hasContactHint ? "risk" : "ok"}`}>
-                        {privacyStatus.hasContactHint ? "Email or phone number found" : "No email or phone number found"}
-                      </p>
-                      <p className={`privacy-chip ${privacyStatus.hasUnitHint ? "risk" : "ok"}`}>
-                        {privacyStatus.hasUnitHint ? "Unit number found" : "No unit number found"}
-                      </p>
-                      <p className={`privacy-chip ${privacyStatus.hasEvidenceNote ? "ok" : "neutral"}`}>
-                        {privacyStatus.hasEvidenceNote ? "Evidence note included" : "No evidence note"}
-                      </p>
-                    </div>
-                    {linkStatusMessage && (
-                      <p className="helper" role="status" aria-live="polite">
-                        {linkStatusMessage}
-                      </p>
-                    )}
-                    {(detailSummaryItems.length > 0 || savedMetaItems.length > 0) && (
-                      <div className="submission-details">
-                        <p className="helper">Also saved with the record:</p>
-                        <ul>
-                          {savedMetaItems.map((item) => (
-                            <li key={item.label}>
-                              <strong>{item.label}:</strong> {item.value}
-                            </li>
-                          ))}
-                          {detailSummaryItems.map((item) => (
-                            <li key={item.label}>
-                              <strong>{item.label}:</strong> {item.value}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {moreActions}
-                  </div>
                   )}
                 </>
               )}
-            </div>
-          </section>
-          <section className="preview-section">
-            <div className="plain-meaning">
-              <Button
-                className="button button-secondary"
-                type="button"
-                onClick={() => setPlainMeaningVisible((prev) => !prev)}
-              >
-                {plainMeaningVisible ? "Hide" : "What does this notice say?"}
-              </Button>
-              {plainMeaningVisible && (
-                <ul className="meaning-list">
-                  {meaningItems.map((item) => (
-                    <li key={item}>{item}</li>
+              {backButton}
+            </>
+          )}
+
+          {view === "save" && (
+            <>
+              {backButton}
+              <h2 id="builder-title" tabIndex={-1}>{personal || otherBuilding ? "Make a summary" : "Save it or make a summary"}</h2>
+              <div className="export-block">
+                {personal || otherBuilding ? (
+                  <div className="submission-block">
+                    <div>
+                      <h3>Keep your own copy</h3>
+                      <p className="helper">
+                        {personal
+                          ? "This notice isn't saved on this site, because a record could show neighbors who it's about. Take a screenshot, or email it to yourself too."
+                          : "This building has no shared record on Tenant Tools, so this notice isn't saved here. Take a screenshot, or email it to yourself too."}
+                      </p>
+                    </div>
+                    {moreActions}
+                  </div>
+                ) : (
+                <div className="submission-block">
+                  <div>
+                    <h3>Save to your building's record (optional)</h3>
+                    <p className="helper">
+                      Neighbors with the building key will see this problem and can tap “Me too”. Nothing goes to management, and your name is never saved.
+                    </p>
+                    {hasResidentSession ? (
+                      <ResidentSessionNote />
+                    ) : (
+                      <>
+                        <p className="helper">
+                          Get the building key from a neighbor or steward, and keep it private. You don't need it to send the notice.
+                        </p>
+                        <label>
+                          Building key
+                          <Input
+                            className="input"
+                            type="password"
+                            value={buildingKey}
+                            onChange={handleBuildingKeyInput}
+                            placeholder="Paste the building key"
+                            autoComplete="off"
+                            spellCheck={false}
+                          />
+                        </label>
+                      </>
+                    )}
+                    {saveDisabledMessage && hasSaveAccess ? (
+                      <p className="helper">{saveDisabledMessage}</p>
+                    ) : null}
+                  </div>
+                  {submissionUrl && (
+<div className="share-checklist-inline" aria-label="Privacy checks before sharing">
+                    <p className="helper">Read the notice once more before you share the record link.</p>
+                    <label className="checkbox-label">
+                      <Checkbox.Root
+                        checked={shareChecks.names}
+                        onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, names: checked === true }))}
+                        className="checkbox-root"
+                      >
+                        <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
+                      </Checkbox.Root>
+                      I removed names.
+                    </label>
+                    <label className="checkbox-label">
+                      <Checkbox.Root
+                        checked={shareChecks.units}
+                        onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, units: checked === true }))}
+                        className="checkbox-root"
+                      >
+                        <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
+                      </Checkbox.Root>
+                      I removed unit numbers.
+                    </label>
+                    <label className="checkbox-label">
+                      <Checkbox.Root
+                        checked={shareChecks.contact}
+                        onCheckedChange={(checked) => setShareChecks((prev) => ({ ...prev, contact: checked === true }))}
+                        className="checkbox-root"
+                      >
+                        <Checkbox.Indicator className="checkbox-indicator">✓</Checkbox.Indicator>
+                      </Checkbox.Root>
+                      I removed phone numbers and email addresses.
+                    </label>
+                    <p className="helper" role="status" aria-live="polite">
+                      {canCopyPermalink ? "All checked. You can copy the record link." : "Check all three boxes to copy the record link."}
+                    </p>
+                  </div>
+)}
+                      {hasSaveAccess && (
+                      <>
+                  <div className="helper-card" aria-label="Optional photo attachment">
+                    <label>
+                      Attach a private photo (optional, JPEG or PNG up to 5 MB)
+                      <input
+                        className="input"
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0] ?? null;
+                          setPendingPhotoFile(file);
+                          setConfirmSubmitWithoutPhoto(false);
+                          setPendingPhotoMeta(
+                            file
+                              ? {
+                                  name: file.name,
+                                  sizeBytes: file.size,
+                                  state: "selected",
+                                  attempts: 0,
+                                }
+                              : null
+                          );
+                        }}
+                      />
+                    </label>
+                    {pendingPhotoMeta && (
+                      <>
+                        <p className="helper" role="status" aria-live="polite">
+                          {pendingPhotoMeta.name} ({formatAttachmentSize(pendingPhotoMeta.sizeBytes)}) — {describeAttachmentState(pendingPhotoMeta)}
+                        </p>
+                        <label className="checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={photoSafetyChecked}
+                            onChange={(event) => setPhotoSafetyChecked(event.currentTarget.checked)}
+                          />
+                          I checked the photo. It has no faces, names, mail labels, unit numbers, or leases.
+                        </label>
+                        <div className="share-actions">
+                          {pendingPhotoMeta.state === "failed" && (
+                            <Button
+                              className="button button-secondary button-compact"
+                              type="button"
+                              onClick={() => void handleLedgerSave()}
+                              disabled={saveStatus === "saving"}
+                            >
+                              Retry photo upload
+                            </Button>
+                          )}
+                          <Button
+                            className="button button-secondary button-compact"
+                            type="button"
+                            onClick={() => {
+                              setPendingPhotoFile(null);
+                              setPendingPhotoMeta(null);
+                              setConfirmSubmitWithoutPhoto(false);
+                              setSaveError("");
+                              if (savedSubmissionId) {
+                                setSaveStatus("saved");
+                                setSaveLabel("Saved");
+                              }
+                            }}
+                            disabled={saveStatus === "saving"}
+                          >
+                            Remove photo
+                          </Button>
+                        </div>
+                        {hasPendingAttachment(pendingPhotoMeta) && (
+                          <div className="quick-save-option">
+                            <label className="checkbox-label">
+                              <input
+                                type="checkbox"
+                                checked={confirmSubmitWithoutPhoto}
+                                onChange={(event) => setConfirmSubmitWithoutPhoto(event.currentTarget.checked)}
+                              />
+                              Save this report without the pending photo.
+                            </label>
+                            <Button
+                              className="button button-secondary button-compact"
+                              type="button"
+                              onClick={() => void handleLedgerSave({ skipPendingPhoto: true })}
+                              disabled={!confirmSubmitWithoutPhoto || !canSaveLedger || saveStatus === "saving"}
+                            >
+                              Save report without photo
+                            </Button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  <div className="submission-actions">
+                    <Button
+                      className="button button-secondary"
+                      type="button"
+                      onClick={() => void handleLedgerSave()}
+                      disabled={!canSaveLedger || saveStatus === "saving" || saveStatus === "saved"}
+                    >
+                      {saveLabel}
+                    </Button>
+                    {submissionUrl && (
+                      <Button
+                        className="button button-secondary"
+                        type="button"
+                        onClick={handleCopyLink}
+                        disabled={!canCopyPermalink}
+                        aria-disabled={!canCopyPermalink}
+                        title={canCopyPermalink ? "Copy the record link" : "Check all three boxes to copy the record link"}
+                        aria-describedby={!canCopyPermalink ? "copy-link-requirements" : undefined}
+                      >
+                        {linkCopyLabel}
+                      </Button>
+                    )}
+                  </div>
+                  {submissionUrl && !canCopyPermalink && (
+                    <p className="helper" id="copy-link-requirements" role="status" aria-live="polite">Check all three boxes above to copy the record link.</p>
+                  )}
+                  {saveStatus === "saved" && submissionUrl && (
+                    <p className="submission-note" role="status" aria-live="polite">
+                      Saved. Record link: <a href={submissionUrl}>{submissionUrl}</a>. The building key isn't in the link, so neighbors will need it to see the record.
+                    </p>
+                  )}
+                  {saveStatus === "error" && (
+                    <p className="submission-error" role="alert">
+                      {saveError || "We couldn't save the record, but your notice is still here. You can send it now and try saving again later."}
+                    </p>
+                  )}
+                  {saveStatus === "saved" && saveWarnings.length > 0 && (
+                    <div className="export-block" role="status" aria-live="polite">
+                      <p className="helper">Saved. Check these before you share the record link:</p>
+                      <ul className="helper-list">
+                        {saveWarnings.map((warning) => (
+                          <li key={warning}>{warning}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="privacy-strip" aria-live="polite">
+                    <p className={`privacy-chip ${privacyStatus.hasContactHint ? "risk" : "ok"}`}>
+                      {privacyStatus.hasContactHint ? "Email or phone number found" : "No email or phone number found"}
+                    </p>
+                    <p className={`privacy-chip ${privacyStatus.hasUnitHint ? "risk" : "ok"}`}>
+                      {privacyStatus.hasUnitHint ? "Unit number found" : "No unit number found"}
+                    </p>
+                    <p className={`privacy-chip ${privacyStatus.hasEvidenceNote ? "ok" : "neutral"}`}>
+                      {privacyStatus.hasEvidenceNote ? "Evidence note included" : "No evidence note"}
+                    </p>
+                  </div>
+                  {linkStatusMessage && (
+                    <p className="helper" role="status" aria-live="polite">
+                      {linkStatusMessage}
+                    </p>
+                  )}
+                  {(detailSummaryItems.length > 0 || savedMetaItems.length > 0) && (
+                    <div className="submission-details">
+                      <p className="helper">Also saved with the record:</p>
+                      <ul>
+                        {savedMetaItems.map((item) => (
+                          <li key={item.label}>
+                            <strong>{item.label}:</strong> {item.value}
+                          </li>
+                        ))}
+                        {detailSummaryItems.map((item) => (
+                          <li key={item.label}>
+                            <strong>{item.label}:</strong> {item.value}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                      </>
+                      )}
+                  {moreActions}
+                </div>
+                )}
+                <details className="helper-card share-summary">
+                <summary>Share a summary with an inspector or legal aid (optional)</summary>
+                <div className="export-header">
+                  <div>
+                    <p className="helper">Who is it for? {selectedAudience.description}</p>
+                  </div>
+                  <div className="export-actions">
+                    <Button className="button button-secondary" type="button" onClick={handleSummaryCopy}>
+                      {summaryCopyLabel}
+                    </Button>
+                    <Button className="button button-secondary" type="button" onClick={handleSummaryDownload}>
+                      Download .txt
+                    </Button>
+                  </div>
+                </div>
+                <p className="helper" role="status" aria-live="polite">
+                  {exportStatusMessage}
+                </p>
+                <div className="export-status">
+                  <label>
+                    Issue status
+                    <SelectField
+                      value={formState.exportStatus}
+                      onValueChange={updateSelect("exportStatus")}
+                      options={exportStatusOptions}
+                      ariaLabel="Issue status"
+                      placeholder="Select status"
+                      required
+                    />
+                  </label>
+                </div>
+                <RadioGroup.Root
+                  className="export-presets"
+                  aria-label="Export audience"
+                  value={exportAudience}
+                  onValueChange={(value) => {
+                    if (typeof value === "string") {
+                      setExportAudience(value as ExportAudience);
+                    }
+                  }}
+                >
+                  {exportAudienceOptions.map((option) => (
+                    <RadioGroup.Item
+                      key={option.id}
+                      value={option.id}
+                      render={<div />}
+                      className={`preset-card ${exportAudience === option.id ? "active" : ""}`}
+                    >
+                      <span className="preset-radio" aria-hidden="true">
+                        <span className="preset-radio-outer">
+                          <span className="preset-radio-indicator" />
+                        </span>
+                      </span>
+                      <div>
+                        <p className="preset-title">{option.label}</p>
+                        <p className="helper">{option.description}</p>
+                      </div>
+                    </RadioGroup.Item>
                   ))}
-                </ul>
-              )}
-            </div>
-          </section>
-              </>
-            )}
-          </aside>
-        </div>
+                </RadioGroup.Root>
+                <pre className="output output-summary">{exportSummary}</pre>
+                </details>
+              </div>
+              {backButton}
+            </>
+          )}
 
-        <RecordPanel
-          canShowAfterBasics={canShowAfterBasics}
-          hideOnPhone={currentStep < 4}
-          onGoToStep1={() => setCurrentStep(1)}
-          timelineEntries={previewTimelineEntries}
-          visibleNextSteps={visibleNextSteps}
-          impactCount={impactCount}
-          personal={Boolean(personal)}
-          issueGuidance={issueGuidance}
-          guidanceScript={guidanceScript}
-          ruleCards={ruleCards}
-        />
-
-      <footer className="site-footer">
-        <p>
-          You need your building's key to see saved records. We never save names, emails, or phone numbers.
-        </p>
-      </footer>
+          {view === "next" && (
+            <>
+              {backButton}
+              <RecordPanel
+                timelineEntries={previewTimelineEntries}
+                visibleNextSteps={visibleNextSteps}
+                impactCount={impactCount}
+                personal={Boolean(personal)}
+                issueGuidance={issueGuidance}
+                guidanceScript={guidanceScript}
+                ruleCards={ruleCards}
+              />
+              {backButton}
+            </>
+          )}
+        </form>
+        )}
+      </section>
     </div>
   );
 };

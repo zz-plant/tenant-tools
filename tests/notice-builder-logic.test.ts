@@ -2,18 +2,24 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fieldDefinitions, issueFieldMap, issueOptions } from "../src/data/noticeData";
+import { allIssues, fieldDefinitions, issueFieldMap, issueOptions } from "../src/data/noticeData";
 import {
   buildGuidanceScript,
   buildNextSteps,
   buildNoticeText,
+  chooseNoticeTemplate,
   collectIssueDetails,
   collectRuleCards,
   computeDaysOpen,
   createInitialFormState,
+  findListedBuilding,
+  getAvailableLanguages,
+  getFirstUnanswered,
   getIssueGuidance,
+  getNoticeQuestions,
   withLeaseQuote,
 } from "../src/components/noticeBuilder/logic";
+import { problemTileLabels } from "../src/components/noticeBuilder/constants";
 import { lintVerySimpleEnglish } from "../src/lib/copyLint";
 import { withNothingReviewed } from "./helpers/catalogs";
 
@@ -191,6 +197,42 @@ describe("guidance and sources", () => {
     assert.ok(cards.some((card) => card.title === "Lockouts are not allowed"));
     assert.ok(cards.some((card) => card.title === "Eviction enforcement"));
     assert.equal(cards.at(-1)?.title, "RLTO summary (Chicago)");
+  });
+});
+
+describe("one page for a notice", () => {
+  const state = createInitialFormState(now, "2400 W Wabansia");
+  const issue = (id: string) => allIssues.find((option) => option.id === id);
+
+  it("has a short name for every problem", () => {
+    for (const { id } of allIssues) {
+      assert.ok(problemTileLabels[id], id);
+      assert.ok((problemTileLabels[id] ?? "").length <= 34, id);
+    }
+  });
+
+  it("points to the first question with no answer", () => {
+    const questions = getNoticeQuestions(state, issue("leak"), now);
+    assert.equal(getFirstUnanswered(state, questions)?.field, "location");
+    assert.equal(getFirstUnanswered({ ...state, location: "kitchen ceiling" }, questions), undefined);
+    const followUp = { ...state, stage: "B" };
+    assert.equal(getFirstUnanswered({ ...followUp, firstMessageDateUnknown: true }, getNoticeQuestions(followUp, issue("heat"), now)), undefined);
+  });
+
+  it("offers a language only when the notice has a reviewed translation", () => {
+    for (const option of allIssues) {
+      for (const language of getAvailableLanguages(state, option)) {
+        assert.equal(chooseNoticeTemplate({ ...state, language }, option).withheld, false, `${option.id} ${language}`);
+      }
+    }
+  });
+
+  it("finds the menu building for an address from the City records page", () => {
+    const buildings = [{ id: "2400 W Wabansia" }, { id: "2353 W Wabansia" }];
+    assert.equal(findListedBuilding("2400 W Wabansia Ave", buildings), "2400 W Wabansia");
+    assert.equal(findListedBuilding("2400 E Wabansia Ave", buildings), undefined);
+    assert.equal(findListedBuilding("1435 W Albion Ave", buildings), undefined);
+    assert.equal(findListedBuilding("the green house", buildings), undefined);
   });
 });
 
