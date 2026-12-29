@@ -3377,14 +3377,79 @@ a.time-map-issue:hover {
 }
 
 .city-records-search {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .city-records-search .input {
-  flex: 1 1 240px;
+  flex: 1 1 200px;
+  min-width: 0;
   width: auto;
+}
+
+/* Matching addresses, over the page like a select menu. */
+.city-records-suggestions {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 24px -6px rgba(21, 21, 21, 0.18);
+}
+
+.city-records-suggestions[hidden] {
+  display: none;
+}
+
+.city-records-suggestions li {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.city-records-suggestions li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.city-records-suggestions li:hover,
+.city-records-suggestions li[aria-selected="true"] {
+  background: var(--color-surface-subtle);
+}
+
+.city-records .submission-error:empty,
+.city-records-status:empty {
+  display: none;
+}
+
+.city-records-status {
+  display: grid;
+  gap: 10px;
+}
+
+.city-records-status p {
+  margin: 0;
+}
+
+.city-records-wait {
+  font-weight: 600;
+}
+
+/* The answer takes the form's place. "Look up another address" brings the form back. */
+.city-records[data-has-result] [data-lookup-start],
+.city-records[data-has-result] [data-lookup-form],
+.city-records[data-has-result] .city-records-status > p:not(.visually-hidden) {
+  display: none;
 }
 
 .city-records-choices {
@@ -3420,25 +3485,134 @@ a.time-map-issue:hover {
   margin: 10px 0 0;
 }
 
-.city-records-glance {
+.city-records-answer {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  border: var(--rule);
+  gap: 6px;
 }
 
-.city-records-card {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  padding: 12px 14px;
-  font-size: var(--text-sm);
-  box-shadow: 1px 1px 0 0 var(--color-border-strong);
+.city-records-answer p {
+  margin: 0;
 }
 
-.city-records-card strong {
+.city-records-answer .city-records-verdict {
   font-family: var(--font-display);
   font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+}
+
+.city-records-verdict strong {
+  font-size: var(--text-numeral);
+  font-weight: 900;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.city-records-topics {
+  display: grid;
+  gap: 6px;
+}
+
+.city-records-topics h3 {
+  margin: 0;
+}
+
+.city-records-topics ul,
+.city-records-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.city-records-topics li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.city-records-topics strong,
+.city-records-facts strong {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.city-records-facts {
+  border-top: var(--rule);
+}
+
+.city-records-facts li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.city-records-facts li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.city-records-result .helper-card-body > * {
+  margin-block: 0 10px;
+}
+
+/* Record numbers: on paper always, on a screen when asked for. */
+@media screen {
+  .city-records-result:not([data-show-ids]) .city-records-table .city-records-ids {
+    display: none;
+  }
+}
+
+/* A narrow phone has no room for two columns: the date goes above what was found. */
+@media screen and (max-width: 600px) {
+  .city-records-table,
+  .city-records-table tbody,
+  .city-records-table tr,
+  .city-records-table td {
+    display: block;
+    border: 0;
+  }
+
+  .city-records-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .city-records-table tr {
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .city-records-table td {
+    padding: 0;
+  }
+
+  .city-records-table td + td {
+    margin-top: 4px;
+  }
+
+  .city-records-table .city-records-sub {
+    display: inline;
+  }
+
+  .city-records-table .city-records-sub::before {
+    content: " · ";
+  }
+
+  .city-records-result .report-actions,
+  .city-records-result .report-actions .button {
+    width: 100%;
+  }
 }
 
 .city-records-table {
@@ -3559,18 +3733,42 @@ a.time-map-issue:hover {
     padding: 2pt 5pt !important;
   }
 
-  .city-records-glance {
-    grid-template-columns: repeat(4, 1fr);
+  .city-records-topics ul {
+    columns: 2;
+  }
+
+  .city-records-topics li,
+  .city-records-facts li {
+    padding: 1pt 0;
     break-inside: avoid;
   }
 
-  .city-records-card {
-    padding: 4pt 6pt;
-    font-size: 8pt;
+  .city-records-topics,
+  .city-records-facts {
+    break-inside: avoid;
   }
 
-  .city-records-card strong {
-    font-size: 14pt;
+  .city-records-topics strong,
+  .city-records-facts strong {
+    font-size: 10pt;
+  }
+
+  .city-records .city-records-verdict {
+    font-size: 13pt !important;
+  }
+
+  .city-records-verdict strong {
+    font-size: 20pt;
+  }
+
+  .city-records-fold > summary::after,
+  .city-records-why > summary::after {
+    display: none;
+  }
+
+  .city-records .helper-card {
+    break-inside: auto;
+    padding: 2pt 0;
   }
 
   .city-records-ids,

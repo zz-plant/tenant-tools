@@ -11,11 +11,13 @@ import {
   hearingColumns,
   permitColumns,
   readRecords,
+  readStreets,
   requestColumns,
   violationColumns,
   type LookupContext,
 } from "../src/lib/cityRecords/lookup";
-import { buildReport, violationWords } from "../src/lib/cityRecords/report";
+import { buildReport, countTopics, violationWords } from "../src/lib/cityRecords/report";
+import { completes, suggestAddresses, type StreetRange } from "../src/lib/cityRecords/suggest";
 
 const data = chicago.openData;
 const aliases = data.streetAliases;
@@ -41,6 +43,14 @@ describe("reading a typed address", () => {
       "1435-1441 W Albion Ave",
       "1435 W Albion Ave Chicago IL 60626",
     ].forEach((input) => assert.deepEqual(typed(input), albion, input));
+  });
+
+  it("reads an address in another order", () => {
+    assert.deepEqual(typed("W Albion Ave 1435"), albion);
+    assert.deepEqual(typed("Apt 2, 1435 W Albion Ave"), albion);
+    assert.deepEqual(typed("apt 2 1435 W Albion Ave"), albion);
+    assert.deepEqual(parseAddress("W 63"), { ok: false, problem: "no-number" });
+    assert.deepEqual(parseAddress("Avenue 5"), { ok: false, problem: "no-number" });
   });
 
   it("keeps a direction or a street type that is part of the name", () => {
@@ -142,6 +152,74 @@ describe("finding the street", () => {
     const { context } = cityWith({ streets: (query) => (query.includes("starts_with") ? [street("W", "WABANSIA", "AVE", 1301, 7199)] : []) });
     const match = await findStreet(context, typed("2400 W Wabansya"));
     assert.deepEqual(match.kind === "none" && match.similar.map(formatAddress), ["2400 W Wabansia Ave"]);
+  });
+});
+
+describe("suggesting addresses while typing", () => {
+  const range = (direction: string, name: string, type: string, low = 1, high = 9999): StreetRange => ({ direction, name, type, low, high });
+  const streets = [
+    range("W", "ALBION", "AVE", 1000, 7799), range("N", "ALBANY", "AVE"), range("W", "63RD", "PL"), range("W", "63RD", "ST"), range("E", "63RD", "ST", 1, 1599),
+    range("W", "WABANSIA", "AVE", 1301, 7199), range("S", "WABASH", "AVE"), range("W", "NORTH", "AVE"), range("S", "DR MARTIN L KING JR", "DR"), range("N", "ST LOUIS", "AVE"),
+  ];
+  const suggest = (input: string) => suggestAddresses(input, streets, aliases).map(formatAddress);
+
+  it("needs a number and the start of a street", () => {
+    assert.deepEqual(suggest("1435"), []);
+    assert.deepEqual(suggest("alb"), []);
+    assert.deepEqual(suggest("1435 a"), []);
+    assert.deepEqual(suggest("1435 alb"), ["1435 N Albany Ave", "1435 W Albion Ave"]);
+    assert.deepEqual(suggest("1435 w alb"), ["1435 W Albion Ave"]);
+  });
+
+  it("keeps the street while its type is half typed", () => {
+    ["1435 w albion a", "1435 w albion av", "1435 w albion ave"].forEach((input) => assert.deepEqual(suggest(input), ["1435 W Albion Ave"], input));
+  });
+
+  it("leaves out streets that do not reach the number, and puts St before Pl", () => {
+    assert.deepEqual(suggest("8000 63"), ["8000 W 63rd St", "8000 W 63rd Pl"]);
+    assert.deepEqual(suggest("820 w 6"), ["820 W 63rd St", "820 W 63rd Pl"]);
+  });
+
+  it("finds other spellings, a street called North, and a small typing mistake", () => {
+    assert.deepEqual(suggest("4500 mlk"), ["4500 S Dr Martin L King Jr Dr"]);
+    assert.deepEqual(suggest("1435 saint lou"), ["1435 N St Louis Ave"]);
+    assert.deepEqual(suggest("1856 north a"), ["1856 W North Ave"]);
+    assert.deepEqual(suggest("2400 wabansa"), ["2400 W Wabansia Ave"]);
+  });
+
+  it("uses a single match without asking only when it changes nothing", () => {
+    const albion = address("1435 W Albion Ave");
+    assert.equal(completes("1435 albi", albion), true);
+    assert.equal(completes("1435 e albion", albion), false);
+    assert.equal(completes("1435 w albion st", albion), false);
+  });
+
+  it("reads the whole list in one request that holds no address", async () => {
+    const { context, sent } = cityWith({ streets: [street("W", "ALBION", "AVE", 1000, 7799), street("N", "LSD NB", "ER", 1, 9999), { street: "NO DIRECTION" } as Row] });
+    assert.deepEqual(await readStreets(context), [range("W", "ALBION", "AVE", 1000, 7799)]);
+    assert.equal(sent.length, 1);
+    assert.doesNotMatch(sent[0].query, /where/);
+  });
+});
+
+describe("what the violations are about", () => {
+  it("counts by subject, in the city pack's order", () => {
+    const rows = ["PERMIT REQUIRED", "RATS", "HEAT UNIT ADEQUATELY", "ROACHES", "A NAME NOBODY LISTED"].map((violation_description) => ({ violation_description }));
+    assert.deepEqual(countTopics(rows, data), [
+      { topic: "Heat and hot water", count: 1 },
+      { topic: "Pests", count: 2 },
+      { topic: "Permits, signs, and paperwork", count: 1 },
+      { topic: "Something else", count: 1 },
+    ]);
+  });
+
+  it("puts every name the page has words for in one subject", () => {
+    const listed = data.violationTopics.flatMap(({ names }) => [...names]);
+    assert.equal(new Set(listed).size, listed.length, "a name is in two subjects");
+    // "SAFE WORKING CONDITIONS" can be about any equipment, so it is counted under "Something else".
+    const named = Object.entries(data.violationWords).filter(([name, words]) => !["NO ENTRY", "SAFE WORKING CONDITIONS"].includes(name) && !words.startsWith("Problem not named here"));
+    assert.deepEqual(named.map(([name]) => name).filter((name) => !listed.includes(name)), []);
+    assert.deepEqual(listed.filter((name) => !(name in data.violationWords)), []);
   });
 });
 
