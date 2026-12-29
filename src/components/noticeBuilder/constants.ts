@@ -7,36 +7,23 @@ import { detailCharacterLimit, type SubmissionStatus } from "../../lib/submissio
 import type { ExportAudience } from "../../lib/exportSummary";
 import type { Stage } from "./types";
 
-export const steps = [
-  {
-    id: 1,
-    title: "Basics",
-    label: "Building & issue",
-    description: "Pick your building, issue type, and notice step.",
-    requirement: "Required",
-  },
-  {
-    id: 2,
-    title: "Dates",
-    label: "Dates & language",
-    description: "Set dates and reading level.",
-    requirement: "Required",
-  },
-  {
-    id: 3,
-    title: "Details",
-    label: "Facts & evidence",
-    description: "Add short facts if needed.",
-    requirement: "Optional",
-  },
-  {
-    id: 4,
-    title: "Save",
-    label: "Preview & export",
-    description: "Copy or save the record.",
-    requirement: "Review",
-  },
-];
+/** Short names for the problem buttons, so all of them fit on one phone screen. The notice keeps the full label. */
+export const problemTileLabels: Partial<Record<string, string>> = {
+  lockout: "Locked out, or utilities shut off",
+  heat: "Heat not working",
+  leak: "Leak or water damage",
+  pests: "Roaches, rats, or bedbugs",
+  entry: "Entry without notice",
+  common: "Elevator or common areas",
+  access: "Doors, fobs, or locks",
+  trash: "Trash or recycling",
+  parking: "Paid parking I can't use",
+  "city-work": "City work in the way",
+  damage: "Damage from building work",
+  "no-timeline": "No repair date given",
+  building: "Whole-building message",
+  deposit: "Deposit not returned",
+};
 
 export const exportAudienceOptions: Array<{ id: ExportAudience; label: string; description: string }> = [
   {
@@ -82,17 +69,17 @@ export const exportStatusOptions: Array<{ id: SubmissionStatus; label: string; d
 export const stageOptions: Array<{ id: Stage; label: string; description: string }> = [
   {
     id: "A",
-    label: `A. ${stages.A}`,
+    label: stages.A,
     description: "Your first message about this problem.",
   },
   {
     id: "B",
-    label: `B. ${stages.B}`,
+    label: stages.B,
     description: "You wrote once and it still isn't fixed.",
   },
   {
     id: "C",
-    label: `C. ${stages.C}`,
+    label: stages.C,
     description: "You followed up and it still isn't fixed.",
   },
 ];

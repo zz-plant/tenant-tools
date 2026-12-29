@@ -1,11 +1,12 @@
 import { Input } from "../ui";
 import { fieldDefinitions } from "../../data/noticeData";
 import { detailCharacterLimit } from "../../lib/submissions";
+import { formatDate } from "../../lib/dateUtils";
 import { factualTagOptions, freeTextSafetyNote } from "./constants";
 import type { FormState, NoticeQuestion } from "./logic";
 
 type NoticeQuestionsProps = {
-  /** Keeps ids apart, because step 1 and step 4 both show the questions. */
+  /** Start of each field's id. */
   idPrefix: string;
   questions: NoticeQuestion[];
   state: FormState;
@@ -19,7 +20,7 @@ const NoticeQuestions = ({ idPrefix, questions, state, onChange, onTagClick }: N
     return null;
   }
   return (
-    <div className="notice-questions" role="group" aria-label="Needed for this notice">
+    <>
       {questions.map(({ field, question, unknownField }) => {
         const value = String(state[field] ?? "");
         const definition: { type?: string; placeholder?: string } | undefined =
@@ -30,19 +31,6 @@ const NoticeQuestions = ({ idPrefix, questions, state, onChange, onTagClick }: N
         return (
           <div key={field} className="notice-question">
             <label htmlFor={inputId}>{question}</label>
-            <Input
-              id={inputId}
-              className="input"
-              type={isDate ? "date" : "text"}
-              value={value}
-              onChange={(event) => {
-                const next = event.currentTarget.value;
-                onChange((prev) => ({ ...prev, [field]: next, ...(unknownField ? { [unknownField]: false } : {}) }));
-              }}
-              placeholder={isDate ? undefined : definition?.placeholder}
-              maxLength={isDate ? undefined : detailCharacterLimit}
-              aria-describedby={isDate ? undefined : `${inputId}-note`}
-            />
             {tags && (
               <div className="fact-tag-row" role="group" aria-label={`${question} Quick answers`}>
                 {tags.map((tag) => {
@@ -61,6 +49,21 @@ const NoticeQuestions = ({ idPrefix, questions, state, onChange, onTagClick }: N
                 })}
               </div>
             )}
+            <Input
+              id={inputId}
+              className="input"
+              type={isDate ? "date" : "text"}
+              // A deposit notice can be written before moving out. Everything else has already happened.
+              max={isDate && field !== "moveOutDate" ? formatDate(new Date()) : undefined}
+              value={value}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                onChange((prev) => ({ ...prev, [field]: next, ...(unknownField ? { [unknownField]: false } : {}) }));
+              }}
+              placeholder={isDate ? undefined : tags ? "Or type it here" : definition?.placeholder}
+              maxLength={isDate ? undefined : detailCharacterLimit}
+              aria-describedby={isDate ? undefined : `${inputId}-note`}
+            />
             {!isDate && (
               <p className="helper" id={`${inputId}-note`}>
                 {freeTextSafetyNote}
@@ -82,7 +85,7 @@ const NoticeQuestions = ({ idPrefix, questions, state, onChange, onTagClick }: N
           </div>
         );
       })}
-    </div>
+    </>
   );
 };
 
