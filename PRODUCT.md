@@ -35,7 +35,7 @@ A shared, private ledger for one building, where structure replaces tone. Reside
 
 - Astro 7 on Cloudflare Workers, React for the notice builder. KV for records, private R2 for photos.
 - Notices in Standard and Very simple English. Spanish, Hindi, and Polish drafts exist but are not shown until a fluent reviewer checks them (AGENTS.md §14).
-- No names, emails, phone numbers, or unit numbers. No comments, threads, or reactions. No public evidence. Small counts must not identify a household.
+- No names, emails, phone numbers, or unit numbers are saved or shown. A resident can add their apartment to their own notice, and it stays in their browser. No comments, threads, or reactions. No public evidence. Small counts must not identify a household.
 - Copy is ESL-first: short literal sentences, no idioms, no metaphors, no pressure or legal threats (AGENTS.md §5–6).
 - Escalation is unlock-based, never pushy. No dark patterns, engagement loops, or notifications.
 

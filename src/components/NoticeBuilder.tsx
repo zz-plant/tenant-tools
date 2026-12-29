@@ -41,9 +41,11 @@ import NoticeQuestions from "./noticeBuilder/NoticeQuestions";
 import RecordPanel from "./noticeBuilder/RecordPanel";
 import SelectField from "./noticeBuilder/SelectField";
 import {
+  apartmentLimit,
   buildGuidanceScript,
   buildNextSteps,
   buildNoticeText,
+  canAddApartment,
   leaseQuoteLimit,
   chooseNoticeTemplate,
   collectIssueDetails,
@@ -152,6 +154,9 @@ const NoticeBuilder = ({
   const firstView = useRef<BuilderView>("pick");
   // A building that is not in the menu. Its address goes in the notice, and nothing can be saved.
   const [otherBuilding, setOtherBuilding] = useState(buildingOptions.length === 0);
+  // Goes into the notice text and nowhere else. It is not in formState, because records, summaries, and
+  // reminders are made from formState (AGENTS.md §3.1).
+  const [apartment, setApartment] = useState("");
   const [showStartDate, setShowStartDate] = useState(false);
   const [wasSent, setWasSent] = useState(false);
   const noticeTextRef = useRef<HTMLPreElement>(null);
@@ -450,7 +455,11 @@ const NoticeBuilder = ({
     }
   }, [buildingOptions]);
 
-  const noticeText = useMemo(() => buildNoticeText(formState, selectedIssue), [formState, selectedIssue]);
+  const noticeText = useMemo(
+    () => buildNoticeText(formState, selectedIssue, undefined, apartment),
+    [formState, selectedIssue, apartment]
+  );
+  const showApartment = canAddApartment(formState, selectedIssue);
   const noticeChoice = useMemo(
     () => (selectedIssue ? chooseNoticeTemplate(formState, selectedIssue) : null),
     [formState, selectedIssue]
@@ -800,6 +809,7 @@ const NoticeBuilder = ({
     }
     setFormState(createInitialFormState(new Date(), defaultBuilding));
     setOtherBuilding(buildingOptions.length === 0);
+    setApartment("");
     setShowStartDate(false);
     setWasSent(false);
     setView("pick");
@@ -840,7 +850,7 @@ const NoticeBuilder = ({
       ...formState,
       today,
     };
-    const repeatedText = buildNoticeText(nextState, selectedIssue);
+    const repeatedText = buildNoticeText(nextState, selectedIssue, undefined, apartment);
     await navigator.clipboard.writeText(repeatedText);
     setFormState(nextState);
     setRepeatLabel("Copied with today's date");
@@ -1111,6 +1121,28 @@ const NoticeBuilder = ({
 
               <div className="notice-questions">
                 {otherBuilding && otherBuildingField("other-building-notice")}
+                {showApartment && (
+                  <div className="notice-question">
+                    <div className="apartment-row">
+                      <label htmlFor="notice-apartment">Apartment (optional)</label>
+                      <Input
+                        id="notice-apartment"
+                        className="input"
+                        type="text"
+                        value={apartment}
+                        onChange={(event) => setApartment(event.currentTarget.value)}
+                        placeholder="3B"
+                        maxLength={apartmentLimit}
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-describedby="notice-apartment-note"
+                      />
+                    </div>
+                    <p className="helper" id="notice-apartment-note">
+                      This goes in your notice. We don't save it.
+                    </p>
+                  </div>
+                )}
                 {!personal && (
                   <div className="notice-question" role="group" aria-label="When did this problem start?">
                     <span className="question-label" aria-hidden="true">When did this problem start?</span>
@@ -1247,7 +1279,7 @@ const NoticeBuilder = ({
                       checked={addToLedger}
                       onChange={(event) => setAddToLedger(event.currentTarget.checked)}
                     />
-                    Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name.
+                    Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name or apartment.
                   </label>
                 )}
                 {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
@@ -1658,7 +1690,7 @@ const NoticeBuilder = ({
                   <div>
                     <h3>Save to your building's record (optional)</h3>
                     <p className="helper">
-                      Neighbors with the building key will see this problem and can tap “Me too”. Nothing goes to management, and your name is never saved.
+                      Neighbors with the building key will see this problem and can tap “Me too”. Nothing goes to management, and your name and apartment are never saved.
                     </p>
                     {hasResidentSession ? (
                       <ResidentSessionNote />
@@ -1687,7 +1719,7 @@ const NoticeBuilder = ({
                   </div>
                   {submissionUrl && (
 <div className="share-checklist-inline" aria-label="Privacy checks before sharing">
-                    <p className="helper">Read the notice once more before you share the record link.</p>
+                    <p className="helper">Read the record once more before you share its link.</p>
                     <label className="checkbox-label">
                       <Checkbox.Root
                         checked={shareChecks.names}

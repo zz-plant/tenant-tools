@@ -26,6 +26,8 @@
 - City records joins the addresses the City files for one building, using its property number and building outlines. When the City does not join them, as with some corner buildings, the page lists nearby addresses that have violations and asks the resident which ones are the same building.
 - City records: three corner buildings that the City files under two streets now show all their records from any of their addresses. The page says why the addresses are together and links the building permit. Records from before the present building was permitted are in their own list and are not in its count of open violations.
 
+- Notice builder: an optional "Apartment" box. The apartment goes into the notice, as in "I live at 2400 W Wabansia, Apt 3B.", so management knows which door. It stays in the browser: it isn't in the saved record, the summary, the calendar reminder, or the email subject. Whole-building messages don't ask for it. The standard follow-ups and "No repair date shared" gave no address before, so with an apartment filled in they now start with "I live at".
+
 ### Changed
 
 - City records: the page suggests addresses while a resident types, so "1435 alb" is enough. It reads the City's street list once and matches it in the browser, so no half-typed address is sent. "Albion 1435", "Apt 2, 1435 W Albion" and a one-letter mistake work too.

@@ -7,12 +7,14 @@ import {
   buildGuidanceScript,
   buildNextSteps,
   buildNoticeText,
+  canAddApartment,
   chooseNoticeTemplate,
   collectIssueDetails,
   collectRuleCards,
   computeDaysOpen,
   createInitialFormState,
   findListedBuilding,
+  formatApartment,
   getAvailableLanguages,
   getFirstUnanswered,
   getIssueGuidance,
@@ -253,5 +255,65 @@ describe("lease quote", () => {
   it("is plain enough for Very simple English", () => {
     const line = withLeaseQuote("", { ...base, leaseQuote: "Rent is due on the first day of the month." }).trim();
     assert.deepEqual(lintVerySimpleEnglish(line).warnings, []);
+  });
+});
+
+describe("apartment", () => {
+  const issue = (id: string) => allIssues.find((option) => option.id === id);
+  const state = { ...createInitialFormState(now), building: "2400 W Wabansia" };
+
+  it("reads the ways people write an apartment", () => {
+    for (const typed of ["3b", " 3B ", "#3b", "Apt 3B", "apt. #3b", "apartment 3b"]) {
+      assert.equal(formatApartment(typed), "Apt 3B", typed);
+    }
+    assert.equal(formatApartment("g"), "Apt G");
+    assert.equal(formatApartment("3 rear"), "Apt 3 rear");
+    assert.equal(formatApartment("2nd floor"), "2nd floor");
+    assert.equal(formatApartment("garden unit"), "garden unit");
+    assert.equal(formatApartment("Unit 3"), "Unit 3");
+    for (const empty of ["", "  ", "#", "apt", "[]"]) {
+      assert.equal(formatApartment(empty), "", empty);
+    }
+    assert.equal(formatApartment("[DATE]").includes("["), false);
+  });
+
+  it("puts it after the address, and changes nothing when the box is empty", () => {
+    assert.ok(buildNoticeText(state, issue("heat"), now, "3b").startsWith("I live at 2400 W Wabansia, Apt 3B.\nThe heat is not working."));
+    assert.match(
+      buildNoticeText({ ...state, moveOutDate: "2026-12-01" }, issue("deposit"), now, "3B"),
+      /^I moved out of 2400 W Wabansia, Apt 3B on Dec 1, 2026\./
+    );
+    for (const option of allIssues) {
+      for (const simpleEnglish of [true, false]) {
+        for (const stage of ["A", "B", "C"]) {
+          const notice = { ...state, simpleEnglish, stage };
+          const without = buildNoticeText(notice, option, now);
+          assert.equal(buildNoticeText(notice, option, now, " "), without);
+          const text = buildNoticeText(notice, option, now, "3B");
+          const label = `${option.id} ${stage} simple=${simpleEnglish}`;
+          if (option.id === "building") {
+            assert.equal(text, without, label);
+          } else {
+            // The resident sees it in every other notice. It is there once, and the rest is the same.
+            assert.equal(text.split("2400 W Wabansia, Apt 3B").length, 2, label);
+            const rest = text.replace(", Apt 3B", "");
+            assert.ok(rest === without || rest === `I live at 2400 W Wabansia.\n${without}`, label);
+          }
+        }
+      }
+    }
+  });
+
+  it("isn't asked for when the address already has one, or for a whole-building message", () => {
+    assert.equal(canAddApartment(state, issue("heat")), true);
+    assert.equal(canAddApartment(state, issue("building")), false);
+    assert.equal(canAddApartment(state, undefined), false);
+    const typed = { ...state, building: "1435 W Albion Ave Apt 3" };
+    assert.equal(canAddApartment(typed, issue("heat")), false);
+    assert.ok(buildNoticeText(typed, issue("heat"), now, "4").startsWith("I live at 1435 W Albion Ave Apt 3.\n"));
+  });
+
+  it("is not in the form state, which records, summaries, and reminders are made from", () => {
+    assert.deepEqual(Object.keys(createInitialFormState(now)).filter((key) => /apart|unit|door/i.test(key)), []);
   });
 });
