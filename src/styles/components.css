@@ -3445,8 +3445,16 @@ a.time-map-issue:hover {
   font-weight: 600;
 }
 
+/* The page title stays for screen readers, so the headings still start at the first level. */
+.city-records[data-has-result] [data-lookup-start] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* The answer takes the form's place. "Look up another address" brings the form back. */
-.city-records[data-has-result] [data-lookup-start],
 .city-records[data-has-result] [data-lookup-form],
 .city-records[data-has-result] .city-records-status > p:not(.visually-hidden) {
   display: none;

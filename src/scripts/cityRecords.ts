@@ -24,12 +24,14 @@ const result = document.querySelector<HTMLElement>("[data-lookup-result]");
 type Child = Node | string | null | false;
 
 /** Builds an element. Text always goes in as text, never as HTML. */
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: { class?: string; href?: string; type?: string; scope?: string; open?: boolean } = {}, ...children: Child[]) => {
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: { class?: string; href?: string; type?: string; scope?: string; open?: boolean; local?: string } = {}, ...children: Child[]) => {
   const node = document.createElement(tag);
   if (props.class) node.className = props.class;
   if (props.type) node.setAttribute("type", props.type);
   if (props.scope) node.setAttribute("scope", props.scope);
   if (props.open) node.setAttribute("open", "");
+  // A page on this site opens in the same tab. The address stays after "#", so it is not sent.
+  if (props.local) node.setAttribute("href", props.local);
   if (props.href) {
     node.setAttribute("href", props.href);
     node.setAttribute("target", "_blank");
@@ -270,6 +272,7 @@ const showReport = (building: Building, report: CityReport, addAddress: (address
       otherFacts(report),
       ...addressSection(building, report, addAddress),
       el("div", { class: "report-actions no-print" },
+        el("a", { class: "button button-secondary button-compact", local: `/#${new URLSearchParams([["address", report.addresses[0]]])}` }, "Write a notice for this building"),
         button("Look up another address", askAgain),
         button("Print or save as PDF", () => window.print())),
       ...openSection(report),
