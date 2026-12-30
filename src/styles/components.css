@@ -8,27 +8,8 @@
   width: 100%;
 }
 
-.step-privacy {
-  display: flex;
-  align-items: center;
-}
-
-.step-now {
-  font-weight: 500;
-  color: var(--color-text-primary);
-  font-size: var(--text-xs);
-  margin: 0;
-}
-
-.step-next {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-.building-card:focus-visible,
 .link-button:focus-visible,
-.preset-card:focus-visible,
-.quick-start-card:focus-visible {
+.preset-card:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -400,14 +381,6 @@
   padding: 4px 2px 10px;
   margin-bottom: 12px;
   -webkit-overflow-scrolling: touch;
-}
-
-.ledger-action-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -881,45 +854,6 @@
   border-top: 1px dashed var(--color-border-hover);
 }
 
-/* Older pages still list records as cards. */
-.issue-card {
-  border-top: var(--rule);
-  padding: 14px 0;
-  display: grid;
-  gap: 8px;
-}
-
-.issue-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--text-lg);
-  text-transform: uppercase;
-  color: var(--color-text-primary);
-}
-
-.issue-meta {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.issue-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.status-pill {
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-xs);
-  padding: 2px 8px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
 /* ==========================================================================
    GROUP TOOLS LIST
    ========================================================================== */
@@ -1092,8 +1026,7 @@
 /* ==========================================================================
    RULES & SOURCES
    ========================================================================== */
-.rule-cards,
-.rule-grid {
+.rule-cards {
   display: grid;
   gap: 10px;
 }
@@ -1237,7 +1170,6 @@ ul.rule-cards {
   .skip-link,
   .site-footer,
   .share-checklist,
-  .issue-actions,
   .report-actions,
   button {
     display: none !important;
@@ -1728,35 +1660,16 @@ fieldset.facts-form {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.dashboard-tools {
-  margin: 4px 0 8px;
-}
-
 a.fact-tag {
   text-decoration: none;
 }
 
-.dashboard-tools .fact-tag,
-.quick-facts .fact-tag,
-.follow-up-action {
+.quick-facts .fact-tag {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 6px 12px;
   font-size: var(--text-sm);
-}
-
-.follow-up-list li {
-  margin-bottom: 10px;
-}
-
-.follow-up-action {
-  margin-top: 4px;
-}
-
-.dashboard-overview-title {
-  font-size: var(--text-base);
-  margin: 24px 0 0;
 }
 
 .quick-facts {
@@ -3343,15 +3256,7 @@ a.time-map-issue:hover {
   font-size: var(--text-xs);
 }
 
-.city-records-print-only {
-  display: none;
-}
-
 @media print {
-  .city-records-print-only {
-    display: block;
-  }
-
   .city-records,
   .city-records p,
   .city-records li,
