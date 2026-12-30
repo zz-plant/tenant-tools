@@ -100,6 +100,19 @@ export const getAvailableLanguages = (state: FormState, issue: IssueOption | und
     ? ["es", "hi", "pl"].filter((language) => resolveNoticeTemplate(issue.id, state.stage, language, issue.notices[state.stage]?.en) !== null)
     : [];
 
+const languageLabels = [
+  { id: "en", label: "English" },
+  { id: "es", label: "Español" },
+  { id: "hi", label: "हिंदी" },
+  { id: "pl", label: "Polski" },
+] as const;
+
+/** Choices for the notice language. Empty when this notice has no reviewed translation, so no choice is shown. */
+export const getLanguageOptions = (state: FormState, issue: IssueOption | undefined) => {
+  const available = getAvailableLanguages(state, issue);
+  return available.length > 0 ? languageLabels.filter(({ id }) => id === "en" || available.includes(id)) : [];
+};
+
 /** Note shown when `withheld` is true. In the chosen language only when the note itself is reviewed. */
 export const getWithheldNoticeNote = (language: string) => {
   const translator = createTranslator(language);
