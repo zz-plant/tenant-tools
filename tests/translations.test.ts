@@ -15,6 +15,7 @@ import {
   buildNoticeText,
   chooseNoticeTemplate,
   createInitialFormState,
+  getLanguageOptions,
   getWithheldNoticeNote,
 } from "../src/components/noticeBuilder/logic";
 import { noticeBuilderStrings } from "../src/data/i18n/strings";
@@ -125,6 +126,20 @@ describe("notice templates (AGENTS.md §14)", () => {
         assert.equal(chooseNoticeTemplate({ ...base, language: "es" }, heatIssue).withheld, true);
       });
     });
+  });
+
+  it("are offered as a language choice only for the notice that has a reviewed one", () => {
+    withNothingReviewed(() => {
+      for (const issue of allIssues) {
+        assert.deepEqual(getLanguageOptions(base, issue), [], issue.id);
+      }
+      withSavedEntries("es", { "notice.heat.A": reviewedHeat }, () => {
+        assert.deepEqual(getLanguageOptions(base, heatIssue).map(({ id }) => id), ["en", "es"]);
+        assert.deepEqual(getLanguageOptions({ ...base, stage: "B" }, heatIssue), []);
+        assert.deepEqual(getLanguageOptions(base, depositIssue), []);
+      });
+    });
+    assert.deepEqual(getLanguageOptions(base, undefined), []);
   });
 
   it("never return draft text for any issue, stage, language, or style", () => {

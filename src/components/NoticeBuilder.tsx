@@ -52,7 +52,7 @@ import {
   collectRuleCards,
   computeDaysOpen,
   findListedBuilding,
-  getAvailableLanguages,
+  getLanguageOptions,
   getFirstUnanswered,
   createInitialFormState,
   getCaseStartDate,
@@ -81,13 +81,6 @@ import type { BuilderNoticeContacts } from "../lib/noticeContacts";
 const detailFieldKeys = Object.keys(fieldDefinitions) as IssueFieldKey[];
 /** Timeline labels for the notice being written. Before it is saved, they are a preview. */
 const sentLabels = new Set(["Notice sent", "Follow-up sent", "Final reminder sent"]);
-
-const languageOptions = [
-  { id: "en", label: "English" },
-  { id: "es", label: "Español" },
-  { id: "hi", label: "हिंदी" },
-  { id: "pl", label: "Polski" },
-] as const;
 
 const ResidentSessionNote = () => (
   <p className="helper">
@@ -967,7 +960,7 @@ const NoticeBuilder = ({
             issueLabel: selectedIssue?.label,
             steps: personal?.steps,
           }).find((step) => !step.unlocked);
-  const languages = getAvailableLanguages(formState, selectedIssue);
+  const languageOptions = getLanguageOptions(formState, selectedIssue);
 
   const chooseProblem = (issueId: string) => {
     setFormState((prev) => ({ ...prev, issue: issueId }));
@@ -1202,12 +1195,12 @@ const NoticeBuilder = ({
                 <DepositDates moveOutDate={formState.moveOutDate} />
               )}
 
-              {/* A language button shows only when this notice has a reviewed translation (AGENTS.md §14). */}
-              {languages.length > 0 && (
+              {/* A language choice shows only when this notice has a reviewed translation (AGENTS.md §14). */}
+              {languageOptions.length > 0 && (
                 <div className="notice-question" role="group" aria-label="Notice language">
                   <span className="question-label" aria-hidden="true">Notice language</span>
                   <div className="fact-tag-row">
-                    {[{ id: "en", label: "English" }, ...languageOptions.filter(({ id }) => languages.includes(id))].map(({ id, label }) => (
+                    {languageOptions.map(({ id, label }) => (
                       <button
                         key={id}
                         type="button"
@@ -1446,17 +1439,19 @@ const NoticeBuilder = ({
                 <div className="form-section-header">
                   <h3>Wording</h3>
                 </div>
-                <label>
-                  Language
-                  <SelectField
-                    value={formState.language}
-                    onValueChange={updateSelect("language")}
-                    options={languageOptions}
-                    ariaLabel="Language"
-                    placeholder="Select language"
-                    required
-                  />
-                </label>
+                {languageOptions.length > 0 && (
+                  <label>
+                    Language
+                    <SelectField
+                      value={formState.language}
+                      onValueChange={updateSelect("language")}
+                      options={languageOptions}
+                      ariaLabel="Language"
+                      placeholder="Select language"
+                      required
+                    />
+                  </label>
+                )}
                 <WithheldNoticeNote note={withheldNote} />
 
                 <div className="checkbox-row">
