@@ -128,12 +128,6 @@ label {
   color: var(--color-text-primary);
 }
 
-.label-optional {
-  color: var(--color-text-muted);
-  font-weight: 400;
-  font-size: var(--text-sm);
-}
-
 .input,
 .select-trigger {
   border-radius: var(--radius-sm);
@@ -329,8 +323,7 @@ label {
 }
 
 .stage-options,
-.export-presets,
-.plan-options {
+.export-presets {
   display: grid;
   gap: 8px;
 }
@@ -466,19 +459,6 @@ label {
   line-height: 1.55;
 }
 
-.detail-grid {
-  list-style: none;
-  padding-left: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.detail-grid strong {
-  display: inline-block;
-  min-width: var(--grid-min-sm);
-  color: var(--color-text-primary);
-}
-
 .steward-row {
   display: grid;
   gap: 6px;
@@ -489,74 +469,6 @@ label {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-}
-
-/* ==========================================================================
-   SIMILAR ISSUES & MERGE UI
-   ========================================================================== */
-.similar-issue-card {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-subtle);
-  padding: 14px;
-  display: grid;
-  gap: 10px;
-}
-
-.similar-issue-card h3 {
-  margin: 0 0 2px;
-  font-size: var(--text-base);
-  color: var(--color-text-primary);
-}
-
-.similar-issue-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.similar-issue-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--color-surface);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-}
-
-.similar-issue-title {
-  margin: 0 0 2px;
-  font-weight: 600;
-  font-size: var(--text-sm);
-  color: var(--color-text-primary);
-}
-
-.similar-issue-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.similar-issue-success {
-  margin: 0;
-  color: var(--color-success-text);
-  font-weight: 500;
-  font-size: var(--text-sm);
-}
-
-.similar-issue-error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-sm);
-}
-
-.similar-issue-footer {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* ==========================================================================
@@ -669,17 +581,6 @@ label {
   margin: 0;
 }
 
-.privacy-reminder {
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--color-warning-border);
-  background: var(--color-warning-subtle);
-  padding: 5px 10px;
-  color: var(--color-warning-text);
-  font-weight: 500;
-  font-size: var(--text-xs);
-  display: inline-block;
-}
-
 /* ==========================================================================
    NEXT STEPS & UNLOCKABLES
    ========================================================================== */
@@ -770,14 +671,6 @@ label {
   color: var(--color-text-muted);
 }
 
-.impact-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 .export-header {
   display: flex;
   align-items: center;
@@ -827,22 +720,14 @@ label {
     align-items: flex-start;
   }
 
-  .impact-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
-
   .export-header,
-  .next-step-row,
-  .similar-issue-list li {
+  .next-step-row {
     flex-direction: column;
     align-items: flex-start;
   }
 
   .export-actions,
-  .submission-actions,
-  .similar-issue-actions,
-  .impact-actions {
+  .submission-actions {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
@@ -850,8 +735,6 @@ label {
 
   .export-actions .button,
   .submission-actions .button,
-  .similar-issue-actions .button,
-  .impact-actions .button,
   .calendar-link {
     width: 100%;
   }

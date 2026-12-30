@@ -284,6 +284,8 @@ Use Conventional Commit style:
 - Organizing features and what was not built: `docs/organizing-features-2026-10.md`
 - Run your own copy (for unions): `docs/self-hosting.md`
 - Translation review (only reviewed text is shown): `docs/translations.md`
+- Testing guide, with the hand checks for every change: `docs/testing.md`
+- Security and privacy checklist, for releases and high-risk changes: `docs/security-checklist.md`
 - Internal competitor battlecard: `docs/competitor-battlecard-2026-03.md`
 - External homepage copy angles: `docs/external-homepage-copy-angles.md`
 - Core agent skill: `skills/building-ledger-agent/SKILL.md`
