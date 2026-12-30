@@ -242,7 +242,7 @@ describe("follow-up actions", () => {
     assert.deepEqual(byKind.reply_overdue.action, { kind: "fact", fact: "management_replied", label: "Log a reply" });
     assert.equal(followUpActionHref(byKind.reply_overdue), "/submissions/a?fact=management_replied#facts");
     assert.deepEqual(byKind.promise_missed.action, { kind: "fact", fact: "repair_completed", label: "Log the repair" });
-    assert.deepEqual(byKind.qualifies_311.action, { kind: "fact", fact: "request_311_filed", label: "Add my 311 number" });
+    assert.deepEqual(byKind.qualifies_311.action, { kind: "fact", fact: "request_311_filed", label: "Add my 311 request number" });
     assert.equal(followUpActionHref(byKind.qualifies_311), "/submissions/a?fact=request_311_filed#facts");
     assert.deepEqual(byKind.rlto_period_passed.action, { kind: "notice", stage: "B", label: "Send a follow-up" });
     assert.equal(followUpActionHref(byKind.rlto_period_passed), "/?record=a#builder");
@@ -393,5 +393,14 @@ describe("city work", () => {
     ];
     const items = buildFollowUpItems([heat], new Map([["w", events]]), today);
     assert.ok(!items.some((item) => item.kind === "ward_office"));
+  });
+});
+
+describe("next step buttons", () => {
+  it("say Open for a notice, because the tap opens the builder and sends nothing", () => {
+    const step = (label: string) => ({ label, href: "/?record=r1#builder", state: "ready" as const, opens: "notice" as const });
+    assert.equal(nextStepButtonLabel(step("Send a follow-up")), "Open the follow-up");
+    assert.equal(nextStepButtonLabel(step("Send the final reminder")), "Open the final reminder");
+    assert.equal(nextStepButtonLabel(step("Send the notice again")), "Open the notice");
   });
 });

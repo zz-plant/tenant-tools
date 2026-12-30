@@ -220,8 +220,8 @@ if (root && form) {
       if (!response.ok) {
         throw new Error(payload?.error || "We couldn't save this. Try again.");
       }
-      setStatus("Added to the timeline.");
-      window.location.reload();
+      // The page loads again to show the new step. `added` is read below, so the message is not lost.
+      window.location.assign(`${window.location.pathname}?added=1#facts`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "We couldn't save this. Try again.");
       if (submitButton) {
@@ -256,8 +256,14 @@ if (root && form) {
     });
   });
 
-  // Links such as "Add my 311 number" open the form with the fact type already chosen.
-  const preset = new URLSearchParams(window.location.search).get("fact");
+  const query = new URLSearchParams(window.location.search);
+  if (query.has("added")) {
+    setStatus("Saved. It's in “Steps and updates” now.");
+    window.history.replaceState(null, "", `${window.location.pathname}#facts`);
+  }
+
+  // Links such as "Add my 311 request number" open the form with the fact type already chosen.
+  const preset = query.get("fact");
   if (typeSelect && isRecordEventType(preset)) {
     typeSelect.value = preset;
   }

@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       if (!validation.ok) {
         return {
           ok: false,
-          message: "We could not save this submission.",
+          message: "We couldn't save this to the building's record.",
           details: { details: [...validation.errors] },
         };
       }
@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const validatedPayload = guarded.context.payload;
   if (!validatedPayload) {
-    return jsonError("We could not save this submission.", 400);
+    return jsonError("We couldn't save this to the building's record.", 400);
   }
 
   const warningValidation = validateSubmissionInput(validatedPayload);

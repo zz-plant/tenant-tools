@@ -258,7 +258,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
           </div>
         )}
         <div class="next-actions">
-          <a class="button" href={draftNoticeUrl}>Report a problem</a>
+          <a class="button" href={draftNoticeUrl}>Write a notice</a>
           <a class="button button-secondary" href="#open-list">Tap “Me too” on a problem</a>
         </div>
         {/* On phones the Group tools list is below every problem. These links reach the tools from the top. */}
@@ -282,7 +282,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
           <h2 id="records-title">Open problems</h2>
           <p class="board-count tabular" data-status-count="open">{formatResidentReportCount(grouped.open.length)}</p>
         </div>
-        <p class="helper">Have the same problem? Tap “Me too”. Your name isn't saved.</p>
+        <p class="helper">Have the same problem? Tap “Me too” to add one to the count. Neighbors see the count, not who tapped.</p>
 
         {issueCounts.length > 1 && (
           <nav class="quick-filter-bar" aria-label="Show one problem type">
@@ -386,7 +386,7 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
                       </button>
                     )}
                     {step?.state === "ready" ? (
-                      <a class="button button-compact" href={step.href}>{step.label}</a>
+                      <a class="button button-compact" href={step.href}>{nextStepButtonLabel(step)}</a>
                     ) : (
                       <a class="button button-secondary button-compact" href={recordUrl}>Open record</a>
                     )}
@@ -476,9 +476,9 @@ const stopFilterLabel = stopFilter ? lineMapStops.find((stop) => stop.key === st
     </ul>
     <div class="helper-card building-share no-print">
       <p><strong>Share the building list</strong></p>
-      <p class="helper">Neighbors will get the link and the number of open problems. The key isn't included.</p>
+      <p class="helper">You pick the chat and press send. The message has the link and the number of open problems, not the key.</p>
       <div class="share-actions">
-        <a class="button" href={buildingWhatsAppUrl} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        <a class="button" href={buildingWhatsAppUrl} target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>
         <button
           class="button button-secondary"
           type="button"

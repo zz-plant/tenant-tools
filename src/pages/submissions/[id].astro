@@ -242,12 +242,12 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
             Have this problem too? Tap “Me too”. No one can see who tapped.
           </p>
           <p class="helper no-print" data-me-too-share hidden>
-            <a href="#share-checklist">Ask your neighbors in the group chat</a>
+            <a href="#share-checklist">See a message for your group chat</a>
           </p>
           {/* Photos, sharing, and printing are far down on a phone. These go straight to them. */}
           <nav class="record-jumps no-print" aria-label="More on this record">
             {evidenceEnabled && <a class="fact-tag" href="#evidence">Add a photo</a>}
-            <a class="fact-tag" href="#share-checklist">Tell your neighbors</a>
+            <a class="fact-tag" href="#share-checklist">Message for neighbors</a>
             <button class="fact-tag" type="button" data-print>Print</button>
           </nav>
         </section>
@@ -294,7 +294,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
           >
             <div>
               <h2 id="facts-title">Add an update</h2>
-              <p class="helper">What's happened since your notice? Add dates only, and do not write names. Residents with the building key can see your updates.</p>
+              <p class="helper">What's happened since your notice? Choose one and check the date. Do not write names.</p>
             </div>
             <div class="fact-tag-row quick-facts" role="group" aria-label="Common updates">
               {quickFactTypes.map((type) => (
@@ -401,6 +401,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
                 </div>
               )}
               <button class="button" type="submit" data-fact-submit>Add to timeline</button>
+              <p class="helper">Residents with the building key will see it. A steward can remove a mistake.</p>
               <p class="helper" data-fact-status role="status" aria-live="polite"></p>
             </form>
             {isSteward && recordEvents.length > 0 && (
@@ -436,7 +437,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
         >
           <div>
             <h2 id="evidence-title">Private photos</h2>
-            <p class="helper">Only residents with the key can see them. Photos on file: <span data-evidence-count>{evidenceCount}</span></p>
+            <p class="helper">Only residents with the key can see them, and a steward can remove them. Photos on file: <span data-evidence-count>{evidenceCount}</span></p>
           </div>
           {!evidenceEnabled ? (
             <p class="helper">Photo upload isn't turned on for this building. Keep your photos on your phone, with the date you took them.</p>
@@ -483,8 +484,8 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
 
         <section class="panel share-checklist no-print" id="share-checklist" aria-labelledby="share-title">
           <div>
-            <h2 id="share-title">Tell your neighbors</h2>
-            <p class="helper">Check all three boxes first. Neighbors will get the problem, the start date, the link, and the “Me too” count if it's 3 or more. The key isn't included.</p>
+            <h2 id="share-title">Message for neighbors</h2>
+            <p class="helper">Check all three boxes, then pick the chat and press send. The message has the problem, the start date, the link, and the “Me too” count if it's 3 or more. The key isn't included.</p>
           </div>
           <label class="checkbox-label">
             <input type="checkbox" class="share-check" />
@@ -508,7 +509,7 @@ const whatsAppUrl = submissionRecord ? buildWhatsAppShareUrl(withLink(groupChatT
               role="link"
               aria-disabled="true"
               title="Check all three boxes to share"
-            >Share on WhatsApp</a>
+            >Open in WhatsApp</a>
             <button
               class="button button-secondary"
               type="button"

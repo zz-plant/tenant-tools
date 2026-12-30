@@ -9,7 +9,7 @@ import {
 
 /*
  * Joint repair-plan letter page. Builds the preview in the browser.
- * "Save to building ledger" creates a "Building-wide message" record, then adds the reply date
+ * "Log this letter" creates a "Building-wide message" record, then adds the reply date
  * as a dated fact. Names and signatures are never sent.
  */
 
@@ -115,7 +115,7 @@ if (root && output) {
   document.querySelector("[data-letter-copy-text]")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(readLetter());
-      setStatus("Letter copied.");
+      setStatus("Letter copied. Paste it into an email to send it.");
     } catch {
       setStatus("That didn't copy. Select the letter text and copy it yourself.");
     }

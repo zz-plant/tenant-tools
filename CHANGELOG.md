@@ -30,6 +30,11 @@
 
 ### Changed
 
+- Buttons say what a tap does. "Text it" and "Email it" are "Open as text" and "Open as email". On the building page, "Send a follow-up" is "Open the follow-up", and "Report a problem" is "Write a notice". "Share on WhatsApp" is "Open in WhatsApp". "Add my 311 number" is "Add my 311 request number".
+- Notice builder: the box that also saves the notice for neighbors is above Text, Email, and Copy, because each of them saves the record while it is checked. Before, it was below them.
+- Joint letter: the page says it sends nothing, "Send copies to" is now "List who gets copies", and "Log this letter" says the words aren't saved. The "Letter copied" message shows next to the button.
+- Record page: after "Add to timeline", the page says the update was saved.
+
 - City records: the page suggests addresses while a resident types, so "1435 alb" is enough. It reads the City's street list once and matches it in the browser, so no half-typed address is sent. "Albion 1435", "Apt 2, 1435 W Albion" and a one-letter mistake work too.
 - City records: the answer is the first thing on the page: how many violations are open, how recent they are, and what they are about (heat, fire safety, pests and so on). Older violations, 311 complaints, inspections, and hearings open with a tap. Everything still prints.
 - City records: record numbers are off the screen until a resident asks for them. They are always on the printed page.

@@ -109,7 +109,7 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
         <h1>Write a joint letter</h1>
         <p class="helper">Your building's open problems are already in the letter. You can add how many households signed. Names aren't included.</p>
         <p class="helper">This is for information only and is not legal advice.</p>
-        <p class="helper">Use the letter below as it is, or change the options first.</p>
+        <p class="helper">Nothing is sent from this page. Use the letter below as it is, or change the options first.</p>
         <p><a class="fact-tag" href="#letter-preview">See the letter</a></p>
       </div>
 
@@ -195,7 +195,8 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
         </fieldset>
 
         <fieldset class="facts-form" data-copy-fields>
-          <legend>Send copies to (optional)</legend>
+          <legend>List who gets copies (optional)</legend>
+          <p class="helper">These names go in the letter. You send the copies yourself.</p>
           <label class="checkbox-label">
             <input type="checkbox" data-letter-copy value="alderperson" />
             {letterCopyRecipients.alderperson}
@@ -222,13 +223,13 @@ const noticeContacts = hasAccess && kv ? await getNoticeContacts(kv, buildingId)
       <div class="no-print report-actions">
         <button class="button" type="button" data-letter-copy-text>Copy letter</button>
         <button class="button button-secondary" type="button" data-print>Print or save as PDF</button>
-        <button class="button button-secondary" type="button" data-letter-save>Save to the building's record</button>
+        <button class="button button-secondary" type="button" data-letter-save>Log this letter</button>
       </div>
-      <pre class="output output-summary letter-output" data-letter-output></pre>
-      <p class="helper no-print">
-        You'll get a "Building-wide message" record with the reply date, so you can add the reply when it comes.
-      </p>
       <p class="helper no-print" data-letter-status role="status" aria-live="polite"></p>
+      <p class="helper no-print">
+        After you send it, tap “Log this letter”. Residents with the key will see that a letter went out today, and you can add the reply there. The words aren't saved, so copy or print the letter first.
+      </p>
+      <pre class="output output-summary letter-output" data-letter-output></pre>
       <p class="helper no-print">Before you send: remove names and unit numbers. Keep a copy and the date you sent it.</p>
       {noticeContacts && (
         <div class="helper-card no-print">
