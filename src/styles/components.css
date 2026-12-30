@@ -278,7 +278,7 @@
 
 .send-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: auto auto minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -1181,6 +1181,10 @@ ul.rule-cards {
   flex-wrap: wrap;
   gap: 8px;
   margin: 14px 0 20px;
+}
+
+[data-letter-status]:empty {
+  margin: 0;
 }
 
 .report-table {

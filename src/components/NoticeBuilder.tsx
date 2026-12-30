@@ -175,7 +175,7 @@ const NoticeBuilder = ({
   const [pendingPhotoMeta, setPendingPhotoMeta] = useState<PendingAttachment | null>(null);
   const [photoSafetyChecked, setPhotoSafetyChecked] = useState(false);
   const [confirmSubmitWithoutPhoto, setConfirmSubmitWithoutPhoto] = useState(false);
-  const [linkCopyLabel, setLinkCopyLabel] = useState("Copy resident link");
+  const [linkCopyLabel, setLinkCopyLabel] = useState("Copy record link");
   const [repeatLabel, setRepeatLabel] = useState("Copy again with today's date");
   const [exportAudience, setExportAudience] = useState<ExportAudience>("inspector");
   const [noticeStatusMessage, setNoticeStatusMessage] = useState("");
@@ -284,6 +284,9 @@ const NoticeBuilder = ({
   const canSaveLedger = Boolean(
     formState.building && formState.issue && !personal && hasSaveAccess && (!recordContext || recordFactType)
   );
+  // The box over the send buttons. While it is checked, the first tap on any of them saves the record.
+  const offersSaveOnSend = hasSaveAccess && !personal && !recordContext && saveStatus !== "saved";
+  const savesOnSend = offersSaveOnSend && addToLedger && isNoticeReady;
   const saveDisabledMessage = !formState.building || !formState.issue
     ? "To save, choose a building and a problem first."
     : !hasSaveAccess
@@ -785,6 +788,7 @@ const NoticeBuilder = ({
     }
     saveOnSend();
     setWasSent(true);
+    setNoticeStatusMessage("It isn't sent until you press send in your app. If no app opened, tap Copy and paste the notice.");
   };
 
   const handleCopyLink = async () => {
@@ -792,9 +796,9 @@ const NoticeBuilder = ({
       return;
     }
     await navigator.clipboard.writeText(`${window.location.origin}${submissionUrl}`);
-    setLinkCopyLabel("Copied resident link");
+    setLinkCopyLabel("Copied record link");
     setLinkStatusMessage("Record link copied.");
-    scheduleTimeout("link-copy-label", () => setLinkCopyLabel("Copy resident link"), 1500);
+    scheduleTimeout("link-copy-label", () => setLinkCopyLabel("Copy record link"), 1500);
     scheduleTimeout("link-status", () => setLinkStatusMessage(""), 2000);
   };
 
@@ -825,7 +829,7 @@ const NoticeBuilder = ({
     setPendingPhotoMeta(null);
     setPhotoSafetyChecked(false);
     setConfirmSubmitWithoutPhoto(false);
-    setLinkCopyLabel("Copy resident link");
+    setLinkCopyLabel("Copy record link");
     setNoticeStatusMessage("");
     setExportStatusMessage("");
     setLinkStatusMessage("");
@@ -1241,10 +1245,21 @@ const NoticeBuilder = ({
                     Show the notice
                   </Button>
                 )}
+                {/* Above the buttons, because Text, Email, and Copy save the record too when it is checked. */}
+                {offersSaveOnSend && (
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={addToLedger}
+                      onChange={(event) => setAddToLedger(event.currentTarget.checked)}
+                    />
+                    Also save it for neighbors with the key
+                  </label>
+                )}
                 {isNoticeReady ? (
                   <div className="send-actions" role="group" aria-label="Send your notice">
-                    <a className="button" href={noticeSmsHref} onClick={handleSendLink}>Text it</a>
-                    <a className="button" href={noticeEmailHref} onClick={handleSendLink}>Email it</a>
+                    <a className="button" href={noticeSmsHref} onClick={handleSendLink}>Open as text</a>
+                    <a className="button" href={noticeEmailHref} onClick={handleSendLink}>Open as email</a>
                     <Button className="button button-secondary" type="button" onClick={handleCopy}>{copyLabel}</Button>
                   </div>
                 ) : (
@@ -1253,7 +1268,7 @@ const NoticeBuilder = ({
                   </Button>
                 )}
                 <p className="helper" role="status" aria-live="polite">
-                  {noticeStatusMessage || (isNoticeReady ? "Text and Email open your own app with the notice filled in. You choose who gets it, and you press send." : "")}
+                  {noticeStatusMessage || (isNoticeReady ? "Your own text or email app opens with the notice filled in. Nothing is sent until you press send." : "")}
                 </p>
                 {sendTo && (
                   <div className="send-to" role="note" aria-label="Where to send it">
@@ -1272,15 +1287,10 @@ const NoticeBuilder = ({
                     This notice isn't saved to your building's record, so neighbors won't see it. Keep your own copy.
                   </p>
                 )}
-                {hasSaveAccess && !personal && !recordContext && saveStatus !== "saved" && (
-                  <label className="checkbox-label quick-save-option">
-                    <input
-                      type="checkbox"
-                      checked={addToLedger}
-                      onChange={(event) => setAddToLedger(event.currentTarget.checked)}
-                    />
-                    Also save it to your building's record when you send it. Neighbors with the building key will see the problem and the dates, but not your name or apartment.
-                  </label>
+                {savesOnSend && (
+                  <p className="helper">
+                    All three buttons save the problem, the dates, and the facts you added to your building's record. Your name and apartment aren't saved.
+                  </p>
                 )}
                 {recordLockNote && saveStatus !== "saved" && <p className="helper">{recordLockNote}</p>}
                 {hasSaveAccess && recordContext && recordFactType && saveStatus !== "saved" && (
@@ -1305,10 +1315,11 @@ const NoticeBuilder = ({
                         ? "You've changed the notice since you saved it. The saved record still has the first version."
                         : "Saved to your building's record."}{" "}
                     <a href={submissionUrl}>Open the record</a>
+                    {!recordContext && ". If you didn't mean to save it, a steward can archive it."}
                   </p>
                 )}
                 {saveStatus === "error" && saveError && (
-                  <p className="submission-error" role="alert">{saveError}</p>
+                  <p className="submission-error" role="alert">{saveError} You can still send your notice.</p>
                 )}
                 {recordNote && <p className="helper" role="status">{recordNote}</p>}
                 {recordContext && (
@@ -1389,6 +1400,7 @@ const NoticeBuilder = ({
                     Lightweight mode (skip optional previews until you ask)
                   </label>
                   <p>{SHARED_DEVICE_MEMORY_NOTE}</p>
+                  <p>“Quick exit” opens Google and removes the building key from this phone.</p>
                 </div>
               </details>
             </>
@@ -1759,7 +1771,7 @@ const NoticeBuilder = ({
                       <>
                   <div className="helper-card" aria-label="Optional photo attachment">
                     <label>
-                      Attach a private photo (optional, JPEG or PNG up to 5 MB)
+                      Add a photo for residents with the key to see (optional, JPEG or PNG up to 5 MB)
                       <input
                         className="input"
                         type="file"
@@ -1910,7 +1922,7 @@ const NoticeBuilder = ({
                   )}
                   {(detailSummaryItems.length > 0 || savedMetaItems.length > 0) && (
                     <div className="submission-details">
-                      <p className="helper">Also saved with the record:</p>
+                      <p className="helper">This goes in the record too:</p>
                       <ul>
                         {savedMetaItems.map((item) => (
                           <li key={item.label}>
@@ -1931,7 +1943,7 @@ const NoticeBuilder = ({
                 </div>
                 )}
                 <details className="helper-card share-summary">
-                <summary>Share a summary with an inspector or legal aid (optional)</summary>
+                <summary>Summary for an inspector or legal aid (optional)</summary>
                 <div className="export-header">
                   <div>
                     <p className="helper">Who is it for? {selectedAudience.description}</p>

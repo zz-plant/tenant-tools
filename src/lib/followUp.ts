@@ -171,10 +171,14 @@ export const nextStepForRecord = (
   return { label: noticeStageActionLabels[next.stage], href: buildRecordNoticeUrl(record.id), state: "ready", opens: "notice" };
 };
 
-/** Button text for a ready step: a fact step names its action ("Add my 311 number"), as on its row. */
+/** Button text for a ready step: a fact step names its action ("Add my 311 request number"). A notice step says "Open", because the tap only opens the notice. */
 export const nextStepButtonLabel = (step: RecordNextStep) =>
   step.opens === "notice"
-    ? "Open the notice"
+    ? step.label === noticeStageActionLabels.B
+      ? "Open the follow-up"
+      : step.label === noticeStageActionLabels.C
+        ? "Open the final reminder"
+        : "Open the notice"
     : step.opens === "fact" || step.opens === "letter"
       ? step.label
       : "Open the record";
@@ -299,10 +303,10 @@ export const buildFollowUpItems = (
         daysBetween(record.startDate, today) >= inspectionQualifyingDays &&
         !has311
       ) {
-        push("qualifies_311", record.startDate, `This issue qualifies for a 311 inspection. Call 311 or use ${city.service311.portalLabel}, then add the 311 number here.`, {
+        push("qualifies_311", record.startDate, `This issue qualifies for a 311 inspection. Call 311 or use ${city.service311.portalLabel}, then add the request number here.`, {
           kind: "fact",
           fact: "request_311_filed",
-          label: "Add my 311 number",
+          label: "Add my 311 request number",
         });
       }
 
